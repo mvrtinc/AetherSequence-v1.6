@@ -1,0 +1,42 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Консольные проверки перенесённой логики.
+
+    Нужны потому, что движок Godot на этой машине запустить пока нельзя:
+    нет папки GodotSharp рядом с exe. Логика при этом от движка не
+    зависит - Godot.Color и Godot.Rect2 являются обычными управляемыми
+    структурами и работают в любом приложении, что проверено отдельно.
+
+    Поэтому проект собирает те же файлы из src/, кроме трёх, которым
+    реально нужен движок: узлы сцены и два запекателя текстур.
+  -->
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>AetherTests</AssemblyName>
+    <RootNamespace>AetherSequence.Tests</RootNamespace>
+    <NoWarn>$(NoWarn);CS8600;CS8601;CS8602;CS8603;CS8604;CS8618;CS8619;CS8625</NoWarn>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\..\src\**\*.cs" Exclude="..\..\src\Game\**\*.cs;..\..\src\Art\LevelTexture.cs;..\..\src\Art\LightTexture.cs" />
+    <!--
+      MenuItem - единственный класс из Game, которым проверяется логика:
+      у ползунков есть диапазоны и шаг, и ошибка в них молча искажала
+      настройки. Он не тянет за собой узлы, в отличие от MenuScreen.
+    -->
+    <Compile Include="..\..\src\Game\MenuItem.cs" />
+    <Compile Include="*.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="GodotSharp" Version="4.6.0" />
+  </ItemGroup>
+
+</Project>
