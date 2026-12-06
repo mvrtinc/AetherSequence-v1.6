@@ -59,7 +59,7 @@ internal static class SpellSheets
 
     // null в значении означает «лист искали и не нашли»: повторно
     // искать не нужно, иначе каждый каст лез бы на диск.
-    private static readonly Dictionary<string, Clip> Cache = new(StringComparer.OrdinalIgnoreCase);
+    private static readonly Dictionary<string, Clip?> Cache = new(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>Хватает ли вообще листов. Пусто - анимаций не будет.</summary>
     public static bool Available => AnyPresent();
@@ -88,9 +88,9 @@ internal static class SpellSheets
     }
 
     /// <summary>Кадр анимации по ключу и прогрессу, либо null.</summary>
-    public static ImageTexture Frame(string key, float t01)
+    public static ImageTexture? Frame(string key, float t01)
     {
-        Clip clip = Ensure(key);
+        Clip? clip = Ensure(key);
 
         if (clip is null || clip.Frames.Length == 0) return null;
 
@@ -105,25 +105,25 @@ internal static class SpellSheets
     /// <summary>Размер кадра в исходных пикселях: нужен для сохранения пропорций.</summary>
     public static Godot.Vector2 CellSize(string key)
     {
-        Clip clip = Ensure(key);
+        Clip? clip = Ensure(key);
         return clip is null ? Godot.Vector2.One : new Godot.Vector2(clip.CellW, clip.CellH);
     }
 
-    private static Clip Ensure(string key)
+    private static Clip? Ensure(string key)
     {
-        if (Cache.TryGetValue(key, out Clip cached)) return cached;
+        if (Cache.TryGetValue(key, out Clip? cached)) return cached;
 
-        Clip clip = Load(key);
+        Clip? clip = Load(key);
         Cache[key] = clip;
 
         return clip;
     }
 
-    private static Clip Load(string key)
+    private static Clip? Load(string key)
     {
         if (!Layouts.TryGetValue(key, out Sheet sheet)) return null;
 
-        ImageTexture whole = Assets.TryLoadSpell($"{sheet.File}");
+        ImageTexture? whole = Assets.TryLoadSpell($"{sheet.File}");
 
         if (whole is null) return null;
 

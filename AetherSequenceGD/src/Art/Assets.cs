@@ -23,13 +23,16 @@ namespace AetherSequence.Art;
 internal static class Assets
 {
     /// <summary>Загружено с диска. Ноль - значит работают спрайты из кода.</summary>
+    public static bool ProceduralOnly { get; set; }
+
     public static int LoadedCount { get; private set; }
 
     /// <summary>Имена файлов, которых не нашлось: для отладочной строки.</summary>
     public static readonly List<string> Missing = new();
 
     // null означает «файла нет, рисуем из кода». Ключ - путь файла.
-    private static readonly Dictionary<string, ImageTexture> Cache = new();
+    private static readonly Dictionary<string, ImageTexture?> Cache = new();
+    private static readonly Dictionary<string, ImageTexture?> ResourceCache = new(StringComparer.Ordinal);
 
     /// <summary>
     /// Взять текстуру из res\assets\sprites.
@@ -37,13 +40,14 @@ internal static class Assets
     /// Имя файла совпадает с ASCII-именем спрайта, только строчными
     /// буквами и с подчёркиваниями: ArcherBody -&gt; archer_body.png.
     /// </summary>
-    public static ImageTexture TryLoad(string asciiName)
+    public static ImageTexture? TryLoad(string asciiName)
     {
+        if (ProceduralOnly) return null;
         string file = ToFileName(asciiName);
 
-        if (Cache.TryGetValue(file, out ImageTexture cached)) return cached;
+        if (Cache.TryGetValue(file, out ImageTexture? cached)) return cached;
 
-    ImageTexture texture = Load("sprites", file);
+    ImageTexture? texture = Load("sprites", file);
         Cache[file] = texture;
 
     if (texture is null) Missing.Add(file);
@@ -52,7 +56,7 @@ internal static class Assets
     }
 
     /// <summary>Текстура из res\assets\fx: свет и эффекты.</summary>
-    public static ImageTexture TryLoadFx(string fileName) => Load("fx", fileName);
+    public static ImageTexture? TryLoadFx(string fileName) => Load("fx", fileName);
 
     /// <summary>
     /// Спрайт боевого объекта, у которого силуэт обязан читаться.
@@ -67,13 +71,21 @@ internal static class Assets
     /// Отдельно от TryLoadFx, потому что для эффектов прозрачность
     /// часть замысла: у glow.png она 252, и выправлять её нельзя.
     /// </summary>
-    public static ImageTexture TryLoadSolidFx(string fileName)
+    public static ImageTexture? TryLoadSolidFx(string fileName)
     {
-        ImageTexture texture = TryLoadFx(fileName);
+        ImageTexture? texture = TryLoadFx(fileName);
+
+        if (texture is null) return null;
 
         Image source = texture.GetImage();
-        if (source.IsEmpty()) return texture;
+        if (source is null || source.IsEmpty()) return texture;
 
+        NormalizeAlpha(source);
+        return ImageTexture.CreateFromImage(source);
+    }
+
+    internal static void NormalizeAlpha(Image source)
+    {
         int width = source.GetWidth();
         int height = source.GetHeight();
 
@@ -93,9 +105,9 @@ internal static class Assets
 
         // Полностью непрозрачный или полностью пустой спрайт не трогаем:
         // масштабировать нечего, а деление на ноль дало бы мусор.
-        if (maxAlpha <= 0 || maxAlpha >= 255) return texture;
+        if (maxAlpha <= 0 || maxAlpha >= 255) return;
 
-        float gain = 255f / maxAlpha;
+        float gain = 1f / maxAlpha;
     index = 0;
         for (int y = 0; y < height; y++)
         {
@@ -107,11 +119,10 @@ internal static class Assets
      }
         }
 
-        return ImageTexture.CreateFromImage(source);
     }
 
     /// <summary>Текстура из res\assets\tiles: стены, пол, колонны.</summary>
-    public static ImageTexture TryLoadTile(string fileName) => Load("tiles", fileName);
+    public static ImageTexture? TryLoadTile(string fileName) => Load("tiles", fileName);
 
     /// <summary>
     /// Текстура из res\assets\ui: портреты, руны, рамки.
@@ -122,7 +133,7 @@ internal static class Assets
     /// применяется - иначе получилось бы portrait_mage.png из
     /// portrait_Mage.
     /// </summary>
-    public static ImageTexture TryLoadUi(string fileName) => Load("ui", fileName);
+    public static ImageTexture? TryLoadUi(string fileName) => Load("ui", fileName);
 
     /// <summary>
     /// Лист анимации заклинания из res\assets\spells.
@@ -132,7 +143,7 @@ internal static class Assets
     /// <see cref="SpellSheets"/>. Обычный <see cref="TryLoad"/>
     /// здесь не годится - он вернул бы весь лист целиком.
     /// </summary>
-    public static ImageTexture TryLoadSpell(string fileName) => Load("spells", fileName);
+    public static ImageTexture? TryLoadSpell(string fileName) => Load("spells", fileName);
 
     /// <summary>ASCII-имя спрайта превращается в имя файла.</summary>
     private static string ToFileName(string asciiName)
@@ -154,7 +165,14 @@ internal static class Assets
             }
         }
 
-        return sb.Append(".png").ToString();
+        string name = sb.ToString();
+
+        // Расширение может уже стоять в имени: LoadSeries зовёт TryLoad с
+        // "_0.png" на конце, и второе ".png" давало archer_body_0.png.png -
+        // файла с таким именем на диске нет, и серия всегда была пустой.
+        return name.EndsWith(".png", StringComparison.OrdinalIgnoreCase)
+            ? name
+            : name + ".png";
     }
 
     /// <summary>
@@ -171,8 +189,20 @@ internal static class Assets
     /// Если ресурс не нашёлся, остаётся чтение с диска - на случай
     /// запуска из папки, где Godot ещё не импортировал картинки.
   /// </summary>
-    private static ImageTexture Load(string folder, string fileName)
+    private static ImageTexture? Load(string folder, string fileName)
   {
+        if (ProceduralOnly) return null;
+        string key = folder + "/" + fileName;
+        if (ResourceCache.TryGetValue(key, out ImageTexture? cached)) return cached;
+        ImageTexture? texture = LoadUncached(folder, fileName);
+        ResourceCache[key] = texture;
+        return texture;
+    }
+
+    // HUD и кольца запрашивают картинки каждый кадр. Создаём GPU-текстуру один раз,
+    // включая отрицательный результат для отсутствующих опциональных файлов.
+    private static ImageTexture? LoadUncached(string folder, string fileName)
+    {
    foreach (string res in ResPaths(folder, fileName))
    {
     // Проверка до загрузки обязательна: отсутствующий файл - это
@@ -204,7 +234,7 @@ internal static class Assets
             // null, и вызывающий код берёт спрайт из кода.
             Image image = Image.LoadFromFile(path);
 
-    if (image is null)
+    if (image is null || image.IsEmpty())
       {
         GD.PushWarning($"[art] не удалось прочитать {path}");
      return null;

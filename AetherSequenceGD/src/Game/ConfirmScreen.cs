@@ -28,10 +28,10 @@ internal sealed partial class ConfirmScreen : CanvasLayer
     /// <summary>Выбранная строка: 0 - выйти, 1 - отмена.</summary>
     private int _row = 1;
 
-    private Action _onYes;
-    private Action _onNo;
+    private Action? _onYes;
+    private Action? _onNo;
 
-    private PartialPanel _panel;
+    private PartialPanel _panel = null!;
 
     public ConfirmScreen()
     {
@@ -59,6 +59,8 @@ internal sealed partial class ConfirmScreen : CanvasLayer
         _onYes = onYes;
         _onNo = onNo;
         _row = 1;
+        _wasEnter = Input.IsKeyPressed(Key.Enter);
+        _wasEscape = Input.IsKeyPressed(Key.Escape);
         IsOpen = true;
         Visible = true;
 
@@ -126,7 +128,7 @@ private void ReadInput()
     bool before = was;
         was = now;
 
-        return now && !before;
+        return UiInput.Consume(key) || (now && !before);
     }
 
     private bool Pressed(Key key)
@@ -137,14 +139,14 @@ private void ReadInput()
 
     private void Accept()
     {
-        Action yes = _onYes;
+        Action? yes = _onYes;
         Close();
         yes?.Invoke();
     }
 
     private void Cancel()
     {
-        Action no = _onNo;
+        Action? no = _onNo;
         Close();
         AudioHooks.UiBack?.Invoke();
         no?.Invoke();
@@ -153,8 +155,8 @@ private void ReadInput()
     /// <summary>Рисующая часть диалога.</summary>
     private partial class PartialPanel : Node2D
     {
-  private ConfirmScreen _screen;
-        private Font _font;
+  private ConfirmScreen _screen = null!;
+        private Font _font = null!;
 
 public void Configure(ConfirmScreen screen, int row)
         {
@@ -205,7 +207,7 @@ public void Configure(ConfirmScreen screen, int row)
 float x = ViewW * 0.5f;
    float width = _font!.GetStringSize(label, HorizontalAlignment.Left, -1, 14).X;
 
-            Rect2 box = new(x - width * 0.5f - 12f, y - 3f, width + 24f, 18f);
+            Rect2 box = new(x - width * 0.5f - 12f, y - 15f, width + 24f, 22f);
 
    if (selected)
       {
@@ -218,9 +220,10 @@ float x = ViewW * 0.5f;
         private void Text(string value, GVector2 at, Color color, int size)
       {
   float width = _font!.GetStringSize(value, HorizontalAlignment.Left, -1, size).X;
+        at.X -= width * 0.5f;
        DrawString(_font, at + new GVector2(1f, 1f), value, HorizontalAlignment.Left, -1, size,
      GameMath.Argb(190, 0, 0, 0));
-      DrawString(_font, new GVector2(at.X - width * 0.5f, at.Y), value,
+      DrawString(_font, at, value,
          HorizontalAlignment.Left, -1, size, color);
       }
 

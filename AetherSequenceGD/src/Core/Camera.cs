@@ -15,6 +15,8 @@ namespace AetherSequence.Core;
 internal sealed class Camera
 {
     private float _time;
+    private Vector2 _lastTarget;
+    private Vector2 _lead;
 
     public Vector2 Position;
 
@@ -40,6 +42,8 @@ internal sealed class Camera
 
 public void SnapTo(Vector2 target, Vector2 view, Vector2 world, float overscan = 0f)
     {
+        _lastTarget = target;
+        _lead = Vector2.Zero;
         Position = Fit(target - view * 0.5f, view, world, overscan);
     }
 
@@ -58,9 +62,13 @@ public void SnapTo(Vector2 target, Vector2 view, Vector2 world, float overscan =
     public void Follow(Vector2 target, Vector2 view, Vector2 world, float dt,
       float lead = 26f, float overscan = 0f)
     {
-        Vector2 desired = target
-            + GameMath.Normalized(target - Position - view * 0.5f) * lead
-   - view * 0.5f;
+        // Упреждение зависит от движения цели, а не от ошибки камеры:
+        // пересечение центра кадра иначе каждый раз меняло его знак.
+        Vector2 motion = target - _lastTarget;
+        _lastTarget = target;
+        Vector2 wantedLead = GameMath.ClampLength(motion / MathF.Max(dt, 0.001f) * 0.16f, lead);
+        _lead += (wantedLead - _lead) * (1f - MathF.Exp(-dt * 6f));
+        Vector2 desired = target + _lead - view * 0.5f;
         desired = Fit(desired, view, world, overscan);
         float k = 1f - MathF.Exp(-dt * 9f);
         Position += (desired - Position) * k;
@@ -73,8 +81,8 @@ public void SnapTo(Vector2 target, Vector2 view, Vector2 world, float overscan =
     /// Если уровень больше кадра, позиция зажимается краями - камера
     /// ведёт игрока и не пускает показать пустоту за картой.
     ///
-/// Если уровень МЕНЬШЕ кадра (арена босса на глубине 5: 928x512 при
-    /// кадре 960x540), зажимать нечем: нижняя граница выходит за верхнюю,
+/// Если уровень МЕНЬШЕ кадра (бывает на малых залах: кадр теперь 640x360 при зуме 3),
+    /// зажимать нечем: нижняя граница выходит за верхнюю,
     /// и обычный Clamp возвращал не меньше нуля, а отрицательное число -
 /// то есть камера уезжала влево и вверх, показывая пустоту. Здесь в
  /// этом случае уровень центрируется, а за его краями видно только

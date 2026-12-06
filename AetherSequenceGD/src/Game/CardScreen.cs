@@ -50,12 +50,12 @@ internal sealed partial class CardScreen : CanvasLayer
 
         for (int i = 0; i < _sim.Choices.Count && i < 3; i++)
         {
-            if (!Input.IsKeyPressed(Key.Key1 + i)) continue;
+            if (!UiInput.Consume(Key.Key1 + i)) continue;
             Choose(i);
             return;
         }
 
-        if (_panel.Hover >= 0 && Input.IsMouseButtonPressed(MouseButton.Left))
+        if (_panel.Hover >= 0 && UiInput.Consume(MouseButton.Left))
         {
             Choose(_panel.Hover);
         }

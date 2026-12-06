@@ -131,7 +131,10 @@ if (lost.Count == 0) continue;
 
     private static string[] Kinds(Level lvl)
     {
-        string[] names = { "обычн", "старт", "выход", "ниша", "клад", "арена" };
+        string[] names =
+        {
+            "обычн", "старт", "выход", "ниша", "клад", "арена", "зал", "испыт",
+        };
         int[] counts = new int[names.Length];
 
         foreach (RoomRect r in lvl.Rooms) counts[(int)r.Kind]++;
@@ -164,6 +167,8 @@ if (lost.Count == 0) continue;
             RoomKind.Nook => 'n',
             RoomKind.Cache => 'c',
             RoomKind.Arena => 'A',
+            RoomKind.CrystalShrine => 'K',
+            RoomKind.Trial => 'T',
             _ => '.',
         };
     }

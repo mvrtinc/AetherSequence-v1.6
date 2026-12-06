@@ -319,6 +319,19 @@ internal static class TechniqueSet
 
     public static bool Exists(int index) => index >= 0 && index < Defs.Length;
 
+    // Индексы приёмов, которые правят карты-модификаторы ECHOES.
+    //
+    // Нужны цифры, а не имена: сравнение строки «ЗАЛП» сломалось бы молча
+    // при переименовании, а несуществующий индекс не сломается никогда -
+    // Get зажмёт его в границы, и карта перестанет работать тихо. Поэтому
+    // индексы заданы здесь, рядом с таблицей, где они и числятся.
+    public const int QuickIndex = 0;
+    public const int PierceIndex = 1;
+    public const int VolleyIndex = 3;
+
+    /// <summary>Выпущен ли этот приём? Сравнение по ссылке: Defs создаётся один раз.</summary>
+    public static bool Is(TechniqueDef tech, int index) => ReferenceEquals(tech, Get(index));
+
     /// <summary>Три приёма стартового колчана, если игрок ничего не выбрал.</summary>
     public static void FillDefaults(List<int> target)
     {

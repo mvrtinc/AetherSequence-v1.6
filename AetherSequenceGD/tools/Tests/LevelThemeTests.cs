@@ -17,21 +17,25 @@ internal static class LevelThemeTests
     {
         Check.Group("темы: покрытие глубин");
 
-        Check.That("1-4 - кристаллы",
+        Check.That("1-5 - Залы Первой Печати, включая Стража",
     LevelThemes.ForDepth(1) == LevelTheme.Crystal
-            && LevelThemes.ForDepth(4) == LevelTheme.Crystal);
+            && LevelThemes.ForDepth(5) == LevelTheme.Crystal);
 
-        Check.That("5-8 - токсичные пустоши",
-            LevelThemes.ForDepth(5) == LevelTheme.Toxic
-        && LevelThemes.ForDepth(8) == LevelTheme.Toxic);
+        Check.That("6-10 - катакомбы, включая Короля",
+            LevelThemes.ForDepth(6) == LevelTheme.Bone
+        && LevelThemes.ForDepth(10) == LevelTheme.Bone);
 
-      Check.That("9-12 - костяные катакомбы",
-      LevelThemes.ForDepth(9) == LevelTheme.Bone
-       && LevelThemes.ForDepth(12) == LevelTheme.Bone);
+      Check.That("за пределами глубин тема прижимается к началу/концу",
+      LevelThemes.ForDepth(0) == LevelTheme.Crystal
+       && LevelThemes.ForDepth(16) == LevelTheme.Ash);
 
-  Check.That("13-15 - пепельные пустоши",
-    LevelThemes.ForDepth(13) == LevelTheme.Ash
+  Check.That("11-15 - Пепельная Кузня, включая Голема",
+    LevelThemes.ForDepth(11) == LevelTheme.Ash
          && LevelThemes.ForDepth(15) == LevelTheme.Ash);
+        Check.That("границы регионов соответствуют глубинам боссов",
+            LevelThemes.FirstDepth(LevelTheme.Crystal) == 1 && LevelThemes.LastDepth(LevelTheme.Crystal) == 5
+            && LevelThemes.FirstDepth(LevelTheme.Bone) == 6 && LevelThemes.LastDepth(LevelTheme.Bone) == 10
+            && LevelThemes.FirstDepth(LevelTheme.Ash) == 11 && LevelThemes.LastDepth(LevelTheme.Ash) == 15);
 
         Check.Group("темы: полнота палитры");
 

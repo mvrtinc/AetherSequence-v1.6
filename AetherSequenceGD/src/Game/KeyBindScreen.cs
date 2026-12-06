@@ -131,6 +131,9 @@ internal sealed partial class KeyBindScreen : CanvasLayer
 
     public void Open(Action onClose)
     {
+        _held.Clear();
+        foreach (Key key in new[] { Key.Enter, Key.Space, Key.Escape, Key.Up, Key.Down, Key.Left, Key.Right, Key.Backspace, Key.W, Key.A, Key.S, Key.D })
+            if (Input.IsKeyPressed(key)) _held.Add(key);
         _row = 0;
         _listening = false;
         _onClose = onClose;
@@ -204,7 +207,7 @@ internal sealed partial class KeyBindScreen : CanvasLayer
         // Escape и пробел не записываются: экраном ими же
         // управляют.
         Key code = k.PhysicalKeycode != 0 ? k.PhysicalKeycode : k.Keycode;
-        if (code == Key.Escape || code == Key.Space || code == Key.Enter || code == Key.KpEnter) return;
+        if (code is Key.Escape or Key.Space or Key.Enter or Key.KpEnter || k.Keycode is Key.Escape or Key.Space or Key.Enter or Key.KpEnter) return;
 
         _listening = false;
         Bind(_row, code);
@@ -330,7 +333,7 @@ private void Bind(int row, Key key)
      // Мышиные кнопки пишутся со смещением, иначе их коды не
          // отличить от кодов клавиш при чтении. У рывка есть и ПКМ,
     // и клавиши, и без этого ПКМ бы терялся при перезапуске.
-        if (ev is InputEventMouseButton m) keys.Add((MouseCodeBase + (int)m.ButtonIndex).ToString());
+        if (ev is InputEventMouseButton m) keys.Add(BindingCode.EncodeMouse(m.ButtonIndex).ToString());
        else if (ev is InputEventKey k)
               {
      keys.Add(((int)(k.PhysicalKeycode != 0 ? k.PhysicalKeycode : k.Keycode)).ToString());
@@ -350,7 +353,7 @@ private void Bind(int row, Key key)
     /// С какого кода начинается запись мышиной кнопки. То же
     /// смещение, что и при чтении в World.
  /// </summary>
-    private const int MouseCodeBase = 4194000;
+
 
     private readonly HashSet<Key> _held = new();
 
@@ -363,7 +366,7 @@ private void Bind(int row, Key key)
         if (now) _held.Add(key);
         else _held.Remove(key);
 
-        return now && !before;
+        return UiInput.Consume(key) || (now && !before);
     }
 
     /// <summary>

@@ -23,8 +23,9 @@ namespace AetherSequence.Game;
 /// и случилось при первой попытке: узел создавал собственную PlayerLogic,
 /// и картинка с миром разошлись.
 ///
-/// Класс нельзя сменить без пересборки спрайтов: тело, плащ и форма
-/// маяка разные, поэтому класс задаётся один раз при привязке.
+/// Класс можно сменить на лету: тело, плащ и форма маяка разные, поэтому
+/// при смене класса текстуры и кэш кадров пересобираются в тех же узлах
+/// (см. <see cref="EnsureClassChanged"/>), новые узлы не создаются.
 /// </summary>
 internal sealed partial class PlayerActor : Node2D
 {
@@ -51,14 +52,11 @@ internal sealed partial class PlayerActor : Node2D
 
 private void BuildSprites()
     {
-        PlayerClass cls = _logic.Class;
-
-        ImageTexture body = CharacterClasses.Body(cls).Texture(CharacterClasses.BodyName(cls));
+        _spriteClass = _logic.Class;
 
         _body = new Sprite2D
         {
             Name = "Body",
-            Texture = body,
             Centered = false,
             TextureFilter = CanvasItem.TextureFilterEnum.Nearest,
             ZIndex = 10,
@@ -72,12 +70,9 @@ private void BuildSprites()
         // нарисованной одеждой, а под ним проступал силуэт старого
         // ASCII-плаща. Плащ из кода имел смысл, когда тело тоже было
         // из кода; теперь он ничего не добавляет, только мешает.
-        ImageTexture? cape = Assets.TryLoad(CharacterClasses.CapeName(cls));
-
         _cape = new Sprite2D
         {
             Name = "Cape",
-            Texture = cape,
             Centered = false,
             TextureFilter = CanvasItem.TextureFilterEnum.Nearest,
             ZIndex = 9,
@@ -87,16 +82,59 @@ private void BuildSprites()
         _torch = new Sprite2D
         {
             Name = "Torch",
-            Texture = Sprites.Torch.Texture("Torch"),
             Centered = false,
             TextureFilter = CanvasItem.TextureFilterEnum.Nearest,
             ZIndex = 11,
         };
         AddChild(_torch);
 
+        RefreshClassTextures();
+
         // Света здесь нет намеренно. Он живёт в LightRig вместе с маяками
         // и следами от стрел: три источника в трёх разных узлах давали
         // три разные по яркости пятна в одной пещере.
+    }
+
+    /// <summary>Класс, под который сейчас собраны текстуры узлов.</summary>
+    private PlayerClass _spriteClass;
+
+    /// <summary>
+    /// Поставить текстуры текущего класса в уже существующие узлы.
+    ///
+    /// Узлы создаются один раз в <see cref="BuildSprites"/>: повторное
+    /// AddChild давало бы второе тело поверх первого.
+    /// </summary>
+    private void RefreshClassTextures()
+    {
+        ImageTexture? drawn = CursedArt.Frame(CursedArt.HeroKey(_logic.Class), 0);
+        _body.Texture = drawn ?? CharacterClasses.Body(_logic.Class).Texture(CharacterClasses.BodyName(_logic.Class));
+        _cape.Texture = drawn is null ? Assets.TryLoad(CharacterClasses.CapeName(_logic.Class)) : null;
+        _torch.Texture = Sprites.Torch.Texture("Torch");
+    }
+
+    /// <summary>
+    /// Смена класса на лету: те же узлы, новые текстуры и новый кэш кадров.
+    ///
+    /// Кадры анимации собраны под тег класса, поэтому без сброса маг
+    /// продолжал бы показывать стрелковые серии. Узлы при этом не
+    /// пересоздаются - только перекрашиваются.
+    /// </summary>
+    private void EnsureClassChanged()
+    {
+        if (_spriteClass == _logic.Class) return;
+
+        _spriteClass = _logic.Class;
+
+        _framesChecked = false;
+        _idle = null;
+        _walk = null;
+        _shot = null;
+        _dash = null;
+        _appliedFrame = -1;
+        _lastShotAt = -99f;
+        _lastBowHeld = 0f;
+
+        RefreshClassTextures();
     }
 
     /// <summary>
@@ -111,7 +149,9 @@ public void SyncVisual(float dt)
     {
     if (_logic is null) return;
 
-        LoadFrames();
+        EnsureClassChanged();
+
+        if (CursedArt.Frame(CursedArt.HeroKey(_logic.Class), 0) is null) LoadFrames();
 
    TrackShot();
   SyncTransform(dt);
@@ -149,6 +189,22 @@ public void SyncVisual(float dt)
 private void SyncLook()
     {
         PlayerClass cls = _logic.Class;
+        ImageTexture? drawn = CursedArt.Frame(CursedArt.HeroKey(cls), CursedArt.HeroPose(_logic, _logic.AnimTime - _lastShotAt));
+        if (drawn is not null)
+        {
+            _body.Texture = drawn;
+            _body.Offset = CursedArt.Anchor(drawn);
+            _body.FlipH = MathF.Cos(_logic.AimAngle) < 0f;
+            _body.Modulate = GameMath.Mix(Colors.White, _logic.ElementTint, .08f);
+            if (_logic.Invuln > 0f && MathF.Sin(_logic.AnimTime * 26f) < 0f)
+                _body.Modulate = new Color(_body.Modulate, .5f);
+            _cape.Visible = false;
+            // Оружие уже нарисовано в позе; отдельный факел создавал вторую руку.
+            _torch.Visible = false;
+            return;
+        }
+        _cape.Visible = _cape.Texture is not null;
+        _torch.Visible = cls != PlayerClass.Samurai;
 
         // Кадр анимации. Сначала рывок, потом выстрел: рывок длится
         // 0,18 секунды и виден как одно резкое движение, а выстрел -
@@ -160,6 +216,7 @@ private void SyncLook()
         {
             frame = ShotFrame();
 
+            if (frame < 0) frame = WalkFrame();
             if (frame < 0) frame = IdleFrame();
         }
 
@@ -183,7 +240,7 @@ private void SyncLook()
    // Тело окрашено в оттенок последней стихии, а при уроне вспыхивает
         // белым. Оттенок живёт в логике: он же красит следы от стрел.
         float flash = GameMath.Clamp01(_logic.HitFlash);
-        Color tint = GameMath.Mix(_logic.ElementTint, Colors.White, flash);
+        Color tint = GameMath.Mix(GameMath.Mix(Colors.White, _logic.ElementTint, .18f), Colors.White, flash);
 
         // Неуязвимость видна миганием - иначе игрок не понимает, почему его
         // не бьют, и решает, что урон сломался.
@@ -193,7 +250,7 @@ private void SyncLook()
         }
 
         _body.Modulate = tint;
-        _cape.Modulate = GameMath.Mix(_logic.ElementTint, Colors.White, flash * 0.6f);
+        _cape.Modulate = GameMath.Mix(Colors.White, _logic.ElementTint, .12f * (1f - flash));
 
 // Тело чуть покачивается при ходьбе - без этого персонаж выглядит
         // скользящим, а не идущим. Покачивание идёт только в покое: в
@@ -356,13 +413,23 @@ private void SyncLook()
         return WalkBase + frame;
     }
 
-    /// <summary>Кадр замаха или -1.</summary>
- private int ShotFrame()
+       /// <summary>
+    /// Кадр замаха или -1.
+    ///
+    /// Окно строго ограничено длительностью серии: раньше верхняя граница
+    /// считалась от CastFrames, а шаг - от неё же, из-за чего кадр выстрела
+    /// либо не доходил до последних кадров, либо зависал и после выстрела.
+    /// </summary>
+    private int ShotFrame()
     {
-        if (_shot is null || _logic.AnimTime - _lastShotAt < CastFrames * ShotFrameTime) return -1;
+        if (_shot is null) return -1;
 
-        float k = (_logic.AnimTime - _lastShotAt) / CastFrames;
-        int frame = Math.Clamp((int)(k * _shot.Length), 0, _shot.Length - 1);
+        float elapsed = _logic.AnimTime - _lastShotAt;
+        if (elapsed < 0f || elapsed >= _shot.Length * ShotFrameTime) return -1;
+
+        int frame = (int)(elapsed / ShotFrameTime);
+        if (frame < 0 || frame >= _shot.Length) return -1;
+
         return CastBase + frame;
     }
 

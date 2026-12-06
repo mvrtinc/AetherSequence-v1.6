@@ -77,24 +77,30 @@ internal sealed class ThemeColors
 /// <summary>
 /// Разбивка глубин по темам. Тема - чистая функция от глубины:
 /// никакого RNG, поэтому генерация уровня остаётся детерминированной
-/// и тесты не ломаются. По 4 глубины на тему.
+/// и тесты не ломаются. Три региона сменяются после боссов на 5-й и 10-й глубине.
 /// </summary>
 internal static class LevelThemes
 {
-    public const int DepthsPerTheme = 4;
-    public const int Count = 4;
+    public const int DepthsPerTheme = 5;
+    public const int Count = 3;
 
-    public static LevelTheme ForDepth(int depth) => (LevelTheme)((Math.Max(1, depth) - 1) / DepthsPerTheme % Count);
+    public static LevelTheme ForDepth(int depth) => Math.Clamp(depth, 1, 15) switch
+    {
+        <= 5 => LevelTheme.Crystal, <= 10 => LevelTheme.Bone, _ => LevelTheme.Ash,
+    };
 
-    public static int FirstDepth(LevelTheme theme) => (int)theme * DepthsPerTheme + 1;
+    public static int FirstDepth(LevelTheme theme) => theme switch
+    {
+        LevelTheme.Crystal => 1, LevelTheme.Ash => 11, _ => 6,
+    };
 
-    public static int LastDepth(LevelTheme theme) => (int)theme * DepthsPerTheme + DepthsPerTheme;
+    public static int LastDepth(LevelTheme theme) => FirstDepth(theme) + DepthsPerTheme - 1;
 
     private static readonly ThemeColors[] Palette =
     {
         // 0 — КРИСТАЛЬНАЯ ГРОТА: холодный сине-фиолетовый камень, cyan-неон
         Build(
-            "КРИСТАЛЬНАЯ ГРОТА",
+            "ЗАЛЫ ПЕРВОЙ ПЕЧАТИ",
 floor: (36, 37, 62), floorAlt: (43, 44, 73), floorLine: (24, 25, 42),
 wall: (32, 33, 58), wallTop: (72, 76, 124), wallEdge: (110, 120, 180), wallShadow: (10, 10, 20),
             pillar: (36, 38, 68), pillarTop: (74, 80, 130),
@@ -130,7 +136,7 @@ wall: (32, 33, 58), wallTop: (72, 76, 124), wallEdge: (110, 120, 180), wallShado
 
         // 2 — КОСТЯНАЯ КАТАКОМБА: серо-костяной, сухой, тёплый неон
         Build(
-            "КОСТЯНАЯ КАТАКОМБА",
+            "ГНИЛЫЕ КАТАКОМБЫ",
 floor: (43, 40, 36), floorAlt: (52, 49, 44), floorLine: (30, 28, 25),
        wall: (38, 36, 32), wallTop: (100, 94, 82), wallEdge: (142, 134, 118), wallShadow: (15, 14, 12),
             pillar: (41, 39, 36), pillarTop: (70, 66, 60),
@@ -148,7 +154,7 @@ floor: (43, 40, 36), floorAlt: (52, 49, 44), floorLine: (30, 28, 25),
 
         // 3 — ПЕПЕЛЬНЫЕ ПУСТОШИ: багрово-чёрный, жар, оранжевый неон
         Build(
-            "ПЕПЕЛЬНЫЕ ПУСТОШИ",
+            "ПЕПЕЛЬНАЯ КУЗНЯ",
             floor: (44, 32, 31), floorAlt: (54, 39, 36), floorLine: (30, 22, 21),
     wall: (34, 25, 24), wallTop: (104, 62, 46), wallEdge: (156, 94, 62), wallShadow: (14, 9, 9),
             pillar: (40, 28, 26), pillarTop: (78, 48, 36),

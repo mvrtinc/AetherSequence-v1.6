@@ -4,17 +4,13 @@
     <EnableDynamicLoading>true</EnableDynamicLoading>
     <RootNamespace>AetherSequence.Godot</RootNamespace>
     <AssemblyName>AetherSequenceGD</AssemblyName>
-    <Nullable>disable</Nullable>
+    <Nullable>enable</Nullable>
     <LangVersion>latest</LangVersion>
     <!-- Перенесённый код рассчитан на неявные using'и System и
          System.Collections.Generic: в старом проекте они были включены,
          и логика на них опирается. -->
     <ImplicitUsings>enable</ImplicitUsings>
-    <!-- Игровая логика перенесена из старой версии почти дословно и полна
-         предупреждений о nullable, которые там никогда не срабатывали:
-         Godot-обёртки возвращают null без проверки. Не показываем их,
-         чтобы сигналы о новых ошибках не тонули в старом шуме. -->
-    <NoWarn>$(NoWarn);CS8600;CS8601;CS8602;CS8603;CS8604;CS8618;CS8619;CS8625</NoWarn>
+    <!-- Nullable-проверки включены для всего проекта; предупреждения CS86xx не подавляются. -->
   </PropertyGroup>
 
   <!--

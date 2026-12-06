@@ -64,7 +64,7 @@ internal static class ArrowFusions
         game.Camera.Add(1.4f);
 
         shooter.Focus = MathF.Min(ArcherCombat.FocusMax,
-            shooter.Focus + ArcherCombat.FocusOnFusion);
+            shooter.Focus + ArcherCombat.FocusOnFusion * shooter.FocusGainMul);
 
         // След, который породил фьюзию, исчезает: он выполнил роль триггера,
         // и оставлять его значило бы получить двойной урон из одного выстрела.
@@ -85,7 +85,7 @@ internal static class ArrowFusions
 
             // Крит считает сам HitFrom: считать его здесь значило бы
             // удвоить шанс, а не урон.
-            float dmg = BaseDamage * mul;
+            float dmg = BaseDamage * mul * shooter.MarkPowerMul * shooter.DamageMultiplier * shooter.FusionDamageMul;
 
             Vector2 dir = dist > 1f
                 ? (e.Pos - at) / dist
@@ -98,7 +98,7 @@ internal static class ArrowFusions
             // Попадание фьюзией тоже считается попаданием в серию: иначе
             // фьюзия обрывала бы комбо из обычных стрел, за которое её
             // и готовили.
-            shooter.HitStreak++;
+            shooter.StreakHit();
             shooter.Tension = MathF.Min(shooter.TensionMax,
                 shooter.Tension + ArcherCombat.TensionOnHit);
         }
@@ -107,7 +107,9 @@ internal static class ArrowFusions
         // создали, иначе следующая стрела по тому же месту не найдёт пару и
         // игрок решит, что фьюзии больше нет.
         shooter.Marks.Add(at, MarkKindFor(outKind), outKind, radius * 0.8f,
-            life > 0f ? life : MarkLife, dps, 0f, 0f, 0f, 0f, radius * 2f, tint, 255, shooter);
+            (life > 0f ? life : MarkLife) * shooter.MarkPowerMul,
+            dps * shooter.MarkPowerMul * shooter.DamageMultiplier * shooter.FusionDamageMul,
+            0f, 0f, 0f, 0f, radius * 2f, tint, 255, shooter);
     }
 
     /// <summary>След для стихии фьюзии: у света он один, у остальных - свой.</summary>

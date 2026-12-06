@@ -62,6 +62,9 @@ internal sealed partial class QuiverScreen : CanvasLayer
     /// </summary>
     public void Open(Action onClose)
     {
+        _held.Clear();
+        foreach (Key key in new[] { Key.Enter, Key.Space, Key.Escape, Key.Up, Key.Down, Key.Left, Key.Right, Key.Backspace, Key.W, Key.A, Key.S, Key.D })
+            if (Input.IsKeyPressed(key)) _held.Add(key);
         _slot = _player.QuiverSlot;
         _technique = _player.Quiver[_slot];
         _onClose = onClose;
@@ -160,7 +163,7 @@ internal sealed partial class QuiverScreen : CanvasLayer
         if (now) _held.Add(key);
         else _held.Remove(key);
 
-   return now && !before;
+   return UiInput.Consume(key) || (now && !before);
     }
 
     /// <summary>

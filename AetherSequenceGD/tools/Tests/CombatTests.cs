@@ -497,7 +497,7 @@ Check.That("слияние помечено как слияние", p.LastCastWa
         GameLogic game = FlatGame(out EnemyLogic enemy, out Vector2 playerPos);
 
         // Телеграф сначала ждёт, потом бьёт.
-        game.Effects.Telegraph(enemy.Pos, 30f, 0.3f, Godot.Colors.Red, 12f);
+        game.Effects.Telegraph(enemy.Pos, 30f, 0.3f, Godot.Colors.Red, 12f, hostile: false);
         Check.That("телеграф появился", game.Effects.Telegraphs.Count == 1);
         Check.That("телеграф не бьёт сразу", enemy.Hp >= enemy.MaxHp * 0.99f);
 
@@ -598,9 +598,9 @@ Check.That("слияние помечено как слияние", p.LastCastWa
         }
 
         Check.That("все виды врагов создаются с осмысленными числами", bad == 0, $"плохих={bad}");
-        Check.That("все подвижные враги ходят, Страж стоит на месте",
+        Check.That("подвижные враги и Страж могут менять позицию",
             mobile > 0
-            && EnemyLogic.Create(EnemyKind.Sentinel, Vector2.Zero, 3, game.Rng).Speed == 0f,
+            && EnemyLogic.Create(EnemyKind.Sentinel, Vector2.Zero, 3, game.Rng).Speed > 0f,
             $"подвижных={mobile} страж={EnemyLogic.Create(EnemyKind.Sentinel, Vector2.Zero, 3, game.Rng).Speed}");
 
         // Три босса на трёх аренах - и каждый свой.

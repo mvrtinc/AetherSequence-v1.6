@@ -1,4 +1,4 @@
-﻿using AetherSequence.Art;
+using AetherSequence.Art;
 using AetherSequence.Bow;
 using AetherSequence.Combat;
 using AetherSequence.Core;
@@ -12,7 +12,6 @@ using NVector2 = System.Numerics.Vector2;
 
 // Точечное включение, см. PlayerLogic: здесь null - это «интерфейс ещё не готов».
 #nullable enable
-#pragma warning disable CS8632
 
 namespace AetherSequence.Game;
 
@@ -36,7 +35,14 @@ namespace AetherSequence.Game;
 internal sealed partial class Hud : Node2D
 {
 /// <summary>Размер мира, в координатах которого считается раскладка HUD.</summary>
-    private const int ViewW = 960;
+    private float ViewW => _layoutSize.X;
+    private GVector2 _layoutSize = new(960f, 540f);
+    internal GVector2 LayoutSize => _layoutSize;
+    internal Rect2 LeftPanelScreenBounds => new(
+        GVector2.Zero,
+        new GVector2(48f + MathF.Max(HudLayout.VitalsWidth(ViewW), _sim.Player.Class == PlayerClass.Archer ? 272f : 0f),
+            _sim.Player.Class == PlayerClass.Mage ? 88f : 280f) * Scale);
+
 
     /// <summary>
     /// Верх блока Дыхания и эха у Самурая. Ставится в <c>DrawVitals</c>
@@ -44,7 +50,7 @@ internal sealed partial class Hud : Node2D
     /// </summary>
     private float _samPanelY = 78f;
 
-    private const int ViewH = 540;
+    private float ViewH => _layoutSize.Y;
 
     private GameLogic _sim = default!;
 
@@ -58,38 +64,16 @@ internal sealed partial class Hud : Node2D
 
     public override void _Ready()
     {
-        // Две поправки, обе обязательные.
-        //
-        // Первая: раскладка считается в координатах мира 960x540, а окно
-        // шире и выше. Без масштабирования весь HUD собрался бы в левом
-        // верхнем углу экрана, а мир уехал в правый нижний.
-        //
-        // Вторая: узел лежит в CanvasLayer, но тот не отменяет камеру для
-        // потомков. Интерфейс обязан не ехать вместе с миром, поэтому
-        // влияние камеры снимается. Иначе при прокрутке пещеры полосы
-        // уезжали бы за край экрана.
-        Vector2 window = GetViewport().GetVisibleRect().Size;
-
-        // «Интерфейс в окне» выключен - узел не растягивается и рисуется
-        // один к одному, в левом верхнем углу. Подписи и полосы остаются
-        // мелкими и чёткими, потому что дробного масштаба не происходит.
-        // Это полезно там, где окно растянуто на нецелое число и мелкий
-        // текст мылится сильнее, чем картинка.
-if (NativeUi)
-    {
-// Одна величина на обе оси: поосям интерфейс растягивался бы
-   // в окне не 16:9. См. GameMath.UniformUiScale.
-   float fit = GameMath.UniformUiScale(window.X, window.Y, ViewW, ViewH);
-      Scale = new GVector2(fit, fit) * UiScale;
-    }
-        else
-    {
-   Scale = new GVector2(UiScale, UiScale);
-     }
-
-        // Текст масштабируется вместе с раскладкой. Иначе надписи были бы
-        // втрое мельче полос, и это выглядело бы как разные размеры.
         TopLevel = true;
+        UpdateLayout();
+    }
+
+    private void UpdateLayout()
+    {
+        GVector2 viewport = GetViewport().GetVisibleRect().Size;
+        var layout = HudLayout.Compute(viewport.X, viewport.Y, UiScale, NativeUi);
+        Scale = new GVector2(layout.Scale, layout.Scale);
+        _layoutSize = new GVector2(layout.Width, layout.Height);
     }
 
     /// <summary>
@@ -102,10 +86,8 @@ if (NativeUi)
     /// <summary>
     /// Масштаб интерфейса поверх раскладки под окно.
     ///
-    /// Меняется из настроек. Значение выше единицы делает полосы и
-    /// подписи крупнее, но они начинают вылезать за края: поэтому
-    /// диапазон ограничен 0.8..1.4, и на большом масштабе углы
- /// приходится держать свободными.
+    /// Меняется из настроек в диапазоне 0.8..1.4. Размер виртуального
+    /// холста меняется вместе с масштабом, сохраняя панели у краёв.
     /// </summary>
     public float UiScale = 1f;
 
@@ -160,6 +142,7 @@ if (NativeUi)
 
     public override void _Process(double delta)
   {
+        UpdateLayout();
     if (ShowFps)
      {
       _fpsTime += (float)delta;
@@ -191,7 +174,16 @@ private void DrawCanvas()
     {
         PlayerLogic p = _sim.Player;
 
-   DrawTargetLock();
+        // Экранная вспышка поверх мира, под интерфейсом. Данные для неё
+        // всегда были в симуляции (FlashColor/FlashAmount), но рисовать
+        // их было некому: красной вспышки урона игрока не существовало.
+        if (_sim.FlashAmount > 0.01f)
+        {
+            DrawRect(new Rect2(0f, 0f, ViewW, ViewH),
+                GameMath.Fade(_sim.FlashColor, _sim.FlashAmount * 0.55f));
+        }
+
+        DrawTargetLock();
    DrawVitals(p);
         DrawQuiver(p);
     DrawSamurai(p);
@@ -224,7 +216,7 @@ if (p.Class != PlayerClass.Samurai) DrawRuneBar(p);
  /// </summary>
 private void DrawTargetLock()
     {
-        EnemyLogic target = _sim.LockedTarget;
+        EnemyLogic? target = _sim.LockedTarget;
 
         if (!ShowTargetLock || target is null || target.Dead) return;
 
@@ -258,7 +250,7 @@ private void DrawCrosshair()
 
    // Прицел в полоске рун бесполезен и только мешает: там и так
     // шесть крупных кнопок.
-        if (x > 300f && x < 660f && y > ViewH - 90f) return;
+        if (_sim.Player.Class != PlayerClass.Samurai && MathF.Abs(x - ViewW * 0.5f) < 180f && y > ViewH - 90f) return;
 
         Color c = GameMath.Argb(210, 255, 240, 190);
 
@@ -276,19 +268,19 @@ private void DrawCrosshair()
     /// </summary>
 private Vector2 ToScreen(NVector2 world)
     {
-        // Без масштаба: узел HUD уже увеличен под окно целиком, и
-        // повторное умножение сдвигало бы метку цели вчетверо от
-   // настоящего места - вниз и вправо от врага.
-        return new Vector2(world.X - _sim.Camera.Position.X, world.Y - _sim.Camera.Position.Y);
+        // Координаты камеры включают зум, сдвиг и тряску. После этого
+        // переводим точку из пикселей viewport в текущую раскладку HUD.
+        GVector2 viewportPoint = GetViewport().GetCanvasTransform() * GameMath.ToGodot(world);
+        return viewportPoint / Scale;
     }
 
     // --- Здоровье, мана, опыт.
 
 private void DrawVitals(PlayerLogic p)
     {
-     const float x = 26f;
+     const float x = 48f;
         const float y = 24f;
-    const float w = 320f;
+    float w = HudLayout.VitalsWidth(ViewW);
         const float bar = 18f;
 
         // У Самурая маны нет: ни заклинаний, ни лука. Постоянно полная
@@ -364,8 +356,8 @@ if (hasMana) Text(new GVector2(x + 8f, y + bar + 14f), $"МАНА {MathF.Ceiling
 
         Entities.Samurai.SamuraiLogic s = p.Samurai;
 
-const float x = 26f;
-        const float w = 320f;
+const float x = 48f;
+        float w = HudLayout.VitalsWidth(ViewW);
 
 // Панель стоит сразу под полосой опыта. Координата не своя:
         // её выставляет DrawVitals, который и рисует опыт. Раньше здесь
@@ -481,7 +473,7 @@ const float cellW = 84f;
 
         // Колчан растёт от левого края экрана, а не центрируется: он
         // принадлежит панели состояния слева, где уже висят полосы.
-        const float x = 26f;
+        const float x = 48f;
         const float y = 96f;
 
         for (int slot = 0; slot < 3; slot++)
@@ -517,12 +509,12 @@ Element remembered = p.QuiverMemory[slot];
         // вертикали уровня нужно место под карту.
         float barY = y + cellH + 16f;
         Bar(new Rect2(x, barY, 190f, 14f), p.Tension / Math.Max(1f, p.TensionMax), Palette.Gold);
-        Text(new GVector2(x + 6f, barY + 11f), "НАТЯЖЕНИЕ", GameMath.Argb(255, 12, 10, 20), 9);
+        Text(new GVector2(x + 6f, barY + 11f), "НАТЯЖЕНИЕ", p.Tension / Math.Max(1f, p.TensionMax) > 0.45f ? Palette.Void : Palette.Paper, 9);
 
         // Фокус: копится от попаданий и тратится на PERFECT FOCUS.
         Bar(new Rect2(x, barY + 19f, 190f, 10f), p.Focus / ArcherCombat.FocusMax,
             GameMath.Rgb(150, 110, 255));
-        Text(new GVector2(x + 6f, barY + 28f), "ФОКУС", GameMath.Argb(255, 12, 10, 20), 9);
+        Text(new GVector2(x + 6f, barY + 28f), "ФОКУС", p.Focus / ArcherCombat.FocusMax > 0.45f ? Palette.Void : Palette.Paper, 9);
 
         // Зарядка лука идёт только пока ЛКМ нажата, и её легко пропустить,
         // поэтому окно идеала показано яркой отметкой на полосе.
@@ -659,7 +651,7 @@ DrawRect(cell, GameMath.Argb(200, 12, 10, 20));
       // Рисунок руны с диска, если он есть. Ячейка 44x44, картинка
     // 16x16: увеличение втрое с фильтром Nearest, поэтому пиксели
       // остаются квадратными, а не превращаются в мыло.
-      ImageTexture runeArt = Assets.TryLoadUi($"rune_{Elements.FileTag(e)}.png");
+      ImageTexture? runeArt = Assets.TryLoadUi($"rune_{Elements.FileTag(e)}.png");
 
       if (runeArt is not null)
     {
@@ -805,26 +797,96 @@ float sx = w / Math.Max(1, level.W);
         for (int i = 0; i < level.Rooms.Count; i++)
         {
             RoomRect room = level.Rooms[i];
-            bool known = level.IsRoomRevealed(i);
+
+            // Три состояния вместо двух. Посещённая - ярче всех: игрок
+            // там был. Обнаруженная - свет дотянулся до середины или
+            // комнату открыл кристалл: «там что-то есть, но я не был».
+            // Неизвестная остаётся тёмной, но видимой - это и есть
+            // туман войны, который в игре был с самого начала.
+            bool visited = level.IsRoomVisited(i);
+            bool known = visited || level.IsRoomRevealed(i)
+                || level.IsExplored((int)room.CenterPx.X / Level.TileSize,
+                                    (int)room.CenterPx.Y / Level.TileSize);
+
+            Color fill = visited ? GameMath.Argb(155, 140, 175, 225)
+                : known ? GameMath.Argb(105, 96, 124, 176)
+                : GameMath.Argb(70, 52, 58, 82);
 
             DrawRect(new Rect2(ox + room.X * tile, oy + room.Y * tile, room.W * tile, room.H * tile),
-                known ? GameMath.Argb(110, 120, 150, 200) : GameMath.Argb(70, 52, 58, 82),
-                known);
+                fill, known);
+        }
+
+        // Иконки особых комнат: зал кристалла и испытание. Без них роли
+        // на карте неотличимы - комната такая же, как соседние, и
+        // находка теряется в общей сетке.
+        for (int i = 0; i < level.Rooms.Count; i++)
+        {
+            RoomKind kind = level.Rooms[i].Kind;
+            if (kind is not (RoomKind.CrystalShrine or RoomKind.Trial)) continue;
+            if (!level.IsRoomRevealed(i) && !level.IsRoomVisited(i)) continue;
+
+            RoomRect room = level.Rooms[i];
+            GVector2 c = new(
+                ox + (room.X + room.W * 0.5f) * tile,
+                oy + (room.Y + room.H * 0.5f) * tile);
+
+            if (kind == RoomKind.CrystalShrine)
+            {
+                // Ромб - кристалл, тем же холодным цветом, что и маяк.
+                DrawColoredPolygon(new GVector2[]
+                {
+                    c + new GVector2(0f, -4f),
+                    c + new GVector2(4f, 0f),
+                    c + new GVector2(0f, 4f),
+                    c + new GVector2(-4f, 0f),
+                }, GameMath.Rgb(120, 230, 250));
+            }
+            else
+            {
+                // Треугольник - испытание, драка. Цвет опасности, как у
+                // телеграфов и колец элит: значок читается как предупреждение.
+                DrawColoredPolygon(new GVector2[]
+                {
+                    c + new GVector2(0f, -4.5f),
+                    c + new GVector2(4.5f, 4f),
+                    c + new GVector2(-4.5f, 4f),
+                }, Palette.Danger);
+            }
         }
 
 // Выход: голубой, когда открыт, тусклый - пока нет.
-        if (level.ExitOpen)
+        //
+        // Маркер появляется только после того, как комната лестницы
+        // найдена, и отличает открытый выход от закрытого: зелёная
+        // точка - иди, серый квадрат - ещё не сейчас. Раньше закрытый
+        // выход на карте не рисовался вовсе, и найденный выход нельзя
+        // было отличить от ненайденного.
+        int exitRoom = level.RoomAt(level.ExitPos);
+        bool exitFound = exitRoom >= 0
+            && (level.IsRoomVisited(exitRoom) || level.IsRoomRevealed(exitRoom));
+
+        if (exitFound)
         {
             NVector2 exit = level.ExitPos;
-     DrawCircle(new GVector2(At(exit.X), Bt(exit.Y)), 3f, Palette.ExitOpen);
-    }
+            GVector2 exitAt = new(At(exit.X), Bt(exit.Y));
+
+            if (level.ExitOpen)
+            {
+                DrawCircle(exitAt, 3f, Palette.ExitOpen);
+            }
+            else
+            {
+                DrawRect(new Rect2(exitAt.X - 2f, exitAt.Y - 2f, 4f, 4f),
+                    GameMath.Argb(210, 130, 130, 150));
+            }
+        }
 
         // Враги. Раньше на карте их не было вовсе, и в тёмной пещере
    // нельзя было понять, откуда прилетит следующий удар.
         //
-        // Показаны все живые, без проверки открытой комнаты: сама
-        // планировка на карте рисуется целиком с первого кадра, так
-  // что прятать точки по туману войны было бы непоследовательно.
+        // Показаны все живые, без проверки открытой комнаты: точка
+        // врага - предупреждение, и прятать предупреждение за туманом
+        // значит возвращать удары со спины.
     foreach (EnemyLogic enemy in _sim.Enemies)
         {
             if (enemy.Dead) continue;

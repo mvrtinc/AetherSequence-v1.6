@@ -65,6 +65,42 @@ internal sealed partial class AudioSystem : Node
         AddChild(_music);
     }
 
+    private bool _shutdown;
+    private ulong _shutdownAt;
+
+    public override void _ExitTree()
+    {
+        Shutdown();
+        // При --quit-after новых кадров уже не будет. Аудиопоток завершается
+        // по реальным часам; ожидание ограничено остатком 100 мс после Stop.
+        int remaining = 100 - (int)(Time.GetTicksMsec() - _shutdownAt);
+        if (remaining > 0) System.Threading.Thread.Sleep(remaining);
+    }
+
+    public void Shutdown()
+    {
+        if (_shutdown) return;
+        _shutdown = true;
+        _shutdownAt = Time.GetTicksMsec();
+        // Остановить playback до удаления узлов: аудиопоток держит свою ссылку на WAV.
+        AudioHooks.Clear();
+        if (_music is not null)
+        {
+            _music.Stop();
+            var stream = _music.Stream;
+            _music.Stream = null;
+            stream?.Dispose();
+        }
+        foreach (var voice in _voices)
+        {
+            if (voice is null) continue;
+            voice.Stop();
+            voice.Stream = null;
+        }
+        foreach (var stream in _cache.Values) stream.Dispose();
+        _cache.Clear();
+    }
+
     /// <summary>Громкость эффектов, 0..1.</summary>
     public void SetSfxVolume(float v)
     {
@@ -126,7 +162,7 @@ if (_music is null) return;
     /// </summary>
     public void Play(Sfx id, float scale)
     {
-        if (_muted) return;
+        if (_muted || _shutdown) return;
         if (_voices.Length == 0) return;
         if (!AllowSound(id)) return;
 
@@ -135,8 +171,6 @@ AudioStreamPlayer voice = _voices[_next];
 
         voice.Stream = StreamFor(id);
 voice.VolumeDb = LinearToDb(_sfxVolume * GameMath.Clamp(scale, 0f, 2f));
-        voice.Play();
-      voice.VolumeDb = LinearToDb(_sfxVolume * GameMath.Clamp(scale, 0f, 2f));
         voice.Play();
     }
 
@@ -213,7 +247,7 @@ voice.VolumeDb = LinearToDb(_sfxVolume * GameMath.Clamp(scale, 0f, 2f));
     /// </summary>
     public void PlayMusic(int depth)
   {
-        if (_music is null) return;
+        if (_music is null || _shutdown) return;
 
         int track = TrackForDepth(depth);
         if (track == _musicTrack && _music.Playing) return;
@@ -221,6 +255,10 @@ voice.VolumeDb = LinearToDb(_sfxVolume * GameMath.Clamp(scale, 0f, 2f));
         _musicTrack = track;
 
         float[] samples = Music.Render(track);
+        _music.Stop();
+        var previous = _music.Stream;
+        _music.Stream = null;
+        previous?.Dispose();
         _music.Stream = new AudioStreamWav
         {
 Format = AudioStreamWav.FormatEnum.Format16Bits,

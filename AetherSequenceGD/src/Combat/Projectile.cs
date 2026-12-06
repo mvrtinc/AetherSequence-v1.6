@@ -117,6 +117,20 @@ internal sealed class Projectile
     /// <summary>Perfect Focus даёт гарантированный крит.</summary>
     public bool GuaranteedCrit;
 
+    /// <summary>
+    /// «Раскалённый пробой»: стрела кладёт огненные следы прямо на лету.
+    ///
+    /// Отличие от DropKind: тот оставляет след в точке попадания, этот -
+    /// по всей траектории, и проверяется отдельной веткой в полёте.
+    /// </summary>
+    public bool PierceFireTrail;
+
+    /// <summary>Таймер кладки огненного следа по траектории, сек.</summary>
+    public float FireTrailTimer;
+
+    /// <summary>«Добивание»: БЫСТРЫЙ бьёт раненых цели сильнее.</summary>
+    public bool QuickFinish;
+
     /// <summary>Сколько отскоков от стен осталось.</summary>
     public int BounceLeft;
 

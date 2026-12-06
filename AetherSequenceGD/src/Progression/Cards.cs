@@ -24,6 +24,8 @@ internal sealed class CardDef
     public string Rarity = "Common";
     public Color Color = GameMath.Rgb(159, 179, 200);
     public Action<PlayerLogic> Apply = _ => { };
+    public int MaxStacks = 3;
+    public Func<PlayerLogic, bool> Available = _ => true;
 
     /// <summary>
     /// Класс, которому карта принадлежит.
@@ -64,7 +66,28 @@ internal static class Cards
 {
     public static readonly List<CardDef> All = new();
 
-    private static void Add(CardDef card) => All.Add(card);
+    private static void Add(CardDef card)
+    {
+        // Ресурсы и руны мага не являются универсальными наградами.
+        if (card.Only is null && card.Name is "Глубокий колодец" or "Быстрый поток" or "Кровавый ритуал"
+            or "Скупой маг" or "Дыхание эфира" or "Резонанс" or "Руна Земли" or "Двойной залп"
+            or "Катализатор" or "Жажда силы" or "Руна Света" or "Сердце Аэтера" or "Мастер резонанса" or "Голодание")
+            card.Only = PlayerClass.Mage;
+        if (card.Rarity == "Rare") card.MaxStacks = 1;
+        switch (card.Name)
+        {
+            case "Руна Земли": card.Available = p => !p.RuneUnlocked[(int)Element.Earth]; card.MaxStacks = 1; break;
+            case "Руна Света": card.Available = p => !p.RuneUnlocked[(int)Element.Light]; card.MaxStacks = 1; break;
+            case "Целитель": card.Available = p => p.Hp < p.MaxHp - 10f; card.MaxStacks = 99; break;
+            case "Скупой маг": card.Available = p => p.CostMul > 0.4f; break;
+            case "Магический барьер": card.Available = p => p.DamageTakenMul > 0.35f; break;
+            case "Вечная тетива": card.Available = p => p.TensionCostMul > 0.5f; break;
+            case "Раскалённый пробой": card.MaxStacks = 1; card.Available = p => !p.PierceFireTrail; break;
+            case "Золотая струна": card.Available = p => !p.PerfectCritAlways; break;
+            case "Добивание": card.Available = p => !p.QuickFinish; break;
+        }
+        All.Add(card);
+    }
 
     static Cards()
     {
@@ -97,8 +120,8 @@ internal static class Cards
         Add(new CardDef
         {
  Name = "Огненное сердце",
-            Desc = "+18% к урону заклинаний",
-            Apply = p => p.DamageMul += 0.18f,
+            Desc = "+25% к урону всех атак",
+            Apply = p => p.DamageMul += 0.25f,
         });
         Add(new CardDef
         {
@@ -127,10 +150,10 @@ Apply = p => p.DashCooldown *= 0.82f,
         Add(new CardDef
      {
    Name = "Стеклянный шар",
-            Desc = "+28% урона, но -22 здоровья",
+    Desc = "+45% урона всех атак, но -22 здоровья",
             Apply = p =>
   {
-                p.DamageMul += 0.28f;
+                p.DamageMul += 0.45f;
         p.MaxHp = MathF.Max(30f, p.MaxHp - 22f);
        p.Hp = MathF.Min(p.Hp, p.MaxHp);
       },
@@ -244,10 +267,10 @@ Color = GameMath.Rgb(78, 201, 176),
         Add(new CardDef
         {
  Name = "Точность",
-       Desc = "+14% к урону заклинаний",
+       Desc = "+35% к урону всех атак",
         Rarity = "Uncommon",
  Color = GameMath.Rgb(78, 201, 176),
-       Apply = p => p.DamageMul += 0.14f,
+       Apply = p => p.DamageMul += 0.35f,
         });
 
         Add(new CardDef
@@ -306,15 +329,16 @@ Color = Palette.Gold,
    {
  p.DamageTakenMul = MathF.Max(0.3f, p.DamageTakenMul - 0.25f);
    p.MaxHp += 25f;
+                p.Hp = MathF.Min(p.MaxHp, p.Hp + 25f);
    },
      });
         Add(new CardDef
         {
      Name = "Скорострельность",
-            Desc = "-20% к перезарядке рывка и задержкам",
+            Desc = "-40% к перезарядке рывка",
             Rarity = "Rare",
    Color = Palette.Gold,
-Apply = p => p.SpellCooldownMul = MathF.Max(0.4f, p.SpellCooldownMul - 0.2f),
+Apply = p => p.SpellCooldownMul = MathF.Max(0.4f, p.SpellCooldownMul - 0.4f),
 });
       Add(new CardDef
  {
@@ -330,6 +354,7 @@ Rarity = "Rare",
         });
 
     AddArcherCards();
+    AddSamuraiCards();
     }
 
     /// <summary>
@@ -368,7 +393,7 @@ Add(new CardDef
 Add(new CardDef
   {
  Name = "Короткий натяг",
- Desc = "Быстрые тапы бьют сильнее",
+ Desc = "+20% урона быстрых тапов",
  Only = PlayerClass.Archer,
     Color = GameMath.Rgb(150, 220, 140),
 Apply = p => p.TapDamageBonus += 0.2f,
@@ -408,7 +433,7 @@ Apply = p => p.TapDamageBonus += 0.2f,
    Add(new CardDef
         {
             Name = "Вечная тетива",
-            Desc = "Натяжение почти не тратится",
+            Desc = "-15% к расходу натяжения (минимум 50%)",
  Rarity = "Uncommon",
          Only = PlayerClass.Archer,
     Color = GameMath.Rgb(78, 201, 176),
@@ -481,8 +506,46 @@ Rarity = "Rare",
             Apply = p =>
             {
        p.FocusCostMul = MathF.Max(0f, p.FocusCostMul - 1f);
-    p.FocusGainMul += 1.2f;
+    p.FocusRegen = MathF.Max(p.FocusRegen, 7f);
     },
+    });
+
+    // --- Карты-модификаторы техник (ECHOES).
+    //
+    // Ровно три, и каждая меняет один конкретный приём колчана: не
+    // «стрелок бьёт сильнее», а «этот приём начал делать то, чего раньше
+    // не делал». Поэтому здесь нет ни процента к общему урону, ни цепочек
+    // срабатываний - только новое поведение у существующей техники.
+    Add(new CardDef
+    {
+        Name = "Раскалённый пробой",
+        Desc = "ПРОБОЙ оставляет огненный след по пути полёта",
+        Rarity = "Uncommon",
+        Only = PlayerClass.Archer,
+        Color = GameMath.Rgb(78, 201, 176),
+        Apply = p => p.PierceFireTrail = true,
+    });
+    Add(new CardDef
+    {
+        Name = "Щедрый залп",
+        Desc = "ЗАЛП выпускает +1 стрелу, натяжение дороже",
+        Rarity = "Uncommon",
+        Only = PlayerClass.Archer,
+        Color = GameMath.Rgb(78, 201, 176),
+        Apply = p =>
+        {
+            p.VolleyCountAdd += 1;
+            p.VolleyCostMul = MathF.Min(2f, p.VolleyCostMul + 0.5f);
+        },
+    });
+    Add(new CardDef
+    {
+        Name = "Добивание",
+        Desc = "БЫСТРЫЙ наносит +50% урона целям ниже 35% здоровья",
+        Rarity = "Rare",
+        Only = PlayerClass.Archer,
+        Color = Palette.Gold,
+        Apply = p => p.QuickFinish = true,
     });
     }
 
@@ -492,6 +555,19 @@ Rarity = "Rare",
     /// Карты не повторяются внутри одного выбора: три одинаковых «Живучести»
  /// подряд сделали бы выбор бессмысленным - игрок всё равно взял бы одну.
  /// </summary>
+    private static void AddSamuraiCards()
+    {
+        void Samurai(string name, string desc, Action<PlayerLogic> apply, string rarity = "Uncommon")
+            => Add(new CardDef { Name = name, Desc = desc, Apply = apply, Rarity = rarity,
+                Only = PlayerClass.Samurai, Color = rarity == "Rare" ? Palette.Gold : GameMath.Rgb(120, 232, 214) });
+        Samurai("Острый клинок", "+30% урона рассечений и ультимейта", p => p.DamageMul += 0.3f, "Common");
+        Samurai("Глубокое дыхание", "+35% Дыхания за попадания рывком", p => p.SamuraiBreathMul += 0.35f);
+        Samurai("Широкая дуга", "+25% ширины рассечения", p => p.SamuraiWidthMul += 0.25f);
+        Samurai("Тихий отзвук", "-35% к перезарядке эха", p => p.SamuraiEchoMul *= 0.65f);
+        Samurai("Непрерывный танец", "+50% времени на продолжение цепочки", p => p.SamuraiChainMul += 0.5f);
+        Samurai("Последний вздох", "+20% шанса критического удара", p => p.CritChance += 0.2f, "Rare");
+    }
+
     public static List<CardDef> Roll(Rng rng, int count, Func<CardDef, bool>? filter = null)
     {
         List<CardDef> pool = new();

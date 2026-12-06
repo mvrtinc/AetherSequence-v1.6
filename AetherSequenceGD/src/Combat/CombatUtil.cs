@@ -43,6 +43,8 @@ internal static class CombatUtil
             power = 0.55f;
         }
         p.Pay(cost);
+        // Собственный дождь безопасен; явная цена редких заклинаний задаётся отдельно.
+        if (def.SelfDamage > 0f) p.TakeDamage(def.SelfDamage, p.Pos, selfInflicted: true);
 
         float damage = def.Damage * p.DamageMultiplier * power;
         if (fusion) damage *= p.FusionDamageMul;
@@ -186,7 +188,7 @@ internal static class CombatUtil
                         target.X = GameMath.Clamp(target.X, 20f, game.Level.PixelSize.X - 20f);
                         target.Y = GameMath.Clamp(target.Y, 20f, game.Level.PixelSize.Y - 20f);
                     }
-                    game.Effects.Telegraph(target, def.Radius, def.Delay * (i + 1) + 0.18f, def.Color, damage, def.Knockback, def.Stun, sheet);
+                    game.Effects.Telegraph(target, def.Radius, def.Delay * (i + 1) + 0.18f, def.Color, damage, def.Knockback, def.Stun, sheet, hostile: false);
                 }
                 break;
             }
@@ -205,8 +207,8 @@ internal static class CombatUtil
         }
     }
 
-    public static void Hit(GameLogic game, EnemyLogic enemy, float amount, Vector2 from, float knockback, float stun, float slow, Element element)
-        => HitFrom(game, game.Player, enemy, amount, from, knockback, stun, slow, element);
+    public static void Hit(GameLogic game, EnemyLogic enemy, float amount, Vector2 from, float knockback, float stun, float slow, Element element, bool criticalResolved = false)
+        => HitFrom(game, game.Player, enemy, amount, from, knockback, stun, slow, element, criticalResolved);
 
     /// <summary>
     /// Нанести урон от имени конкретного стрелка. Отдельный метод нужен
@@ -215,12 +217,13 @@ internal static class CombatUtil
     /// не туда.
     /// </summary>
     public static void HitFrom(GameLogic game, PlayerLogic shooter, EnemyLogic enemy, float amount, Vector2 from,
-        float knockback, float stun, float slow, Element element)
+        float knockback, float stun, float slow, Element element, bool criticalResolved = false)
     {
 float dmg = amount;
-    if (game.Rng.Chance(shooter.CritChance)) dmg *= 2f;
+    if (!criticalResolved && game.Rng.Chance(shooter.CritChance)) dmg *= 2f;
+    float hpBefore = enemy.Hp;
   enemy.Hurt(game, dmg, from, element, knockback, stun, slow);
-    if (shooter.Lifesteal > 0f) shooter.Heal(dmg * shooter.Lifesteal);
+    if (shooter.Lifesteal > 0f) shooter.Heal(MathF.Max(0f, hpBefore - enemy.Hp) * shooter.Lifesteal);
 
         // Звук попадания. Стрела и магия звучат по-разному, и по одному
         // этому можно понять, чем сделан урон, не глядя на эффект.
@@ -235,9 +238,12 @@ float dmg = amount;
     /// Снаряд помечается как стрелка через <see cref="Projectile.IsArrow"/>,
     /// и тогда получает сегментную коллизию, отражения от стен и цепные
   /// переходы, которых у магических болтов нет.
+    ///
+    /// auto - выстрел авто-стрельбы: он идёт непрерывно, пока натянут лук,
+    /// и камеру не трясёт (см. Camera.Add ниже).
     /// </summary>
     public static void ShootArrow(GameLogic game, PlayerLogic p, ArrowShot shot, Element element,
-  bool perfect, bool perfectFocus)
+  bool perfect, bool perfectFocus, bool auto = false)
     {
    int slot = p.QuiverSlot;
     Vector2 aim = GameMath.FromAngle(p.AimAngle);
@@ -254,14 +260,30 @@ float dmg = amount;
         float size = perfect ? 4f : 5f;
 
         p.CastFlash = 1f;
-   game.Camera.Add(perfect ? 1.6f : 0.8f);
+
+        // Авто-стрельба не трясёт камеру. Она бьёт каждые десятки
+        // миллисекунд, и от её тряски экран дрожит непрерывно, вместо
+        // того чтобы отмечать удар: постоянное мелкое дрожание и есть
+        // «ненужная тряска». Ручные выстрелы (и идеальные - сильнее)
+        // остаются с прежней силой.
+        if (!auto) game.Camera.Add(perfect ? 1.6f : 0.8f);
+
         game.Effects.Burst(origin, shot.Color, perfect ? 14 : 8, 140f, 2.5f, 0.35f);
 
         bool rain = tech.Form == ArrowForm.Rain;
 
-        for (int i = 0; i < Math.Max(1, tech.Count); i++)
+        // «Щедрый залп»: ЗАЛП получает лишнюю стрелу. Число считается
+        // один раз и дальше везде по циклу - иначе четыре стрелы
+        // раскладывались бы по трем углам дуги, и веер сбивался бы.
+        int arrowCount = tech.Count;
+        if (p.VolleyCountAdd > 0 && TechniqueSet.Is(tech, TechniqueSet.VolleyIndex))
         {
-   float t = tech.Count == 1 ? 0f : i / (float)(tech.Count - 1) - 0.5f;
+            arrowCount += p.VolleyCountAdd;
+        }
+
+        for (int i = 0; i < Math.Max(1, arrowCount); i++)
+        {
+   float t = arrowCount == 1 ? 0f : i / (float)(arrowCount - 1) - 0.5f;
             float a = p.AimAngle + t * tech.Spread + game.Rng.Range(-0.03f, 0.03f);
             Vector2 dir = GameMath.FromAngle(a);
 
@@ -354,6 +376,14 @@ float dmg = amount;
         pr.MinRange = tech.MinRange;
         pr.RangeBonus = shot.RangeBonus;
 
+        // Карты-модификаторы техник ECHOES. Флаг ставится здесь, а не при
+        // взятии карты: только в этом месте известно, какая именно техника
+        // сейчас выпущена, а карта меняет свой приём, а не весь урон.
+        pr.PierceFireTrail = p.PierceFireTrail
+            && TechniqueSet.Is(tech, TechniqueSet.PierceIndex);
+        pr.QuickFinish = p.QuickFinish
+            && TechniqueSet.Is(tech, TechniqueSet.QuickIndex);
+
         // След на земле оставляется в точке падения, а не в полёте:
     // иначе огненная стрела выжигала бы дорожку через всю комнату.
         pr.DropKind = rune.Drop;
@@ -363,7 +393,7 @@ float dmg = amount;
         // только одно из трёх.
         pr.MarkRadius = rune.MarkRadius * p.MarkPowerMul;
         pr.MarkLife = rune.MarkLife * p.MarkPowerMul;
-     pr.MarkDps = rune.MarkDps * p.MarkPowerMul;
+     pr.MarkDps = rune.MarkDps * p.MarkPowerMul * p.DamageMultiplier;
         pr.LightRadius = rune.LightRadius;
         pr.LightLife = rune.LightLife;
 
@@ -602,7 +632,7 @@ Element.Wind => "fx_wind_slash",
             for (int enemyIndex = 0; enemyIndex < game.Enemies.Count; enemyIndex++)
             {
                 EnemyLogic enemy = game.Enemies[enemyIndex];
-                if (enemy.Dead || enemy.SpawnTimer > 0f) continue;
+                if (t.Hostile || enemy.Dead || enemy.SpawnTimer > 0f) continue;
                 if (DistToSegment(enemy.Pos, t.Pos, end) > t.Width * 0.5f + enemy.Radius) continue;
                 Hit(game, enemy, t.Damage, mid, t.Knockback, t.Stun, 0f, Element.Fire);
             }
@@ -610,23 +640,33 @@ Element.Wind => "fx_wind_slash",
             // Раньше телеграф босса бил только его собственных минионов:
             // игрока в этом методе не было вообще, поэтому AoE был безвреден.
             PlayerLogic p = game.Player;
-            if (p.Alive && DistToSegment(p.Pos, t.Pos, end) <= t.Width * 0.5f + p.Radius)
+            if (t.Hostile && p.Alive && DistToSegment(p.Pos, t.Pos, end) <= t.Width * 0.5f + p.Radius)
             {
                 p.TakeDamage(t.Damage, mid);
             }
 
             game.Effects.BeamFX(t.Pos, end, side, t.Color, 0.22f);
             game.Effects.Burst(end, t.Color, 20, 150f, 3f, 0.4f);
-            game.Camera.Add(4f);
+            if (DistToSegment(p.Pos, t.Pos, end) < t.Width + 90f) game.Camera.Add(2f);
             return;
         }
-        AreaDamage(game, t.Pos, t.Radius, t.Damage, t.Color, Element.Fire, t.Knockback, t.Stun, 0f);
+        if (!t.Hostile)
+            AreaDamage(game, t.Pos, t.Radius, t.Damage, t.Color, Element.Fire, t.Knockback, t.Stun, 0f);
 
         PlayerLogic victim = game.Player;
-        if (victim.Alive && Vector2.Distance(victim.Pos, t.Pos) <= t.Radius + victim.Radius)
+        if (t.Hostile && victim.Alive && Vector2.Distance(victim.Pos, t.Pos) <= t.Radius + victim.Radius)
         {
+            bool hit = victim.Invuln <= 0f && !victim.Dashing;
             victim.TakeDamage(t.Damage, t.Pos);
+            if (hit && t.Slow > 0f)
+            {
+                victim.SlowFactor = 1f - GameMath.Clamp01(t.Slow);
+                victim.SlowTimer = t.SlowDuration;
+            }
         }
+        if (t.FieldDuration > 0f)
+            game.Effects.Field(t.Pos, new SpellDef { Color = t.Color, Element = Element.Fire },
+                t.Radius, t.FieldDuration, t.FieldDps, 0f, 0f, 0f, 0f, hostile: t.Hostile);
 
         game.Effects.RingArt(t.Pos, t.Radius, t.Color, 0.3f, "fx_explosion_fire", 3f, true);
         game.Effects.Burst(t.Pos, t.Color, 20, 160f, 3f, 0.4f);
@@ -638,11 +678,20 @@ Element.Wind => "fx_wind_slash",
             game.Effects.CastSpriteAt(t.Pos, t.Sheet, t.Radius * 2.6f, 0.34f);
         }
 
-        game.Camera.Add(2.6f);
+        if (Vector2.Distance(victim.Pos, t.Pos) < t.Radius + 90f) game.Camera.Add(1.3f);
     }
 
     public static void FieldTick(GameLogic game, MagicField f)
     {
+        // Поля босса и игрока имеют разные цели. Лава не лечит сложность
+        // самоуроном босса и не остаётся безвредной для героя.
+        if (f.Hostile)
+        {
+            PlayerLogic p = game.Player;
+            if (p.Alive && Vector2.Distance(p.Pos, f.Pos) <= f.Radius + p.Radius * 0.5f)
+                p.TakeDamage(f.Dps * 0.3f, f.Pos);
+            return;
+        }
         if (f.Pull > 0f)
         {
             for (int enemyIndex = 0; enemyIndex < game.Enemies.Count; enemyIndex++)
@@ -800,6 +849,28 @@ Element.Wind => "fx_wind_slash",
             });
         }
 
+        // «Раскалённый пробой»: ПРОБОЙ калит землю огнём прямо на лету.
+        //
+        // Кладка идёт по таймеру, а не каждый кадр: иначе одна стрела
+        // выкладывала бы сплошную ленту из сотни следов, а хранилище и так
+        // держит потолок в 48 отметок и вытесняет самые старые.
+        if (pr.PierceFireTrail && pr.IsArrow && pr.Shooter is not null)
+        {
+            pr.FireTrailTimer -= dt;
+            if (pr.FireTrailTimer <= 0f)
+            {
+                pr.FireTrailTimer = 0.2f;
+
+                PlayerLogic trailOwner = pr.Shooter;
+                float mul = trailOwner.MarkPowerMul;
+                RuneTier rune = RuneTiers.Get(pr.Element, pr.RuneLevel);
+                trailOwner.Marks.Add(pr.Pos, MarkKind.Fire, pr.Element,
+                    13f * mul, 1.4f * mul, 6f * mul * trailOwner.DamageMultiplier,
+                    rune.Slow, rune.Pull, rune.Knockback,
+                    0f, 0f, pr.Color, pr.OwnerShooter, trailOwner);
+            }
+        }
+
         if (pr.Hostile)
         {
             PlayerLogic p = game.Player;
@@ -837,6 +908,15 @@ Element.Wind => "fx_wind_slash",
                 if (d > pr.MinRange) dmg *= 1f + pr.RangeBonus * (d - pr.MinRange) / 100f;
             }
 
+            // «Добивание»: БЫСТРЫЙ заканчивает раненых. Бонус считается по
+            // текущему здоровью цели в момент удара - это условие на цель,
+            // а не копящийся стак, поэтому здесь нет ни счётчиков, ни
+            // повторных срабатываний.
+            if (pr.QuickFinish && enemy.MaxHp > 0f && enemy.Hp < enemy.MaxHp * 0.35f)
+            {
+                dmg *= 1.5f;
+            }
+
             bool crit = pr.GuaranteedCrit || game.Rng.Chance(game.Player.CritChance);
             if (crit) dmg *= 2f;
 
@@ -856,15 +936,16 @@ Element.Wind => "fx_wind_slash",
                     Color = pr.Color,
                     Shooter = pr.Shooter,
                     Owner = pr.OwnerShooter,
+                    CriticalResolved = true,
                 });
             }
             else
             {
-                Hit(game, enemy, dmg, pr.Pos, pr.Knockback, pr.Stun, pr.Slow, pr.Element);
+                HitFrom(game, pr.Shooter ?? game.Player, enemy, dmg, pr.Pos, pr.Knockback, pr.Stun, pr.Slow, pr.Element, criticalResolved: true);
             }
 
             game.Effects.Burst(pr.Pos, pr.Color, 7, 90f, 2.5f, 0.28f);
-            game.Camera.Add(0.7f);
+            if (crit && Vector2.Distance(pr.Pos, game.Player.Pos) < 160f) game.Camera.Add(.4f);
 
             // Попадание возвращает натяжение и даёт фокус: это и есть цикл
             // стрелка, ради которого он не тратит ману.
@@ -902,7 +983,7 @@ Element.Wind => "fx_wind_slash",
 private static void OnArrowHit(GameLogic game, Projectile pr, bool crit)
     {
             PlayerLogic s = pr.Shooter!;
-   s.HitStreak++;
+   s.StreakHit();
 
    // Стрела звучит отдельно от магии: по стуку слышно, что попадание
    // было твоим выстрелом, а не следом на земле.

@@ -17,7 +17,8 @@ namespace AetherSequence.Tests;
 /// </summary>
 internal static class CameraTests
 {
-    private static readonly NVector2 View = new(960f, 540f);
+    /// <summary>Кадр мира: столько пикселей мира видно на экране.</summary>
+    private static readonly NVector2 View = new(640f, 360f);
 
     public static void Run()
     {
@@ -32,7 +33,7 @@ internal static class CameraTests
 
         big.SnapTo(new NVector2(1900f, 1900f), View, new NVector2(2000f, 2000f));
         Check.That("у правого края кадр не уходит за карту",
-            Check.Near(big.Position.X, 2000f - 960f) && Check.Near(big.Position.Y, 2000f - 540f));
+            Check.Near(big.Position.X, 2000f - View.X) && Check.Near(big.Position.Y, 2000f - View.Y));
 
         // Игрок в середине большой пещеры стоит ровно в центре кадра.
         big.SnapTo(new NVector2(1000f, 1000f), View, new NVector2(2000f, 2000f));
@@ -40,19 +41,23 @@ internal static class CameraTests
             Check.Near(big.Position.X + View.X * 0.5f, 1000f)
             && Check.Near(big.Position.Y + View.Y * 0.5f, 1000f));
 
-        // Арена босса на глубине 5 меньше кадра. Старый Clamp здесь
+        // Зал меньше кадра. Старый Clamp здесь
         // вырождался: нижняя граница выходила за верхнюю, и камера
         // уезжала влево и вверх, показывая пустоту за картой.
+        //
+        // Размер взят синтетический: настоящая арена босса (928x512)
+        // при кадре 640x360 больше кадра, а поле проверки должно
+        // оставаться вырожденным - «мир меньше экрана».
         Camera small = new();
-        NVector2 arena = new(928f, 512f);
-        small.SnapTo(new NVector2(464f, 256f), View, arena);
-        Check.That("арена меньше кадра центрируется, а не уезжает в минус",
+        NVector2 arena = new(500f, 300f);
+        small.SnapTo(new NVector2(250f, 150f), View, arena);
+        Check.That("зал меньше кадра центрируется, а не уезжает в минус",
             Check.Near(small.Position.X, (arena.X - View.X) * 0.5f)
             && Check.Near(small.Position.Y, (arena.Y - View.Y) * 0.5f));
 
         // Повторный проход: камера не должна «уползать» от игрока.
-        for (int i = 0; i < 60; i++) small.Follow(new NVector2(464f, 256f), View, arena, 1f / 60f);
-        Check.That("арена: после ведения камера осталась по центру",
+        for (int i = 0; i < 60; i++) small.Follow(new NVector2(250f, 150f), View, arena, 1f / 60f);
+        Check.That("зал: после ведения камера осталась по центру",
             Check.Near(small.Position.X, (arena.X - View.X) * 0.5f)
   && Check.Near(small.Position.Y, (arena.Y - View.Y) * 0.5f));
 
@@ -221,7 +226,7 @@ Check.That("арена с запасом осталась по центру",
         // Ходьба вверх остаётся на W и стрелке.
         Check.That("ходьба вверх на W и стрелке",
        byCode.TryGetValue("87", out List<string>? wList) && wList.Contains("move_up")
-   && upList.Contains("move_up"));
+   && upList is not null && upList.Contains("move_up"));
 
         // Ни одна клавиша ходьбы не должна быть у рывка.
         bool dashClashes = false;
@@ -282,7 +287,7 @@ Check.That("арена с запасом осталась по центру",
         const float panelW = 172f;
         const float panelH = 124f;
 
-        GameLogic sim = new() { ViewSize = new NVector2(960f, 540f) };
+        GameLogic sim = new() { ViewSize = View };
         sim.StartRun(31337u);
 
         Level level = sim.Level;
@@ -344,7 +349,7 @@ Check.That("арена с запасом осталась по центру",
     {
         Check.Group("забег: выход в меню и обратно");
 
-        GameLogic sim = new() { ViewSize = new NVector2(960f, 540f) };
+        GameLogic sim = new() { ViewSize = View };
         sim.StartRun(4242u);
 
         Check.That("свежий забег не считается начатым", !sim.RunInProgress);
@@ -354,13 +359,13 @@ Check.That("арена с запасом осталась по центру",
 
         // Возврат в меню не должен был ничего сбрасывать сам по себе:
         // решает именно пункт «начать забег».
-        GameLogic again = new() { ViewSize = new NVector2(960f, 540f) };
+        GameLogic again = new() { ViewSize = View };
         again.StartRun(4242u);
         Check.That("новый забег снова чистый", !again.RunInProgress
          && again.Depth == 1 && again.Kills == 0 && again.Score == 0);
 
         // Второй спуск тоже обязан считаться начатым забегом.
-        GameLogic deep = new() { ViewSize = new NVector2(960f, 540f) };
+        GameLogic deep = new() { ViewSize = View };
         deep.StartRun(7u);
         deep.Descend();
         Check.That("после спуска забег считается начатым", deep.RunInProgress);
@@ -384,7 +389,7 @@ Check.That("арена с запасом осталась по центру",
 
     for (uint seed = 1; seed <= 60 && checkedLevels < 60; seed++)
         {
-            GameLogic sim = new() { ViewSize = new NVector2(960f, 540f) };
+            GameLogic sim = new() { ViewSize = View };
             sim.StartRun(seed);
 
             if (sim.Level.IsBoss || sim.Crystals.Count == 0) continue;

@@ -77,7 +77,7 @@ internal sealed class Sprite
     /// </summary>
 public ImageTexture Texture(string asciiName)
     {
-        ImageTexture fromFile = Assets.TryLoad(asciiName);
+        ImageTexture? fromFile = Assets.TryLoad(asciiName);
 
         if (fromFile is not null) return fromFile;
 

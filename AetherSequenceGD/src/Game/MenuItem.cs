@@ -28,7 +28,7 @@ internal sealed class MenuItem
 
     private readonly Kind _kind;
 
-    private readonly string[] _labels;
+    private readonly string[] _labels = Array.Empty<string>();
 
     public MenuItem(string label, Action action, bool enabled = true)
     {

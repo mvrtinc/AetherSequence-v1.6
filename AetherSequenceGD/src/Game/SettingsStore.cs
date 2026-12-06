@@ -19,7 +19,10 @@ namespace AetherSequence.Game;
 /// </summary>
 internal sealed class SettingsStore
 {
-    private const string Path = "user://aether_settings.cfg";
+    internal const string DefaultPath = "user://aether_settings.cfg";
+    private readonly string _path;
+    internal string StoragePath => _path;
+    private SettingsStore(string path) => _path = path;
 
     /// <summary>Класс, с которым запускается игра.</summary>
   public PlayerClass Class { get; set; } = PlayerClass.Archer;
@@ -222,15 +225,13 @@ internal sealed class SettingsStore
     /// Прочитать настройки. Отсутствующий или испорченный файл не
   /// считается ошибкой: игра запускается с значениями по умолчанию.
     /// </summary>
-    public static SettingsStore Load()
+    public static SettingsStore Load(string path = DefaultPath)
     {
-    SettingsStore s = new();
-        if (!FileAccess.FileExists(Path)) return s;
+    SettingsStore s = new(path);
+        string text = AetherSequence.Core.AtomicFile.Read(
+            ProjectSettings.GlobalizePath(path), message => GD.PushWarning(message));
 
-        using FileAccess? f = FileAccess.Open(Path, FileAccess.ModeFlags.Read);
-    if (f is null) return s;
-
-    foreach (string line in f.GetAsText().Split('\n', StringSplitOptions.RemoveEmptyEntries))
+    foreach (string line in text.Split('\n', StringSplitOptions.RemoveEmptyEntries))
         {
         // Файл правится руками, поэтому строка без разделителя и с
         // лишним пробелом - обычное дело, а не ошибка программы.
@@ -411,42 +412,43 @@ case "show_fps":
     {
         try
         {
-        using FileAccess f = FileAccess.Open(Path, FileAccess.ModeFlags.Write);
-            if (f is null) return;
+        using var f = new System.IO.StringWriter(System.Globalization.CultureInfo.InvariantCulture);
 
-     f.StoreLine($"class={(int)Class}");
-f.StoreLine($"sfx={MathF.Round(SfxVolume * 100f)}");
-      f.StoreLine($"music={MathF.Round(MusicVolume * 100f)}");
-            f.StoreLine($"ui_sound={(UiSound ? 1 : 0)}");
-    f.StoreLine($"shake={(ScreenShake ? 1 : 0)}");
- f.StoreLine($"quickcast={(QuickCast ? 1 : 0)}");
-  f.StoreLine($"minimap={(Minimap ? 1 : 0)}");
-   f.StoreLine($"target_lock={(TargetLock ? 1 : 0)}");
- f.StoreLine($"own_crosshair={(OwnCrosshair ? 1 : 0)}");
-   f.StoreLine($"quiver={Quiver[0]},{Quiver[1]},{Quiver[2]}");
-            f.StoreLine($"aim_mode={AimMode}");
-        f.StoreLine($"auto_aim={AutoAimDegrees}");
-f.StoreLine($"ui_scale={MathF.Round(UiScale * 100f)}");
-     f.StoreLine($"show_fps={(ShowFps ? 1 : 0)}");
-            f.StoreLine($"lock_cursor={(LockCursor ? 1 : 0)}");
-            f.StoreLine($"auto_fire={(AutoFire ? 1 : 0)}");
-        f.StoreLine($"auto_fire_interval={AutoFireInterval}");
-            f.StoreLine($"graphics={GraphicsQuality}");
-            f.StoreLine($"dust={(Dust ? 1 : 0)}");
-            f.StoreLine($"scale_mode={ScaleMode}");
-        f.StoreLine($"native_ui={(NativeUi ? 1 : 0)}");
+     f.WriteLine($"class={(int)Class}");
+f.WriteLine($"sfx={MathF.Round(SfxVolume * 100f)}");
+      f.WriteLine($"music={MathF.Round(MusicVolume * 100f)}");
+            f.WriteLine($"ui_sound={(UiSound ? 1 : 0)}");
+    f.WriteLine($"shake={(ScreenShake ? 1 : 0)}");
+ f.WriteLine($"quickcast={(QuickCast ? 1 : 0)}");
+  f.WriteLine($"minimap={(Minimap ? 1 : 0)}");
+   f.WriteLine($"target_lock={(TargetLock ? 1 : 0)}");
+ f.WriteLine($"own_crosshair={(OwnCrosshair ? 1 : 0)}");
+   f.WriteLine($"quiver={Quiver[0]},{Quiver[1]},{Quiver[2]}");
+            f.WriteLine($"aim_mode={AimMode}");
+        f.WriteLine($"auto_aim={AutoAimDegrees}");
+f.WriteLine($"ui_scale={MathF.Round(UiScale * 100f)}");
+     f.WriteLine($"show_fps={(ShowFps ? 1 : 0)}");
+            f.WriteLine($"lock_cursor={(LockCursor ? 1 : 0)}");
+            f.WriteLine($"auto_fire={(AutoFire ? 1 : 0)}");
+        f.WriteLine($"auto_fire_interval={AutoFireInterval}");
+            f.WriteLine($"graphics={GraphicsQuality}");
+            f.WriteLine($"dust={(Dust ? 1 : 0)}");
+            f.WriteLine($"scale_mode={ScaleMode}");
+        f.WriteLine($"native_ui={(NativeUi ? 1 : 0)}");
 
 foreach (KeyValuePair<string, string> kv in Bindings)
-  f.StoreLine($"bind_{kv.Key}={kv.Value}");
+  f.WriteLine($"bind_{kv.Key}={kv.Value}");
 
             // Рекорды пишутся ключ-значение, а не списками: новый
   // вид рекорда не требует менять формат файла, и старые версии
             // файла читаются без правок.
         foreach (KeyValuePair<string, int> kv in Records)
-                f.StoreLine($"rec_{kv.Key}={kv.Value}");
+                f.WriteLine($"rec_{kv.Key}={kv.Value}");
+            AetherSequence.Core.AtomicFile.Write(ProjectSettings.GlobalizePath(_path), f.ToString());
         }
-  catch (System.Exception)
+  catch (System.Exception e)
    {
+   GD.PushWarning($"Не удалось сохранить настройки: {e.Message}");
    // Настройки не записались. Игра продолжается с текущими
          // значениями в памяти.
         }

@@ -60,7 +60,7 @@ internal static class BossDef
     public static BossKind KindForDepth(int depth) => ForDepth(depth).Kind;
 }
 
-internal sealed class EnemyLogic
+internal sealed partial class EnemyLogic
 {
     public EnemyKind Kind;
     public Vector2 Pos;
@@ -170,6 +170,23 @@ public int PatternIndex;
     /// <summary>Имя босса для HUD.</summary>
     public string BossName = BossDef.All[0].Name;
 
+    /// <summary>
+    /// Считать ли врага для зачистки этажа.
+    ///
+    /// false ставят только элиты испытания: их волна - опциональная
+    /// драка, и игрок, в зал не зашедший, не должен ждать её гибели,
+    /// чтобы открылся выход. По этому же флагу считается строка
+    /// «ОСТАЛОСЬ» в HUD.
+    /// </summary>
+    public bool CountsForClear = true;
+
+    /// <summary>
+    /// Элита испытания: поднята по входу в комнату и отличается
+    /// опасным кольцом на полу. Цвет корпуса остался цветом вида -
+    /// кольцо добавляет статус, не стирая того, во что бьёшь.
+    /// </summary>
+    public bool TrialElite;
+
     /// <summary>Кристалл в теле босса - задаётся палитрой темы.</summary>
     public Color BossCrystal = BossDef.All[0].Crystal;
 
@@ -219,7 +236,7 @@ public int PatternIndex;
             case EnemyKind.Sentinel:
                 e.Radius = 7f;
                 e.MaxHp = e.Hp = 66f + d * 8f;
-                e.Speed = 0f;
+                e.Speed = 34f;
                 e.ContactDamage = 8f + d * 0.4f;
                 e.XpValue = 16f + d * 1.1f;
                 e.Tint = GameMath.Rgb(102, 255, 224);
@@ -349,8 +366,42 @@ Age += dt;
                 break;
         }
 
+        SteerGroup(game, dt);
         Integrate(game, dt);
         TouchPlayer(game);
+    }
+
+    private bool HasAttackSlot(GameLogic game)
+    {
+        int committed = 0;
+        foreach (EnemyLogic e in game.Enemies)
+            if (e != this && !e.Dead && !e.IsBoss && e.Kind is EnemyKind.Knight or EnemyKind.Shade
+                && e.State is 1 or 2 && Vector2.DistanceSquared(e.Pos, game.Player.Pos) < 220f * 220f)
+                committed++;
+        return committed < 2;
+    }
+
+    private void SteerGroup(GameLogic game, float dt)
+    {
+        if (IsBoss || State != 0 || Kind is EnemyKind.Slime or EnemyKind.MiniSlime) return;
+        if (!EnemyNavigation.WalkClear(game.Level, Pos, game.Player.Pos, Radius))
+            Vel = game.EnemyNavigation.Direction(game.Level, Pos, game.Player.Pos, Radius, game.Time) * Speed;
+        else if (Kind == EnemyKind.Sentinel)
+        {
+            Vector2 toward = GameMath.Normalized(game.Player.Pos - Pos);
+            float d = Vector2.Distance(Pos, game.Player.Pos);
+            Vector2 desired = d < 85f ? -toward : d > 175f ? toward : GameMath.Rotate(toward, Id % 2 == 0 ? 1.57f : -1.57f) * .45f;
+            Vel += desired * 150f * dt;
+        }
+        foreach (EnemyLogic e in game.Enemies)
+        {
+            if (e == this || e.Dead || e.SpawnTimer > 0) continue;
+            Vector2 away = Pos - e.Pos;
+            float distance = away.Length();
+            if (distance > 0.1f && distance < Radius + e.Radius + 5f)
+                Vel += away / distance * (Radius + e.Radius + 5f - distance) * 12f * dt;
+        }
+        Vel = GameMath.ClampLength(Vel, Speed);
     }
 
     private void Integrate(GameLogic game, float dt)
@@ -358,12 +409,25 @@ Age += dt;
         float factor = SlowFactor;
         Vector2 delta = Vel * (factor * dt);
         Vector2 next = game.Level.Move(Pos, delta, Radius);
-        if (MathF.Abs(next.X - Pos.X) < 0.01f && Vel.X != 0f && Kind == EnemyKind.Knight && State == 2)
+        bool blocked = Vector2.DistanceSquared(next, Pos + delta) > 0.04f;
+        if (blocked && Kind == EnemyKind.Knight && State == 2)
         {
             Stun = 1.5f;
             Vel = Vector2.Zero;
             game.Effects.Burst(Pos, Palette.WallEdge, 10, 80f, 2f, 0.35f);
-            game.Camera.Add(2.5f);
+            State = 3;
+            StateTimer = 1.5f;
+            if (Vector2.Distance(Pos, game.Player.Pos) < 160f) game.Camera.Add(1.5f);
+        }
+        if (blocked && IsBoss && Boss == BossKind.AshGolem && _bossChargeLeft > 0f)
+        {
+            _bossChargeLeft = 0f;
+            Stun = 1.6f;
+            State = 2;
+            StateTimer = 1.8f;
+            Vel = Vector2.Zero;
+            game.Effects.Ring(Pos, 30f, Palette.WallEdge, .5f, 3f);
+            if (Vector2.Distance(Pos, game.Player.Pos) < 200f) game.Camera.Add(3f);
         }
         Pos = next;
     }
@@ -389,7 +453,7 @@ Age += dt;
             StateTimer = State == 1 ? 0.45f : 0.5f;
             if (State == 1)
             {
-                Vector2 dir = GameMath.Normalized(game.Player.Pos - Pos);
+                Vector2 dir = game.EnemyNavigation.Direction(game.Level, Pos, game.Player.Pos, Radius, game.Time);
                 Vel = dir * (Speed * 2.4f);
             }
         }
@@ -408,7 +472,7 @@ Age += dt;
         {
             case 1:
                 StateTimer -= dt;
-                TelegraphAngle = MathF.Atan2(toPlayer.Y, toPlayer.X);
+                if (StateTimer > 0.18f) TelegraphAngle = MathF.Atan2(toPlayer.Y, toPlayer.X);
                 Vel *= MathF.Max(0f, 1f - 8f * dt);
                 if (StateTimer <= 0f)
                 {
@@ -436,7 +500,7 @@ Age += dt;
             default:
                 if (dist > 150f)
                 {
-                    Vel += GameMath.Normalized(toPlayer) * 240f * dt;
+                    Vel += game.EnemyNavigation.Direction(game.Level, Pos, game.Player.Pos, Radius, game.Time) * 240f * dt;
                     Vel = GameMath.ClampLength(Vel, Speed);
                 }
                 else
@@ -447,7 +511,7 @@ Age += dt;
                         Vel += GameMath.Normalized(-toPlayer) * 120f * dt;
                     }
                 }
-                if (AttackCd <= 0f && dist < 190f)
+                if (AttackCd <= 0f && dist < 190f && HasAttackSlot(game))
                 {
                     if (dist < 165f && game.Level.LineClear(Pos, game.Player.Pos))
                     {
@@ -455,7 +519,7 @@ Age += dt;
                         StateTimer = 0.62f;
                         AttackCd = 2.6f;
                     }
-                    else if (dist > 70f)
+                    else if (dist > 70f && game.Level.LineClear(Pos, game.Player.Pos))
                     {
                         Shoot(game, 1, 0f, 118f, 9f, Palette.Rgb(120, 255, 220));
                         AttackCd = 2.1f;
@@ -473,13 +537,17 @@ Age += dt;
             case 1:
                 StateTimer -= dt;
                 Intangible = StateTimer > 0f;
+                // Направление замаха обновляется вслед за игроком и видно
+                // в телеграфе: Тень ринется туда, куда игрок смотрит в
+                // момент рывка, и без индикации уклонение было бы угадыванием.
+                if (StateTimer > 0.18f) TelegraphAngle = MathF.Atan2(toPlayer.Y, toPlayer.X);
                 Vel *= MathF.Max(0f, 1f - 6f * dt);
                 if (StateTimer <= 0f)
                 {
                     State = 2;
                     StateTimer = 0.3f;
                     Intangible = false;
-                    Angle = MathF.Atan2(toPlayer.Y, toPlayer.X);
+                    Angle = TelegraphAngle;
                     Vel = GameMath.FromAngle(Angle) * 430f;
                     game.Effects.Burst(Pos, Palette.Rgb(200, 170, 255), 10, 90f, 2.5f, 0.3f);
                 }
@@ -494,13 +562,16 @@ Age += dt;
                 }
                 break;
             default:
-                if (AttackCd <= 0f)
+                if (AttackCd <= 0f && dist < 180f && game.Level.LineClear(Pos, game.Player.Pos) && HasAttackSlot(game))
                 {
                     State = 1;
                     StateTimer = 0.65f;
                     break;
                 }
-                Vel += GameMath.FromAngle(weave) * 320f * dt;
+                Vector2 route = game.EnemyNavigation.Direction(game.Level, Pos, game.Player.Pos, Radius, game.Time);
+                if (dist > 65f && EnemyNavigation.WalkClear(game.Level, Pos, game.Player.Pos, Radius))
+                    route = GameMath.Rotate(route, Id % 2 == 0 ? 0.5f : -0.5f);
+                Vel += route * 320f * dt;
                 Vel = GameMath.ClampLength(Vel, Speed);
                 break;
         }
@@ -509,330 +580,32 @@ Age += dt;
 
     private void UpdateSentinel(GameLogic game, float dt, float dist, Vector2 toPlayer)
     {
-        Angle = GameMath.ApproachAngle(Angle, GameMath.AngleOf(toPlayer), dt * 1.6f);
+        if (State != 1 || StateTimer > .18f)
+            Angle = GameMath.ApproachAngle(Angle, GameMath.AngleOf(toPlayer), dt * 1.6f);
         Vel *= MathF.Max(0f, 1f - 6f * dt);
-        if (AttackCd <= 0f && dist < 230f)
-        {
-            Shoot(game, 3, 0.36f, 132f, 10f, Palette.Rgb(102, 255, 224));
-            AttackCd = 1.9f;
-            game.Effects.Burst(Pos + GameMath.FromAngle(Angle) * 7f, Palette.Rgb(102, 255, 224), 6, 70f, 2f, 0.25f);
-        }
-    }
-
-    private void UpdateBoss(GameLogic game, float dt, float dist, Vector2 toPlayer)
-    {
-        float hp01 = GameMath.Clamp01(Hp / MaxHp);
-        float newPhase = hp01 > 0.66f ? 0f : hp01 > 0.33f ? 1f : 2f;
-        if (newPhase > Phase)
-        {
-            Phase = newPhase;
-            game.Effects.Ring(Pos, 60f, Palette.Danger, 0.6f, 3f);
-        }
-        Angle = GameMath.ApproachAngle(Angle, MathF.Atan2(toPlayer.Y, toPlayer.X), dt * 1.8f);
 
         switch (State)
         {
+            // Прицеливание: веер виден заранее, и игрок может уйти из
+            // полосы огня. Без фазы прицела залп из трёх болтов приходил
+            // внезапно, а уклонение сводилось к везению.
             case 1:
                 StateTimer -= dt;
-                Vel *= MathF.Max(0f, 1f - 6f * dt);
-                if (StateTimer <= 0f)
-                {
-                    State = 2;
-                    StateTimer = 0.5f + Phase * 0.35f;
-                    ExecutePattern(game, toPlayer);
-                    AttackCd = 1.5f - Phase * 0.35f;
-                }
-                break;
-            case 2:
-                StateTimer -= dt;
-                if (dist > 90f)
-                {
-                    Vel += GameMath.Normalized(toPlayer) * 200f * dt;
-                    Vel = GameMath.ClampLength(Vel, Speed + Phase * 12f);
-                }
                 if (StateTimer <= 0f)
                 {
                     State = 0;
-                    StateTimer = 0.45f;
+                    Shoot(game, 3, 0.36f, 132f, 10f, Palette.Rgb(102, 255, 224));
+                    AttackCd = 1.9f;
+                    game.Effects.Burst(Pos + GameMath.FromAngle(Angle) * 7f, Palette.Rgb(102, 255, 224), 6, 70f, 2f, 0.25f);
                 }
                 break;
             default:
-                StateTimer -= dt;
-                Vel *= MathF.Max(0f, 1f - 5f * dt);
-
-                // Король при низком здоровье уходит телепортом - игрок не может
-                // прижать его в углу. Голем, наоборот, ускоряется к фазе.
-                if (Boss == BossKind.RotKing && Hp < MaxHp * 0.4f && ShockCooldown <= 0f)
-                {
-                    TeleportNearPlayer(game);
-                }
-                ShockCooldown = MathF.Max(0f, ShockCooldown - dt);
-
-                if (AttackCd <= 0f && StateTimer <= 0f)
+                if (AttackCd <= 0f && dist < 230f && game.Level.LineClear(Pos, game.Player.Pos))
                 {
                     State = 1;
-                    StateTimer = 0.7f;
-                    game.Effects.Ring(Pos, 40f, Tint, 0.5f, 3f);
+                    StateTimer = SentinelAimSeconds;
                 }
                 break;
-        }
-    }
-
-    private void ExecutePattern(GameLogic game, Vector2 toPlayer)
-    {
-        // У каждого босса свой набор атак: ротация общая, но содержание разное.
-        switch (Boss)
-        {
-            case BossKind.RotKing: ExecuteRotKing(game, toPlayer); return;
-            case BossKind.AshGolem: ExecuteAshGolem(game, toPlayer); return;
-        }
-
-        int pattern = PatternIndex++ % 4;
-        if (Phase == 0 && pattern == 2) pattern = 0;
-        switch (pattern)
-        {
-            case 0:
-            {
-                int bullets = 12 + (int)Phase * 4;
-                float baseAngle = MathF.Atan2(toPlayer.Y, toPlayer.X);
-                for (int i = 0; i < bullets; i++)
-                {
-                    float a = baseAngle + i * GameMath.Tau / bullets;
-                    SpawnBolt(game, GameMath.FromAngle(a) * 108f + Vel * 0.3f, 11f, Elements.Color(Element.Light));
-                }
-                game.Camera.Add(3f);
-                break;
-            }
-            case 1:
-            {
-                for (int burst = 0; burst < 3; burst++)
-                {
-                    float offset = burst * 0.26f;
-                    for (int i = 0; i < 8; i++)
-                    {
-                        float a = AnimTime * 1.6f + offset + i * GameMath.Tau / 8f;
-                        SpawnBolt(game, GameMath.FromAngle(a) * 96f, 10f, Elements.Color(Element.Fire));
-                    }
-                    game.Effects.Ring(Pos, 26f, Elements.Color(Element.Fire), 0.32f, 2f);
-                }
-                break;
-            }
-            case 2:
-            {
-                int count = 2 + (int)Phase;
-                for (int i = 0; i < count; i++)
-                {
-                    Vector2 target = game.Player.Pos + game.Rng.InsideCircle(46f);
-                    Vector2 clamped = new(
-                        GameMath.Clamp(target.X, 24f, game.Level.PixelSize.X - 24f),
-                        GameMath.Clamp(target.Y, 24f, game.Level.PixelSize.Y - 24f));
-                    game.Effects.Telegraph(clamped, 30f, 0.85f - Phase * 0.12f, Palette.Rgb(255, 140, 80), 16f, 200f);
-                }
-                for (int i = 0; i < 1 + (int)Phase; i++)
-                {
-                    Vector2 p = game.Level.RandomFloorPoints(game.Rng, 1, Pos, 70f).FirstOrDefault();
-                    if (p != Vector2.Zero)
-                    {
-                        EnemyLogic add = Create(EnemyKind.Slime, p, game.Depth, game.Rng);
-                        add.SpawnTimer = 0.6f;
-                        game.Enemies.Add(add);
-                        game.Effects.Ring(p, 18f, Palette.Rgb(120, 230, 170), 0.5f, 2f);
-                    }
-                }
-                break;
-            }
-            default:
-            {
-                Vector2 dir = GameMath.Normalized(toPlayer);
-                game.Effects.LineTelegraph(Pos, dir, 220f, 26f, 0.9f, Palette.Rgb(255, 110, 90), 18f, 320f, 0.4f);
-                for (int i = 0; i < 6; i++)
-                {
-                    float a = i * GameMath.Tau / 6f + AnimTime;
-                    SpawnBolt(game, GameMath.FromAngle(a) * 130f, 10f, Elements.Color(Element.Dark));
-                }
-                break;
-            }
-        }
-    }
-
-    /// <summary>Перенос Короля в точку поодаль от игрока, но не вплотную.</summary>
-    private void TeleportNearPlayer(GameLogic game)
-    {
-        ShockCooldown = 7f;
-        for (int attempt = 0; attempt < 12; attempt++)
-        {
-            Vector2 candidate = game.Level.ExitPos + game.Rng.InsideCircle(180f);
-            candidate = new Vector2(
-                GameMath.Clamp(candidate.X, 24f, game.Level.PixelSize.X - 24f),
-                GameMath.Clamp(candidate.Y, 24f, game.Level.PixelSize.Y - 24f));
-            if (game.Level.SolidAt(candidate)) continue;
-            if (Vector2.Distance(candidate, game.Player.Pos) < 90f) continue;
-
-            game.Effects.Burst(Pos, BossCrystal, 20, 140f, 3f, 0.45f);
-            Pos = candidate;
-            game.Effects.Ring(Pos, 34f, BossCrystal, 0.6f, 3f, true);
-            Vel = Vector2.Zero;
-            return;
-        }
-    }
-
-    /// <summary>
-    /// Гнилой Король: держит костяную стражу призывом, сыплет спиралью шипов,
-    /// телепортируется на низком здоровье и в финальной фазе вешает проклятие.
-    /// </summary>
-    private void ExecuteRotKing(GameLogic game, Vector2 toPlayer)
-    {
-        Color bone = GameMath.Rgb(214, 208, 182);
-        Color rot = GameMath.Rgb(150, 200, 130);
-
-        switch (PatternIndex++ % 4)
-        {
-            case 0:
-            {
-                // Спираль костяных шипов вокруг босса.
-                int arms = 3;
-                for (int arm = 0; arm < arms; arm++)
-                {
-                    float offset = arm * (GameMath.Tau / arms) + AnimTime * 0.9f;
-                    for (int i = 0; i < 7; i++)
-                    {
-                        float a = offset + i * 0.42f;
-                        Vector2 at = Pos + GameMath.FromAngle(a) * (34f + i * 15f);
-                        game.Effects.Telegraph(at, 11f, 0.7f - i * 0.04f, bone, 12f, 130f);
-                    }
-                }
-                game.Effects.Ring(Pos, 46f, bone, 0.4f, 2f);
-                break;
-            }
-
-            case 1:
-            {
-                // Призыв стражи: держит двух-трёх скелетов рядом с собой.
-                List<Vector2> spots = game.Level.RandomFloorPoints(game.Rng, 2 + (int)Phase, Pos, 64f);
-                foreach (Vector2 p in spots)
-                {
-                    if (p == Vector2.Zero) continue;
-                    EnemyLogic add = Create(EnemyKind.Knight, p, game.Depth, game.Rng);
-                    add.Tint = rot;
-                    add.SpawnTimer = 0.5f;
-                    add.MaxHp = add.Hp *= 0.7f;
-                    game.Enemies.Add(add);
-                    game.Effects.Ring(p, 20f, rot, 0.55f, 2f);
-                }
-                break;
-            }
-
-            case 2:
-            {
-                // Рой: веер костяных осколков веером в сторону игрока.
-                Vector2 dir = GameMath.Normalized(toPlayer);
-                float baseAngle = MathF.Atan2(dir.Y, dir.X);
-                int shots = 9 + (int)Phase * 3;
-                for (int i = 0; i < shots; i++)
-                {
-                    float a = baseAngle + (i - shots / 2) * 0.19f;
-                    SpawnBolt(game, GameMath.FromAngle(a) * 118f, 11f, bone);
-                }
-                break;
-            }
-
-            default:
-            {
-                // Проклятие: три круга вокруг игрока - если он в них, получает замедление.
-                for (int i = 0; i < 3; i++)
-                {
-                    Vector2 at = game.Player.Pos + game.Rng.InsideCircle(38f);
-                    at = new Vector2(
-                        GameMath.Clamp(at.X, 24f, game.Level.PixelSize.X - 24f),
-                        GameMath.Clamp(at.Y, 24f, game.Level.PixelSize.Y - 24f));
-                    game.Effects.Telegraph(at, 26f, 0.9f - Phase * 0.12f, rot, 14f, 180f);
-                    if (Phase >= 1 && Vector2.Distance(game.Player.Pos, at) < 26f)
-                    {
-                        game.Player.SlowFactor = 0.45f;
-                        game.Player.SlowTimer = 2.2f;
-                    }
-                }
-                break;
-            }
-        }
-    }
-
-    /// <summary>
-    /// Пепельный Голем: тяжёлый и медленный. Бьёт навесом, оставляет лавовые лужи,
-    /// а на низком здоровье заливает арену огнём и трясётся от ударов о стены.
-    /// </summary>
-    private void ExecuteAshGolem(GameLogic game, Vector2 toPlayer)
-    {
-        Color lava = GameMath.Rgb(255, 140, 60);
-        Color hot = GameMath.Rgb(255, 214, 130);
-
-        switch (PatternIndex++ % 4)
-        {
-            case 0:
-            {
-                // Горящий кулак: широкий конус с телеграфом.
-                Vector2 dir = GameMath.Normalized(toPlayer);
-                game.Effects.LineTelegraph(Pos, dir, 190f, 42f, 1.0f, lava, 22f, 380f, 0.5f);
-                for (int i = 0; i < 5; i++)
-                {
-                    float a = MathF.Atan2(dir.Y, dir.X) + (i - 2) * 0.13f;
-                    SpawnBolt(game, GameMath.FromAngle(a) * 142f, 14f, hot);
-                }
-                break;
-            }
-
-            case 1:
-            {
-                // Лавовые лужи по всему залу - на них больно стоять.
-                int pools = 4 + (int)Phase * 2;
-                List<Vector2> spots = game.Level.RandomFloorPoints(game.Rng, pools, game.Player.Pos, 40f);
-                foreach (Vector2 p in spots)
-                {
-                    if (p == Vector2.Zero) continue;
-                    game.Effects.Field(p, new SpellDef
-                    {
-                        Name = "лава",
-                        Element = Element.Fire,
-                        Kind = SpellKind.Field,
-                        Color = lava,
-                        Radius = 20f,
-                        Duration = 4.5f,
-                    }, 20f, 4.5f, 12f, 0f, 0f, 0f, 0f);
-                }
-                break;
-            }
-
-            case 2:
-            {
-                // Толчок: удар оземь с волной во все стороны.
-                for (int i = 0; i < 14; i++)
-                {
-                    float a = i * GameMath.Tau / 14f + AnimTime;
-                    SpawnBolt(game, GameMath.FromAngle(a) * 96f, 10f, lava);
-                }
-                game.Effects.Ring(Pos, 70f, hot, 0.5f, 4f, true);
-                game.Camera.Add(6f);
-                if (Vector2.Distance(Pos, game.Player.Pos) < 70f)
-                {
-                    game.Player.TakeDamage(12f, Pos);
-                }
-                break;
-            }
-
-            default:
-            {
-                // Финальная фаза: арена заливается огнём слоями.
-                int rows = 3 + (int)Phase;
-                for (int row = 0; row < rows; row++)
-                {
-                    Vector2 dir = GameMath.Normalized(toPlayer);
-                    float len = 260f + row * 40f;
-                    game.Effects.LineTelegraph(
-                        Pos - dir * (30f + row * 26f), dir, len, 30f,
-                        1.1f + row * 0.15f, row % 2 == 0 ? lava : hot, 20f, 420f, 0.4f);
-                }
-                break;
-            }
         }
     }
 
@@ -869,6 +642,13 @@ Age += dt;
     {
         if (Dead || SpawnTimer > 0f) return;
         if (Intangible) return;
+
+        // Реальный урон - это убранное здоровье, а не объём выстрела:
+        // при добивании хватило бы одного броска в мишень с пятью
+        // процентами, чтобы итоги залпами раздулись вдвое. Перебой
+        // в счёт не идёт.
+        game.DamageDealt += MathF.Min(amount, MathF.Max(0f, Hp));
+
         Hp -= amount;
         Flash = 1f;
         if (knockback > 0f)
@@ -894,18 +674,36 @@ Age += dt;
         Dead = true;
         DeathTimer = 0.32f;
    Hp = 0f;
+        if (SummonerId != 0 && !game.Enemies.Any(e => !e.Dead && e.SummonerId == SummonerId))
+            game.Enemies.FirstOrDefault(e => !e.Dead && e.Id == SummonerId)?.OpenBossWindow();
 
   // У босса свой звук: он длинный и низкий, и обычный хруст слизня
-        // на его месте не читается как смерть.
-    AudioHooks.BossRoar?.Invoke();
-        AudioHooks.EnemyDeath?.Invoke();
+        // на его месте не читается как смерть. Раньше рёв звучал при
+        // каждой смерти - на волне слизней экран превращался в хор.
+    if (IsBoss)
+        {
+            AudioHooks.BossRoar?.Invoke();
+            game.HitStop(0.18f);
+            game.Camera.Add(4.5f);
+        }
+        else
+        {
+            AudioHooks.EnemyDeath?.Invoke();
+            // Короткая пауза только у «весомых» врагов: смерть мелочи
+            // не должна останавливать темп залпа.
+            if (Kind != EnemyKind.MiniSlime) game.HitStop(0.045f);
+        }
 
         game.Kills++;
         game.Score += (int)(XpValue * 2f);
         game.Player.AddMana(game.Player.ManaOnKill);
-        if (game.Player.Lifesteal > 0f) game.Player.Heal(game.Player.Lifesteal);
+
+        // Вспышка и кольцо смерти. Белое ядро поверх цвета вида читается
+        // даже в темноте: игрок видит, что цель убита, а не «пропала».
+        game.Effects.Burst(Pos, Godot.Colors.White, 8, 150f, 2.2f, 0.22f);
         game.Effects.Burst(Pos, Tint, 18, 130f, 3f, 0.5f);
         game.Effects.Ring(Pos, Radius * 2.6f, Tint, 0.35f, 2f);
+        game.Effects.Ring(Pos, Radius * 1.4f, Godot.Colors.White, 0.22f, 1.5f);
 
         if (Kind == EnemyKind.Slime)
         {
@@ -1017,11 +815,41 @@ Age += dt;
 
     public float GlowRadius => Radius * 2.1f;
 
-    /// <summary>Кольцо замаха рыцаря: рисуется, пока идёт телеграф удара.</summary>
+    /// <summary>
+    /// Кольцо замаха рыцаря: рисуется, пока идёт телеграф удара.
+    /// </summary>
     public bool ShowChargeTelegraph => State == 1 && Kind == EnemyKind.Knight;
 
+    /// <summary>Тень замахивается перед рывком: виден клин направления.</summary>
+    public bool ShowShadeTelegraph => State == 1 && Kind == EnemyKind.Shade;
+
+    /// <summary>Сентинел целится: виден веер будущих болтов.</summary>
+    public bool ShowSentinelAim => State == 1 && Kind == EnemyKind.Sentinel;
+
+    /// <summary>Прыжок слизня: короткий импульс перед отрывом.</summary>
+    public bool ShowJumpTelegraph => State == 0 && StateTimer < SlimeWindup &&
+        (Kind == EnemyKind.Slime || Kind == EnemyKind.MiniSlime);
+
+    /// <summary>Сколько длится замах каждого вида - для полосы прогресса.</summary>
+    public float WindupSeconds => Kind switch
+    {
+        EnemyKind.Shade => ShadeWindup,
+        EnemyKind.Sentinel => SentinelAimSeconds,
+        _ => KnightWindup,
+    };
+
+    /// <summary>Сколько длится замах рыцаря, Тени и прицел Сентинела.</summary>
+    public const float KnightWindup = 0.62f;
+
+    public const float ShadeWindup = 0.65f;
+
+    public const float SentinelAimSeconds = 0.5f;
+
+    /// <summary>За сколько секунд до прыжка слизень подаёт сигнал.</summary>
+    public const float SlimeWindup = 0.25f;
+
     /// <summary>Насколько заполнена полоса замаха: 0 - только основа, 1 - весь размах.</summary>
-    public float TelegraphProgress => GameMath.Clamp01(1f - StateTimer / 0.62f);
+    public float TelegraphProgress => GameMath.Clamp01(1f - StateTimer / WindupSeconds);
 
     /// <summary>Пульс подсветки на теле врага, когда он замахнулся.</summary>
     public float TelegraphPulse(float time) => 0.5f + 0.5f * MathF.Sin(time * 22f);

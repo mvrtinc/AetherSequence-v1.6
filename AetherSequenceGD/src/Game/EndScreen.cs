@@ -2,6 +2,7 @@
 using System.Numerics;
 using AetherSequence.Art;
 using AetherSequence.Audio;
+using AetherSequence.Bow;
 using AetherSequence.Core;
 using AetherSequence.Entities;
 using AetherSequence.Simulation;
@@ -68,7 +69,7 @@ internal sealed partial class EndScreen : CanvasLayer
         _shown = true;
         IsOpen = true;
 
-        AudioSystem audio = FindAudio();
+        AudioSystem? audio = FindAudio();
         if (audio is not null)
      {
   if (_sim.State == GameState.Victory) audio.Play(Sfx.Victory);
@@ -106,7 +107,7 @@ internal sealed partial class EndScreen : CanvasLayer
      // срабатывал бы каждый кадр.
         if (Pressed(Key.Escape))
      {
-  AudioSystem audio = FindAudio();
+  AudioSystem? audio = FindAudio();
        audio?.Ui(Sfx.UiBack);
         _onMenu?.Invoke();
             return;
@@ -114,7 +115,7 @@ internal sealed partial class EndScreen : CanvasLayer
 
         if (Pressed(Key.R) || Pressed(Key.Enter) || Pressed(Key.Space))
      {
-   AudioSystem a = FindAudio();
+   AudioSystem? a = FindAudio();
          a?.Ui(Sfx.UiSelect);
       _onRestart?.Invoke();
         }
@@ -142,7 +143,7 @@ private bool Pressed(Key key)
         if (now) _held.Add(key);
     else _held.Remove(key);
 
-        return now && !before;
+        return UiInput.Consume(key) || (now && !before);
     }
 
     private AudioSystem? FindAudio()
@@ -192,15 +193,48 @@ private bool Pressed(Key key)
       s.Rows.Add(("УБИТО", sim.Kills.ToString()));
     s.Rows.Add(("ОЧКИ", sim.Score.ToString()));
 
-    if (p.Class == PlayerClass.Archer && p.HitStreak > 0)
+            // Реальные данные забега: урон считается по убранному здоровью
+            // врагов, карты - по фактическим взятиям. Ничего не собирается
+            // отдельно ради экрана - счётчики идут в логике с первого кадра.
+            s.Rows.Add(("УРОН", ((int)MathF.Round(sim.DamageDealt)).ToString()));
+            s.Rows.Add(("КАРТ ВЗЯТО", sim.UpgradesTaken.ToString()));
+
+    if (p.Class == PlayerClass.Archer && p.BestStreak > 0)
        {
-                s.Rows.Add(("ЛУЧШАЯ СЕРИЯ", p.HitStreak.ToString()));
+                s.Rows.Add(("ЛУЧШАЯ СЕРИЯ", p.BestStreak.ToString()));
 }
+
+            // Лучшая техника - та, которой стреляли чаще всего. Строка
+            // только для стрелка: у мага счётчик колчана пуст, и пустая
+            // строка ничего бы не сообщила.
+            string technique = BestTechnique(p);
+            if (technique.Length > 0)
+            {
+                s.Rows.Add(("ЛУЧШАЯ ТЕХНИКА", technique));
+            }
 
     s.Rows.Add(("ВРЕМЯ", FormatTime(sim.Elapsed)));
 
      return s;
 }
+
+        /// <summary>Техника с наибольшим числом выстрелов и её счёт, либо пустая строка.</summary>
+        private static string BestTechnique(PlayerLogic p)
+        {
+            int bestIndex = -1;
+            int bestCount = 0;
+
+            foreach ((int index, int count) in p.TechniqueShots)
+            {
+                if (count <= bestCount) continue;
+                bestCount = count;
+                bestIndex = index;
+            }
+
+            if (bestIndex < 0 || bestCount <= 0) return string.Empty;
+
+            return $"{TechniqueSet.Name(bestIndex)} ({bestCount})";
+        }
 
         /// <summary>Время забега в виде чч:мм:сс.</summary>
     private static string FormatTime(float seconds)
@@ -241,7 +275,16 @@ public override void _Draw()
             DrawRect(new Rect2(0f, 0f, 960f, 540f), GameMath.Argb(200, 8, 7, 14));
 
         const float x = 330f;
+
+        // Панель подстраивается под длину таблицы. Новые строки итогов
+        // (урон, карты, рекорд, техника) удлинили её, и при неизменном
+        // шаге подсказки внизу уезжали на слоты колчана. Старт не
+        // двигается - заголовок тогда налезает на тёмный HUD сверху,
+        // и меняется только шаг, который реально не помещался.
+        bool longTable = _stats.Rows.Count > 8;
    float y = 96f;
+        float rowStep = longTable ? 21f : 24f;
+        float hintGap = longTable ? 26f : 30f;
 
       Color title = _won ? Palette.Gold : Palette.Health;
         Text(_stats.Title, x, y, title, 34);
@@ -262,10 +305,10 @@ public override void _Draw()
     float w = _font.GetStringSize(value, HorizontalAlignment.Left, -1, 15).X;
      Text(value, valueRight - w, y, Palette.Paper, 15);
 
-    y += 24f;
+    y += rowStep;
       }
 
-    y += 30f;
+    y += hintGap;
         Text("R или ВВОД - ЕЩЁ РАЗ", x, y, Palette.Flow, 13);
       y += 22f;
    Text("ESC - В МЕНЮ", x, y, Palette.Muted, 13);

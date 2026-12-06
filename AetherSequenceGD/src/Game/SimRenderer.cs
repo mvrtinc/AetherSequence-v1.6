@@ -5,6 +5,7 @@ using AetherSequence.Combat;
 using AetherSequence.Core;
 using AetherSequence.Entities;
 using AetherSequence.Simulation;
+using AetherSequence.World;
 using Godot;
 using GVector2 = Godot.Vector2;
 using NVector2 = System.Numerics.Vector2;
@@ -32,11 +33,37 @@ internal sealed partial class SimRenderer : Node2D
 {
     private GameLogic _game = default!;
 
+    /// <summary>
+    /// Шрифт для всплывающих чисел урона. Системный брать нельзя:
+    /// кириллица в нём может отсутствовать. Цифры рисуются тем же
+    /// fallback-шрифтом, что и HUD - он гарантированно есть.
+    /// </summary>
+    private Font _font = default!;
+
     private readonly List<Sprite2D> _enemyPool = new();
 
     private readonly List<Sprite2D> _projectilePool = new();
 
     private ParticleLayer _particles = default!;
+
+    // Предупреждения живут в отдельном canvas: темнота не должна скрывать
+    // уже начатую опасную атаку. При этом стены и враги остаются в темноте.
+    private partial class WarningCanvas : Node2D
+    {
+        public SimRenderer Renderer = default!;
+        public override void _Process(double delta) => QueueRedraw();
+        public override void _Draw()
+        {
+            Renderer.DrawTelegraphs(this);
+            foreach (MagicField field in Renderer._game.Effects.Fields)
+            {
+                if (!field.Hostile) continue;
+                GVector2 pos = GameMath.ToGodot(field.Pos);
+                DrawCircle(pos, field.Radius, GameMath.Fade(field.Color, .15f));
+                DrawArc(pos, field.Radius, 0f, Mathf.Tau, 40, GameMath.Fade(field.Color, .8f), 1f);
+            }
+        }
+    }
 
     /// <summary>
     /// Спрайты врагов запекаются один раз и делятся между узлами пула.
@@ -90,10 +117,15 @@ internal sealed partial class SimRenderer : Node2D
     public void Setup(GameLogic game)
     {
         _game = game;
+        _font = ThemeDB.FallbackFont;
 
         _particles = new ParticleLayer { Name = "Particles", ZIndex = 40 };
         AddChild(_particles);
         _particles.Attach(game);
+
+        var warningLayer = new CanvasLayer { Name = "CombatWarnings", Layer = 4, FollowViewportEnabled = true };
+        AddChild(warningLayer);
+        warningLayer.AddChild(new WarningCanvas { Renderer = this });
 
         BakeTextures();
     }
@@ -223,22 +255,27 @@ private static ImageTexture? BossTexture(EnemyLogic e)
         {
             if (e.Dead && e.DeathTimer <= 0f) continue;
 
-            ImageTexture? tex = e.IsBoss ? BossTexture(e) : EnemyTexture(e);
+            bool echoOnly = _game.Player.Class == PlayerClass.Samurai;
+            if (echoOnly && (e.Dead || e.EchoReveal <= 0f)) continue;
+            ImageTexture? drawn = CursedArt.Frame(CursedArt.EnemyKey(e), CursedArt.EnemyPose(e, _game.Depth), echoOnly);
+            // У Самурая контур рисует EchoVeil над темнотой; тело не раскрывается даже у чужого света.
+            if (echoOnly && drawn is not null) continue;
+            ImageTexture? tex = drawn ?? (e.IsBoss ? BossTexture(e) : EnemyTexture(e));
             if (tex is null) continue;
 
             Sprite2D node = RentEnemy(ref used);
             node.Visible = true;
             node.Texture = tex;
             node.Position = GameMath.ToGodot(e.Pos);
-            node.Offset = new GVector2(-tex.GetWidth() * 0.5f, -tex.GetHeight() * 0.5f);
+            node.Offset = drawn is not null ? CursedArt.Anchor(tex) : new GVector2(-tex.GetWidth() * 0.5f, -tex.GetHeight() * 0.5f);
             node.FlipH = e.Flip;
-            node.Scale = new GVector2(e.Scale, e.Scale);
+            node.Scale = drawn is not null ? GVector2.One : new GVector2(e.Scale, e.Scale);
 
             // Появление из тьмы и смерть: пока идёт спавн, враг
             // полупрозрачный, при уроне вспыхивает белым.
             float alpha = e.Dead ? e.DeathAlpha : e.SpawnProgress;
-            node.Modulate = GameMath.Mix(
-                GameMath.Fade(e.Tint, alpha),
+            node.Modulate = echoOnly ? GameMath.Fade(Godot.Colors.White, GameMath.Clamp01(e.EchoReveal / 2f)) : GameMath.Mix(
+                GameMath.Fade(drawn is not null ? GameMath.Mix(Godot.Colors.White, e.Tint, .08f) : e.Tint, alpha),
                 Godot.Colors.White,
                 GameMath.Clamp01(e.Flash));
         }
@@ -381,14 +418,19 @@ public override void _Draw()
      DrawEnemyGround(t);
 
     DrawRings();
-        DrawTelegraphs();
   DrawPickups(t);
         DrawCrystals(t);
+        DrawPortal(t);
    DrawBeams();
 
 // Полоски здоровья - последними: это мелкая информация поверх
         // всего, и перекрывать её не должен никто.
         DrawEnemyBars(t);
+
+        // Всплывающие числа урона - поверх полосок и спрайтов. Раньше
+        // логика их создавала, а рисовать было некому: числа урона
+        // существовали только в памяти.
+        DrawFloatingTexts();
 
         // Эхо Самурая - поверх всего. Контуры найденных врагов должны
         // читаться поверх темноты, и поверх собственных полосок:
@@ -479,7 +521,17 @@ public override void _Draw()
      DrawCircle(at, e.ShadowRadius, GameMath.Fade(Palette.Void, e.ShadowAlpha));
         }
 
-         // Появление: пока враг проявляется, видно только кольцо на
+                     // Кольцо элиты испытания. Держится весь бой, а не только при
+            // появлении: игрок должен отличать усиленного врага от
+            // обычного того же вида с первого взгляда, не считая урон.
+            if (e.TrialElite && !e.Dead)
+            {
+                GVector2 ring = GameMath.ToGodot(pos);
+                DrawArc(ring, e.Radius + 5f, 0f, Mathf.Tau, 20,
+                    GameMath.Fade(Palette.Danger, 0.85f), 1.2f);
+            }
+
+          // Появление: пока враг проявляется, видно только кольцо на
     // полу. Именно так игрок понимает, откуда придёт враг.
       if (e.OnlySpawnRing)
         {
@@ -488,23 +540,111 @@ public override void _Draw()
         GameMath.Fade(e.Tint, 0.8f * e.SpawnProgress), 1.5f);
     }
 
-            // Замах рыцаря: кольцо замаха и пульс по нему. Без
-   // телеграфа уклонение от удара угадывается, а это
-       // основной источник урона в игре.
-    if (e.ShowChargeTelegraph)
-    {
-     GVector2 at = GameMath.ToGodot(pos);
-      float k = e.TelegraphProgress;
+            // Замахи и рывки. У каждого опасного движения своя
+            // индикация, и форма передаёт тип опасности: клин - рывок
+            // в одну линию, веер - залп по конусу, дуга - прыжок.
+            // Без этого уклонение от Тени и Рыцаря выглядело одинаково,
+            // а Тень рвалась вообще без предупреждения.
+            if (e.ShowChargeTelegraph)
+            {
+                GVector2 at = GameMath.ToGodot(pos);
+                float k = e.TelegraphProgress;
 
-      DrawArc(at, e.Radius * 1.7f, 0f, Mathf.Tau, 32,
-      GameMath.Fade(Palette.Danger, 0.25f + 0.45f * k), 1.5f);
+                DrawArc(at, e.Radius * 1.7f, 0f, Mathf.Tau, 32,
+                    GameMath.Fade(Palette.Danger, 0.25f + 0.45f * k), 1.5f);
 
-     // Заполняющаяся дуга: показывает, сколько осталось до удара.
-      DrawArc(at, e.Radius * 1.7f, -Mathf.Pi * 0.5f,
-        -Mathf.Pi * 0.5f + Mathf.Tau * k, 32,
-     GameMath.Fade(Palette.Danger, e.TelegraphPulse(t)), 2.5f);
-     }
+                // Заполняющаяся дуга: показывает, сколько осталось до удара.
+                DrawArc(at, e.Radius * 1.7f, -Mathf.Pi * 0.5f,
+                    -Mathf.Pi * 0.5f + Mathf.Tau * k, 32,
+                    GameMath.Fade(Palette.Danger, e.TelegraphPulse(t)), 2.5f);
+
+                // Клин рывка: куда именно понёсся рыцарь.
+                DrawWedge(pos, e.TelegraphAngle, ChargeWedge(e), e.Radius * 1.1f,
+                    GameMath.Fade(Palette.Danger, 0.12f + 0.2f * k));
+            }
+
+            if (e.ShowShadeTelegraph)
+            {
+                float k = e.TelegraphProgress;
+
+                // Тень рвётся по одной линии: узкий длинный клин её цвета.
+                // Форма клина отличает рывок от круглого замаха Рыцаря,
+                // цвет - от всего прочего на экране.
+                DrawWedge(pos, e.TelegraphAngle, ShadeWedge(e), e.Radius * 0.55f,
+                    GameMath.Fade(ShadeDashColor, 0.1f + 0.28f * k));
+
+                // Пульсирующее основание клина у ног врага.
+                GVector2 at = GameMath.ToGodot(pos);
+                DrawArc(at, e.Radius * 1.3f, 0f, Mathf.Tau, 20,
+                    GameMath.Fade(ShadeDashColor, e.TelegraphPulse(t) * 0.7f), 1.5f);
+            }
+
+            if (e.ShowSentinelAim)
+            {
+                float k = e.TelegraphProgress;
+
+                // Веер прицела: три линии будущих болтов. Тонкие и
+                // полупрозрачные - это предупреждение, а не стена.
+                for (int i = -1; i <= 1; i++)
+                {
+                    float a = e.Angle + i * SentinelFanStep;
+                    NVector2 dir = GameMath.FromAngle(a);
+                    NVector2 side = new NVector2(-dir.Y, dir.X) * 1.2f;
+                    NVector2 tip = pos + dir * SentinelWedge(e);
+
+                    DrawColoredPolygon(new[]
+                    {
+                        GameMath.ToGodot(pos),
+                        GameMath.ToGodot(tip - side),
+                        GameMath.ToGodot(tip + side),
+                    }, GameMath.Fade(SentinelAimColor, 0.1f + 0.3f * k));
+                }
+            }
+
+            if (e.ShowJumpTelegraph)
+            {
+                // Слизень поджимается перед прыжком: маленькая дуга над
+                // головой. Раньше прыжок был главным источником
+                // внезапного урона в толпе - сигнала не было вовсе.
+                float k = 1f - e.StateTimer / EnemyLogic.SlimeWindup;
+                GVector2 head = GameMath.ToGodot(pos - new NVector2(0f, e.Radius + 5f));
+                DrawArc(head, 3f, -Mathf.Pi * 0.85f, -Mathf.Pi * 0.15f, 10,
+                    GameMath.Fade(Palette.Danger, 0.3f + 0.55f * k), 1.6f);
+            }
         }
+    }
+
+    /// <summary>Цвет клина рывка Тени - её собственный, фиолетовый.</summary>
+    private static Color ShadeDashColor => Palette.Rgb(200, 170, 255);
+
+    /// <summary>Цвет веера прицела Сентинела - холодный бирюзовый.</summary>
+    private static Color SentinelAimColor => Palette.Rgb(102, 255, 224);
+
+    /// <summary>Разброс линий веера прицела: как у трёх болтов Сентинела.</summary>
+    private const float SentinelFanStep = 0.18f;
+
+    /// <summary>Длина клина рывка: дальше враг не долетает.</summary>
+    private static float ChargeWedge(EnemyLogic e) => e.Radius + 96f;
+
+    private static float ShadeWedge(EnemyLogic e) => e.Radius + 120f;
+
+    private static float SentinelWedge(EnemyLogic e) => e.Radius + 70f;
+
+    /// <summary>
+    /// Клин опасности: вытянутый треугольник от врага в направлении
+    /// рывка. Чистая индикация: урона не наносит и выстрелы не блокирует.
+    /// </summary>
+    private void DrawWedge(NVector2 pos, float angle, float length, float halfWidth, Color color)
+    {
+        NVector2 dir = GameMath.FromAngle(angle);
+        NVector2 side = new NVector2(-dir.Y, dir.X) * halfWidth;
+
+        DrawColoredPolygon(new[]
+        {
+            GameMath.ToGodot(pos + side * 0.25f),
+            GameMath.ToGodot(pos + dir * length - side),
+            GameMath.ToGodot(pos + dir * length + side),
+        }, color);
     }
 
     /// <summary>
@@ -523,8 +663,11 @@ public override void _Draw()
         {
     if (e.Dead && e.DeathTimer <= 0f) continue;
    if (!e.ShowHpBar) continue;
+   if (_game.Player.Class == PlayerClass.Samurai && e.EchoReveal <= 0f) continue;
 
   NVector2 origin = e.HpBarOrigin;
+  if (CursedArt.Frame(CursedArt.EnemyKey(e), 0) is not null)
+      origin.Y = e.Pos.Y - CursedArt.EnemyHeight(e) - 6f;
   float w = e.HpBarWidth;
 const float h = 1.6f;
 
@@ -545,6 +688,45 @@ const float h = 1.6f;
         }
     }
 
+    /// <summary>
+    /// Всплывающие числа урона.
+    ///
+    /// Логика (<c>EnemyLogic.Hurt</c>) создавала их с самого начала, но
+    /// рисовать было некому - числа жили только в списке эффектов. Игрок
+    /// без цифр не видит разницы между скользящим ударом и критом и не
+    /// понимает, работает ли выбранная цель.
+    ///
+    /// Числа тонкие и гаснут к концу жизни: плотный залп не должен
+    /// превращать экран в счетную доску.
+    /// </summary>
+    private void DrawFloatingTexts()
+    {
+        List<FloatingText> texts = _game.Effects.Texts;
+
+        if (texts.Count == 0) return;
+
+        foreach (FloatingText ft in texts)
+        {
+            float k = ft.MaxLife <= 0f ? 1f : GameMath.Clamp01(ft.Life / ft.MaxLife);
+
+            // Последняя треть жизни - только затухание, без сдвига размера.
+            float alpha = k > 0.65f ? 1f : k / 0.65f;
+            int size = ft.Big ? 9 : 7;
+
+            GVector2 at = GameMath.ToGodot(ft.Pos);
+
+            // Тёмный ореол под цифрой: белое число на светящейся цели
+            // иначе сливается с ней.
+            Color shadow = GameMath.Fade(GameMath.Rgb(8, 7, 14), alpha * 0.85f);
+            Color body = GameMath.Fade(ft.Color, alpha);
+
+            DrawString(_font, at + new GVector2(1f, 1f), ft.Value,
+                HorizontalAlignment.Left, -1, size, shadow);
+            DrawString(_font, at, ft.Value,
+                HorizontalAlignment.Left, -1, size, body);
+        }
+    }
+
 /// <summary>
     /// Анимации каста из растровых листов.
  ///
@@ -562,7 +744,7 @@ private void DrawCastSprites()
 
         foreach (CastSprite c in list)
         {
-            ImageTexture frame = SpellSheets.Frame(c.Sheet, c.T01);
+            ImageTexture? frame = SpellSheets.Frame(c.Sheet, c.T01);
 
             if (frame is null) continue;
 
@@ -743,7 +925,7 @@ private void DrawRings()
     /// Поэтому зона наполняется к моменту удара, а по краю идёт дуга,
     /// которая растёт по кругу - это и есть обратный отсчёт.
     /// </summary>
-    private void DrawTelegraphs()
+    private void DrawTelegraphs(Node2D canvas)
     {
         foreach (Telegraph g in _game.Effects.Telegraphs)
         {
@@ -753,8 +935,8 @@ private void DrawRings()
 
             if (!g.Line)
             {
-                DrawCircle(GameMath.ToGodot(g.Pos), g.Radius, fill);
-                DrawArc(GameMath.ToGodot(g.Pos), g.Radius, -Mathf.Pi * 0.5f,
+                canvas.DrawCircle(GameMath.ToGodot(g.Pos), g.Radius, fill);
+                canvas.DrawArc(GameMath.ToGodot(g.Pos), g.Radius, -Mathf.Pi * 0.5f,
                     -Mathf.Pi * 0.5f + k * Mathf.Tau, 32, edge, 2f);
                 continue;
             }
@@ -768,8 +950,8 @@ private void DrawRings()
                 GameMath.ToGodot(end + side),
                 GameMath.ToGodot(g.Pos + side),
             };
-            DrawColoredPolygon(quad, fill);
-            DrawPolyline(new[] { quad[0], quad[1], quad[2], quad[3], quad[0] }, edge, 1.5f);
+            canvas.DrawColoredPolygon(quad, fill);
+            canvas.DrawPolyline(new[] { quad[0], quad[1], quad[2], quad[3], quad[0] }, edge, 1.5f);
         }
     }
 
@@ -786,6 +968,85 @@ private void DrawRings()
             DrawRect(new Rect2(p - new GVector2(0.5f, 0.5f), new GVector2(1f, 1f)),
                 GameMath.Fade(Godot.Colors.White, alpha));
         }
+    }
+
+    /// <summary>
+    /// Глубокий оттенок <see cref="Palette.ExitOpen"/> для рисунка портала
+    /// прямо в мире.
+    ///
+    /// Свет в этой игре аддитивный: он накладывается поверх уже
+    /// нарисованного. Бледный ExitOpen (150,220,255) в свете костра
+    /// получал +118 по красному и полностью выжигался в (255,255,255) -
+    /// портал читался белым. Глубокий синий того же тона переживает
+    /// наложение тёплого света и остаётся голубым. На миникарте и у
+    /// кольца открытия остаётся исходный ExitOpen: там нет света.
+    /// </summary>
+    private static readonly Color PortalWorld = GameMath.Argb(255, 46, 146, 255);
+
+    /// <summary>
+    /// Портал на следующий уровень.
+    ///
+    /// Закрытый портал - тусклая метка на полу: её видно в свете игрока,
+    /// но она не спорит с боем. Открытый - пульсирующая воронка: ядро,
+    /// вихрь из дуг и яркое кольцо. Цвет тот же, что на миникарте и у
+    /// кольца открытия (<see cref="Palette.ExitOpen"/>), только взятый
+    /// глубже для мира (см. <see cref="PortalWorld"/>), - игрок запоминает
+    /// одну «подпись» выхода, а не три.
+    ///
+    /// Свой свет у портала появляется отдельно в LightRig: без него
+    /// в темноте открытый портал всё равно был бы чёрной дырой.
+    /// </summary>
+    private void DrawPortal(float t)
+    {
+        GVector2 p = GameMath.ToGodot(_game.Level.ExitPos);
+
+        if (!_game.Level.ExitOpen)
+        {
+            // Закрытый: каменное кольцо. Края - светлый Muted, чтобы
+            // метка читалась и в тёплом свете костра, а не сливалась
+            // с полом; холодный ExitClosed остаётся внутри. Ярче
+            // делать нельзя - иначе открытый портал, который должен
+            // бросаться в глаза, перестанет отличаться.
+            DrawArc(p, 15f, 0f, Mathf.Tau, 32,
+                GameMath.Fade(Palette.Muted, 0.55f), 2f);
+            DrawArc(p, 10f, 0f, Mathf.Tau, 24,
+                GameMath.Fade(Palette.ExitClosed, 1f), 2.5f);
+
+            // Четыре засечки по сторонам: закрытый портал читается как
+            // люк, а не как просто круг.
+            for (int i = 0; i < 4; i++)
+            {
+                float a = i * (Mathf.Tau / 4f) + 0.785f;
+                GVector2 dir = new(MathF.Cos(a), MathF.Sin(a));
+                DrawLine(p + dir * 11f, p + dir * 14f,
+                    GameMath.Fade(Palette.Muted, 0.45f), 1.5f);
+            }
+
+            return;
+        }
+
+        float pulse = 1f + 0.12f * MathF.Sin(t * 4.1f);
+
+        // Подсветка пола и ядро: глубокое синее кольцо вокруг
+        // белёсого центра. Ядро маленькое - горячая точка внутри
+        // холодного вихря, а не источник цвета.
+        DrawCircle(p, 18f * pulse, GameMath.Fade(PortalWorld, 0.35f));
+        DrawCircle(p, 4f, GameMath.Fade(Godot.Colors.White,
+            0.30f + 0.12f * MathF.Sin(t * 4.1f)));
+
+        // Вихрь: три дуги, вращающиеся вокруг центра.
+        for (int i = 0; i < 3; i++)
+        {
+            float a = t * 1.7f + i * (Mathf.Tau / 3f);
+            DrawArc(p, 11.5f, a, a + 1.1f, 8,
+                GameMath.Fade(PortalWorld, 0.95f), 1.8f);
+        }
+
+        // Кольца: внешнее пульсирует, внутреннее держит форму.
+        DrawArc(p, 16f * pulse, 0f, Mathf.Tau, 40,
+            GameMath.Fade(PortalWorld, 1f), 2.2f);
+        DrawArc(p, 8f, 0f, Mathf.Tau, 24,
+            GameMath.Fade(PortalWorld, 0.9f), 1.4f);
     }
 
     /// <summary>

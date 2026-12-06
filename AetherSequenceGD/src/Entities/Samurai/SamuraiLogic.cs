@@ -58,6 +58,8 @@ internal sealed class SamuraiLogic
     /// и игрок летел бы вдвое быстрее задуманного.
     /// </summary>
     public bool DrivesMovement => State is SamuraiState.Dashing or SamuraiState.Ultimate;
+    /// <summary>Прогресс рассечения для рисования; не использует таймер обычного рывка.</summary>
+    public float DashProgress => GameMath.Clamp01(DashElapsed / SamuraiTuning.DashTime);
 
     // --- Дыхание.
 
@@ -414,7 +416,7 @@ State = SamuraiState.Ready;
         // Самурай обычный, иначе класс стал бы вечно неуязвимым.
         p.Invuln = MathF.Max(p.Invuln, SamuraiTuning.DashInvuln);
 
-        p.DashCooldownTimer = CharacterClasses.DashCooldown(PlayerClass.Samurai);
+        p.DashCooldownTimer = p.DashCooldown * p.SpellCooldownMul;
 
         // Счётчик убийств запоминается до рывка: награда за убийство
         // начисляется по разнице, иначе Самурай получал бы Дыхание за
@@ -477,7 +479,7 @@ PlayerLogic p = game.Player;
 
 ChainCount++;
             State = SamuraiState.ChainWindow;
-            StateTimer = SamuraiTuning.ChainWindow;
+            StateTimer = SamuraiTuning.ChainWindow * game.Player.SamuraiChainMul;
   HitFlash = 1f;
     return;
      }
@@ -536,7 +538,7 @@ for (int i = 0; i < game.Enemies.Count; i++)
    // когда до него ещё было полпещеры: урон не наносился, а
   // засчитывался как попадание.
 float d = CombatUtil.DistToSegment(e.Pos, from, to);
-            if (d > SamuraiTuning.SlashWidth + e.Radius + SamuraiTuning.SlashPadding) continue;
+            if (d > SamuraiTuning.SlashWidth * game.Player.SamuraiWidthMul + e.Radius + SamuraiTuning.SlashPadding) continue;
 
             // И только реально задетое попадание попадает в список.
             if (!DashHits.Add(e.Id)) continue;
@@ -555,7 +557,7 @@ ApplySlashDamage(game, e, SamuraiTuning.BaseDamage, from);
     {
         PlayerLogic p = game.Player;
 
-        CombatUtil.HitFrom(game, p, e, damage, from,
+        CombatUtil.HitFrom(game, p, e, damage * p.DamageMultiplier, from,
             SamuraiTuning.Knockback, SamuraiTuning.Stun, 0f, Element.Neutral);
 
         game.Effects.Burst(e.Pos, SamuraiColor, 7, 110f, 2.4f, 0.28f);
@@ -573,7 +575,7 @@ ApplySlashDamage(game, e, SamuraiTuning.BaseDamage, from);
     {
         float gain = SamuraiTuning.BreathOnHit
     + SamuraiTuning.BreathPerExtra * (targets - 1);
- Breath = MathF.Min(SamuraiTuning.BreathMax, Breath + MathF.Min(gain, SamuraiTuning.BreathPerDashCap));
+ Breath = MathF.Min(SamuraiTuning.BreathMax, Breath + MathF.Min(gain, SamuraiTuning.BreathPerDashCap) * game.Player.SamuraiBreathMul);
 
   // За убийство - отдельно и тоже не больше одного раза за смерть:
         // враг мог умереть только от этого удара.
@@ -770,7 +772,7 @@ ApplySlashDamage(game, e, SamuraiTuning.BaseDamage, from);
 
         if (reachable)
         {
-            float damage = SamuraiTuning.UltDamage;
+            float damage = SamuraiTuning.UltDamage * p.DamageMultiplier;
             if (target.IsBoss) damage *= SamuraiTuning.UltBossDamageMul;
 
             CombatUtil.HitFrom(game, p, target, damage, from,
@@ -803,7 +805,7 @@ ApplySlashDamage(game, e, SamuraiTuning.BaseDamage, from);
             EchoPrevRadius = 0f;
             EchoRadius = 0f;
             EchoOrigin = game.Player.Pos;
-            EchoCooldownLeft = SamuraiTuning.EchoCooldown;
+            EchoCooldownLeft = SamuraiTuning.EchoCooldown * game.Player.SamuraiEchoMul;
             EchoLastFound = 0;
 
             game.Effects.Ring(EchoOrigin, 10f, EchoColor, 0.5f, 2f);

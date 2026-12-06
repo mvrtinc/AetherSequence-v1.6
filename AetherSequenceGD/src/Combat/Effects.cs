@@ -79,6 +79,11 @@ internal struct MagicRing
 /// </summary>
 internal struct Telegraph
 {
+    public bool Hostile;
+    public float Slow;
+    public float SlowDuration;
+    public float FieldDuration;
+    public float FieldDps;
     public Vector2 Pos;
     public float Radius;
     public float Timer;
@@ -109,6 +114,7 @@ internal struct Telegraph
 /// </summary>
 internal sealed class MagicField
 {
+    public bool Hostile;
     public Vector2 Pos;
 
     /// <summary>Поле медленно едет и упирается в стены. Торнадо из «FFFF» так уезжает.</summary>
@@ -483,12 +489,13 @@ MaxRadius = maxRadius,
     }
 
 public void Telegraph(Vector2 pos, float radius, float delay, Color color, float damage,
-        float knockback = 0f, float stun = 0f, string sheet = "")
+        float knockback = 0f, float stun = 0f, string sheet = "", bool hostile = true,
+        float slow = 0f, float slowDuration = 0f, float fieldDuration = 0f, float fieldDps = 0f)
     {
         // Телеграф - предупреждение об ударе. Звук здесь обязателен:
         // телеграф виден краем глаза, а слышно его всегда, и это
         // единственная подсказка, что враг собирается ударить.
-      AudioHooks.Telegraph?.Invoke();
+      if (hostile) AudioHooks.Telegraph?.Invoke();
 
         Telegraphs.Add(new Telegraph
         {
@@ -501,16 +508,23 @@ public void Telegraph(Vector2 pos, float radius, float delay, Color color, float
             Knockback = knockback,
             Stun = stun,
             Sheet = sheet,
+            Hostile = hostile,
+            Slow = slow,
+            SlowDuration = slowDuration,
+            FieldDuration = fieldDuration,
+            FieldDps = fieldDps,
         });
     }
 
     public void LineTelegraph(Vector2 pos, Vector2 dir, float length, float width, float delay,
-        Color color, float damage, float knockback = 0f, float stun = 0f)
+        Color color, float damage, float knockback = 0f, float stun = 0f, bool hostile = true)
     {
+        if (hostile) AudioHooks.Telegraph?.Invoke();
         Telegraphs.Add(new Telegraph
         {
             Pos = pos,
             Line = true,
+            Hostile = hostile,
             Dir = GameMath.Normalized(dir),
             Length = length,
             Width = width,
@@ -524,10 +538,11 @@ public void Telegraph(Vector2 pos, float radius, float delay, Color color, float
     }
 
     public MagicField Field(Vector2 pos, SpellDef def, float radius, float duration, float dps,
-        float pull, float slow, float stun, float knockback)
+        float pull, float slow, float stun, float knockback, bool hostile = false)
     {
         MagicField f = new()
         {
+            Hostile = hostile,
             Pos = pos,
             Radius = radius,
             Life = duration,

@@ -246,6 +246,39 @@ public float BurnAura;
     /// <summary>Сколько попаданий подряд без промаха.</summary>
     public int HitStreak;
 
+    /// <summary>
+    /// Лучшая серия за забег.
+    ///
+    /// HitStreak живёт текущим значением и обнуляется при промахе или
+    /// уроне - к концу забега он почти всегда нулевой. Для итогов нужна
+    /// именно лучшая, поэтому максимум запоминается отдельно и назад
+    /// не опускается.
+    /// </summary>
+    public int BestStreak;
+
+    /// <summary>
+    /// Серия попаданий: +1 к текущей и запоминание рекорда.
+    ///
+    /// Оба инкремента (попадание стрелы и фьюзия) идут через эту
+    /// процедуру - иначе рекорд обновлялся бы в одном месте, а серия
+    /// росла в другом, и лучшая серия отставала бы от настоящей.
+    /// </summary>
+    public void StreakHit()
+    {
+        HitStreak++;
+        if (HitStreak > BestStreak) BestStreak = HitStreak;
+    }
+
+    /// <summary>
+    /// Сколько выстрелов сделано каждой техникой, по индексу колчана.
+    ///
+    /// Нужно для строки «ЛУЧШАЯ ТЕХНИКА» в итогах: лучшая - это та,
+    /// которой игрок стрелял чаще всего, а не та, что сейчас в руке.
+    /// Словарь, а не массив: техник в колчане три-четыре, и пустые
+    /// ячейки таблицы из 18 приёмов не нужны никому.
+    /// </summary>
+    public readonly Dictionary<int, int> TechniqueShots = new();
+
     // --- Ресурсы стрелка. Мана у стрелка не тратится, но остаётся в HUD
     // заглушкой, чтобы компоновка не прыгала при смене класса.
 
@@ -302,6 +335,11 @@ public float BurnAura;
 
     /// <summary>Попадания стрел дают фокус сверх базового.</summary>
     public float FocusGainMul = 1f;
+    public float FocusRegen;
+    public float SamuraiBreathMul = 1f;
+    public float SamuraiWidthMul = 1f;
+    public float SamuraiEchoMul = 1f;
+    public float SamuraiChainMul = 1f;
 
     /// <summary>Добавка к урону быстрого тапа: короткий выстрел обычно слабый.</summary>
     public float TapDamageBonus;
@@ -323,6 +361,30 @@ public float BurnAura;
 
     /// <summary>Идеальный выстрел всегда критует.</summary>
     public bool PerfectCritAlways;
+
+    // --- Карты-модификаторы техник (ECHOES).
+
+    /// <summary>
+    /// «Раскалённый пробой»: ПРОБОЙ калит огненную дорожку на своём пути.
+    ///
+    /// Флаг относится к технике, а не к классу: карта меняет один
+    /// конкретный приём колчана, а не весь урон стрелка.
+    /// </summary>
+    public bool PierceFireTrail;
+
+    /// <summary>«Щедрый залп»: сколько лишних стрел получает ЗАЛП.</summary>
+    public int VolleyCountAdd;
+
+    /// <summary>
+    /// «Щедрый залп»: во сколько раз дороже натяжение ЗАЛПА.
+    ///
+    /// Цена множится только по индексу приёма, поэтому у остальных
+    /// техник множитель остаётся равен единице и не проверяется.
+    /// </summary>
+    public float VolleyCostMul = 1f;
+
+    /// <summary>«Добивание»: БЫСТРЫЙ бьёт цели ниже 35% здоровья сильнее.</summary>
+    public bool QuickFinish;
 
     /// <summary>Множитель расхода фокуса. Ноль - фокус не тратится вовсе.</summary>
     public float FocusCostMul = 1f;
@@ -470,7 +532,6 @@ CritChance = CharacterClasses.CritChance(Class);
         public Action<Vector2, float>? ManaGained;
         public Action<Vector2, Element>? DashFx;
         public Action? BreakCharge;
-        public Action<float, bool>? CameraShake;
         public Action<Vector2>? Died;
     }
 
@@ -566,7 +627,7 @@ ElementTintTimer = MathF.Max(0f, ElementTintTimer - dt);
     /// <summary>
     /// Логика лука стрелка: руны, колчан, натяжение и ресурсы.
     ///
-    /// Вызывается из World только для класса «стрелок». У мага этот путь
+    /// Вызывается из GameLogic.Step только для класса «стрелок». У мага этот путь
     /// не касается вообще, иначе его механика заклинаний поехала бы
     /// вместе с нашей.
     ///
@@ -652,7 +713,10 @@ if (Bow == BowState.Idle) Bow = BowState.Drawing;
 
                 // Авто-стрельба не набирает уровень руны: иначе она стала бы
                 // лучшим способом выбить FFFF, и длинные комбо потеряли бы смысл.
-                FireArrow(game, BowHeld, perfect: false, allowLevel: false);
+                //
+                // auto: выстрел автоматический - камера от него не трясётся
+                // (см. CombatUtil.ShootArrow).
+                FireArrow(game, BowHeld, perfect: false, allowLevel: false, auto: true);
             }
         }
   else
@@ -669,7 +733,7 @@ if (Bow == BowState.Idle) Bow = BowState.Drawing;
         }
 
         // Фокус медленно остывает, чтобы ресурс нельзя было копить вечно.
-        Focus = MathF.Max(0f, Focus + ArcherCombat.FocusIdle * dt * FocusGainMul);
+        Focus = Math.Clamp(Focus + (ArcherCombat.FocusIdle + FocusRegen) * dt, 0f, ArcherCombat.FocusMax);
 
         if (FusionLeft > 0f) FusionLeft = MathF.Max(0f, FusionLeft - dt);
     }
@@ -704,13 +768,25 @@ private void ReleaseBow(GameLogic game, float held)
     /// <summary>
     /// Собрать выстрел и отдать его в CombatUtil. Здесь сходятся четыре оси:
     /// ячейка (форма), руна (свойство), натяжение (сила) и фокус (качество).
+    ///
+    /// auto - выстрел из авто-стрельбы: он не трясёт камеру, потому что
+    /// идёт непрерывно, пока натянут лук.
     /// </summary>
-    public void FireArrow(GameLogic game, float held, bool perfect, bool allowLevel)
+    public void FireArrow(GameLogic game, float held, bool perfect, bool allowLevel,
+        bool auto = false)
     {
         int level = allowLevel ? PendingRuneCount - 1 : 0;
         Element element = allowLevel ? PendingRune : QuiverMemory[QuiverSlot];
 
-        TechniqueDef tech = TechniqueSet.Get(Quiver[QuiverSlot]);
+        int techIndex = Quiver[QuiverSlot];
+        TechniqueDef tech = TechniqueSet.Get(techIndex);
+
+        // Выстрел засчитан своей технике: по этому счётчику итоги
+        // находят приём, которым игрок стрелял чаще всего. Считается
+        // здесь, а не в CombatUtil, потому что цена уже определена и
+        // выстрел состоится в любом случае (пусть и ослабленный).
+        TechniqueShots[techIndex] = TechniqueShots.GetValueOrDefault(techIndex) + 1;
+
         bool perfectFocus = Focus >= ArcherCombat.FocusMax;
 
         // Perfect Focus тратится только на сильный выстрел: авто-стрельба
@@ -726,10 +802,15 @@ private void ReleaseBow(GameLogic game, float held)
             shot.Damage *= 1f + TapDamageBonus;
         }
 
-        shot.Damage *= ArrowDamageMul;
+        shot.Damage *= ArrowDamageMul * DamageMultiplier;
         shot.RangeBonus += RangeBonusAdd;
 
-        float cost = shot.TensionCost * TensionCostMul;
+        // «Щедрый залп»: лишняя стрела ЗАЛПА оплачивается дороже базовой
+        // цены. Множитель стоит на цене, а не на уроне - иначе карта
+        // была бы чистым приростом силы без решения. У других приёмов
+        // множитель единица и в ветку не попадает.
+        float cost = shot.TensionCost * TensionCostMul
+            * (TechniqueSet.Is(tech, TechniqueSet.VolleyIndex) ? VolleyCostMul : 1f);
         if (Tension < cost)
         {
             // Не хватило натяжения: выстрел выходит слабым, как у мага
@@ -754,9 +835,9 @@ private void ReleaseBow(GameLogic game, float held)
 
         // Идеальный выстрел сам по себе даёт фокус, даже если не попал:
         // награда за тайминг не должна зависеть от результата.
-        if (perfect) Focus = MathF.Min(ArcherCombat.FocusMax, Focus + ArcherCombat.FocusOnPerfectShot);
+        if (perfect) Focus = MathF.Min(ArcherCombat.FocusMax, Focus + ArcherCombat.FocusOnPerfectShot * FocusGainMul);
 
-        CombatUtil.ShootArrow(game, this, shot, element, perfect, spendFocus);
+        CombatUtil.ShootArrow(game, this, shot, element, perfect, spendFocus, auto);
 
         // Память колчана: ячейка запоминает, чем из неё стреляли.
         QuiverMemory[QuiverSlot] = element;
@@ -808,7 +889,8 @@ private void ReleaseBow(GameLogic game, float held)
         DashCooldownTimer = DashCooldown * SpellCooldownMul;
 Mana = MathF.Max(0f, Mana - DashCost);
         Invuln = MathF.Max(Invuln, MoveTuning.DashInvuln);
-Callbacks?.CameraShake?.Invoke(1.4f, false);
+        // Тряски от рывка нет: бывший Callbacks.CameraShake никуда не был
+        // подключён, а рывок - частое движение, ему хватает DashFx.
         Callbacks?.DashFx?.Invoke(Pos - dir * 4f, LastElement);
         if (ManaOnDash > 0f) Mana = MathF.Min(MaxMana, Mana + ManaOnDash);
     }
@@ -844,7 +926,7 @@ Callbacks?.CameraShake?.Invoke(1.4f, false);
     /// </summary>
     public void TakeDamage(float amount, Vector2 from, bool selfInflicted = false)
     {
-    if (!Alive) return;
+    if (!Alive || amount <= 0f) return;
         if (!selfInflicted && (Invuln > 0f || Dashing)) return;
 
     float dmg = amount * DamageTakenMul;

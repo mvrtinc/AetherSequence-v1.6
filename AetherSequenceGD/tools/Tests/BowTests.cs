@@ -268,6 +268,21 @@ internal static class BowTests
         Check.That("выстрел тратит натяжение", p.Tension < p.TensionMax,
             $"натяжение={p.Tension:F0}");
 
+        // Тряска камеры: ручной выстрел дёргивает экран, авто - нет.
+        // Авто-стрельба бьёт непрерывно, и её тряска превращала экран
+        // в постоянное мелкое дрожание.
+        GameLogic manual = FlatGame(out _);
+        float manualBefore = manual.Camera.Shake;
+        manual.Player.FireArrow(manual, 0.4f, perfect: false, allowLevel: true);
+        Check.That("ручной выстрел трясёт камеру", manual.Camera.Shake > manualBefore,
+            $"тряска={manual.Camera.Shake:F2}");
+
+        GameLogic auto = FlatGame(out _);
+        float autoBefore = auto.Camera.Shake;
+        auto.Player.FireArrow(auto, 0.4f, perfect: false, allowLevel: false, auto: true);
+        Check.That("авто-выстрел камеру не трясёт", auto.Camera.Shake == autoBefore,
+            $"тряска={auto.Camera.Shake:F2}");
+
         // Приём «ЗАЛП» выпускает три стрелы.
         GameLogic volley = FlatGame(out _);
         volley.Player.Quiver[volley.Player.QuiverSlot] = 3;

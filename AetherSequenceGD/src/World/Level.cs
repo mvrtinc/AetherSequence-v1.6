@@ -48,6 +48,26 @@ internal enum RoomKind
     /// нельзя начать с безопасного расстояния.
     /// </summary>
     Arena,
+
+    /// <summary>
+    /// Зал кристалла - редкая комната с находкой.
+    ///
+    /// Визуально отличается от обычной только размером, но платит вдвое:
+    /// активация зажигает свет, вскрывает комнату и выдаёт выбор карты.
+    /// Обычный маяк даёт только свет, поэтому зал и выделен в роль - иначе
+    /// игрок не понял бы, ради чего сюда заходили.
+    /// </summary>
+    CrystalShrine,
+
+    /// <summary>
+    /// Испытание - опциональная драка с усиленной группой.
+    ///
+    /// Волна поднимается по входу в комнату и не считается для зачистки
+    /// этажа: от испытания можно отказаться, просто не заходя туда или
+    /// уйдя посреди боя. Награда выдаётся только за зачистку волны -
+    /// именно она делает комнату посещаемой.
+    /// </summary>
+    Trial,
 }
 
 /// <summary>
@@ -93,8 +113,13 @@ internal readonly struct RoomRect
     /// одном месте, а проверка считала руками, они разъехались бы при
     /// первой же правке формата.
     /// </summary>
+    //
+    // Зал кристалла входит в список потому, что маяк там и есть награда,
+    // а испытание - потому что драка в полной темноте была бы не честной:
+    // игрок должен видеть, во что входит, решаясь на волну.
     public bool AllowBeacon => Kind is RoomKind.Normal or RoomKind.Start
-        or RoomKind.Exit or RoomKind.Cache;
+        or RoomKind.Exit or RoomKind.Cache or RoomKind.CrystalShrine
+        or RoomKind.Trial;
 
     /// <summary>Хорошо ли сюда класть находку: маленькая и не боевая комната.</summary>
     public bool AllowCache => Kind is RoomKind.Cache or RoomKind.Nook;
@@ -278,6 +303,34 @@ int tx0 = GameMath.ClampI((int)MathF.Floor((pos.X - radius) / TileSize), 0, W - 
 
     /// <summary>Комната открыта кристаллом - её видно целиком.</summary>
     public bool IsRoomRevealed(int roomIndex) => RevealedRooms.Contains(roomIndex);
+
+    /// <summary>
+    /// Комнаты, в которые игрок входил ногами.
+    ///
+    /// Отличие от RevealedRooms принципиальное: кристалл открывает комнату
+    /// на расстоянии («там что-то есть»), а посещение - это «я там был».
+    /// Карта показывает оба состояния по-разному, и путать их нельзя:
+    /// тогда исследование перестало бы отличаться от освещения.
+    /// </summary>
+    public readonly HashSet<int> VisitedRooms = new();
+
+    /// <summary>Игрок был в комнате лично.</summary>
+    public bool IsRoomVisited(int roomIndex) => VisitedRooms.Contains(roomIndex);
+
+    /// <summary>
+    /// Отметить комнату посещённой.
+    ///
+    /// Посещённая всегда и открытая: игрок её видел сам, и прятать её
+    /// за туманом смысла нет. Повторные вызовы безопасны - набор
+    /// просто подтверждает уже известный факт.
+    /// </summary>
+    public void VisitRoom(int roomIndex)
+    {
+        if (roomIndex < 0 || roomIndex >= Rooms.Count) return;
+
+        VisitedRooms.Add(roomIndex);
+        RevealRoom(roomIndex);
+    }
 
     /// <summary>Открывает комнату целиком: все её тайлы становятся исследованными.</summary>
     public void RevealRoom(int roomIndex)
@@ -809,10 +862,14 @@ private static void CarveRun(Level level, int x0, int y0, int x1, int y1, int wi
         // Число комнат растёт с глубиной. Оно же задаёт размер этажа, иначе
         // на глубине 14 комнаты пришлось бы втискивать в площадь первого
         // этажа, и они стали бы мелкими щелями.
+        //
+        // Коэффициенты выросли вместе с комнатами (см. RoomSize): прежняя
+        // площадь при комнатах побольше давала бы отказы размещения, и
+        // этаж терял бы комнаты одна за другой.
         int target = GameMath.ClampI(7 + depth / 2, 8, 16);
 
-        int w = 40 + target * 4 + rng.Next(0, 9);
-        int h = 18 + target * 2 + rng.Next(0, 7);
+        int w = 46 + target * 5 + rng.Next(0, 9);
+        int h = 22 + target * 3 + rng.Next(0, 7);
 
         Level level = Create(w, h);
         level.Rooms.Clear();
@@ -848,7 +905,17 @@ if (CarveCorridor(level, level.Rooms[a].CenterPx, level.Rooms[b].CenterPx,
    ClearDiagonalLines(level);
 
         level.Spawn = level.Rooms[start].CenterPx;
-        level.ExitPos = level.Rooms[exit].CenterPx;
+
+        // Выход ставится не в центре комнаты, а смещённым к правому
+        // верху: маяк комнаты стоит ровно в центре, и портал
+        // получался бы под ним - два объекта в одной точке, из которых
+        // на глаз читался один. Сдвиг по обеим осям (пятая часть
+        // габаритов) держит выход внутри комнаты и свободным от колонн
+        // благодаря ClearArea ниже.
+        RoomRect exitRoom = level.Rooms[exit];
+        level.ExitPos = new Vector2(
+            (exitRoom.X + exitRoom.W * 0.7f) * TileSize,
+            (exitRoom.Y + exitRoom.H * 0.3f) * TileSize);
 
         ClearArea(level, level.Spawn);
         ClearArea(level, level.ExitPos);
@@ -863,23 +930,29 @@ if (CarveCorridor(level, level.Rooms[a].CenterPx, level.Rooms[b].CenterPx,
     /// они шире: в узком стволе в зажатом коридоре враг встаёт колом,
     /// а игрок цепляет угол. Добавленные сверху кольцевые рёбра уже
     /// обходные, их можно делать уже.
+    ///
+    /// Оба значения подняты на тайл при увеличении масштаба игры:
+    /// при кадре 640x360 однотайловый коридор - это щель в четверть
+    /// кадра по высоте, в неё не входят ни бой, ни рывок.
     /// </summary>
 private static int CorridorWidth(Rng rng, int linkIndex)
     {
-     int wide = linkIndex < 4 ? 2 : 1;
-        return rng.Chance(0.75f) ? wide : 1;
+     int wide = linkIndex < 4 ? 3 : 2;
+        return rng.Chance(0.75f) ? wide : 2;
     }
 
     /// <summary>
-    /// Ширина диагонального коридора всегда два тайла.
+    /// Ширина диагонального коридора всегда три тайла.
     ///
     /// Случайная ширина здесь недопустима: в один тайл лесенка
     /// превращается в цепочку клеток, соединённых углами, и луч
     /// <see cref="LineClear"/>, идущий вдоль неё, начинает цеплять стену.
     /// Для стрелка это «враг за стеной», для слепого Самурая - «эхо
-    /// видит сквозь стену».
+    /// видит сквозь стену». Два тайла работали, но при увеличении
+    /// масштаба диагональ стала главным «тесным» местом этажа, и её
+    /// разогнали вместе с обычными коридорами.
     /// </summary>
-    private const int DiagonalWidth = 2;
+    private const int DiagonalWidth = 3;
 
     // --- Раскладка комнат.
 
@@ -897,6 +970,24 @@ private static int CorridorWidth(Rng rng, int linkIndex)
     {
         List<RoomKind> wanted = new() { RoomKind.Arena };
 
+        // Особые комнаты идут сразу после арены, а не хвостом списка:
+        // место под комнаты разбирается по порядку, и отложенные до конца
+        // зал с испытанием почти всегда оставались бы без места. Число
+        // добавленных комнат считается в special - бюджет этажа от них
+        // расширяется, чтобы обычные комнаты не вытесняли роли.
+        int special = 0;
+        if (rng.Chance(0.7f))
+        {
+            wanted.Add(RoomKind.CrystalShrine);
+            special++;
+        }
+
+        if (rng.Chance(0.55f))
+        {
+            wanted.Add(RoomKind.Trial);
+            special++;
+        }
+
         int normals = Math.Max(3, target - 3);
         for (int i = 0; i < normals; i++) wanted.Add(RoomKind.Normal);
 
@@ -905,7 +996,7 @@ private static int CorridorWidth(Rng rng, int linkIndex)
 
         foreach (RoomKind kind in wanted)
         {
-            if (level.Rooms.Count >= target) break;
+            if (level.Rooms.Count >= target + special) break;
             TryPlaceRoom(level, rng, kind);
         }
 
@@ -921,26 +1012,47 @@ private static int CorridorWidth(Rng rng, int linkIndex)
         }
     }
 
-    /// <summary>Габариты комнаты по её роли.</summary>
+    /// <summary>
+    /// Габариты комнаты по её роли.
+    ///
+    /// Размеры подобраны под кадр 640x360 при зуме 3: обычная комната
+    /// 8-15 тайлов в ширину - это 128-240 мировых пикселей, то есть
+    /// от трети до половины кадра. Комната перестала быть коробкой из
+    /// шести тайлов, где игрок волочит плечи по стенам.
+    /// </summary>
     private static void RoomSize(RoomKind kind, Rng rng, out int w, out int h)
     {
         switch (kind)
         {
             case RoomKind.Arena:
-                w = rng.Next(11, 17);
-                h = rng.Next(8, 12);
+                w = rng.Next(14, 21);
+                h = rng.Next(10, 15);
                 break;
             case RoomKind.Cache:
-                w = rng.Next(3, 6);
-                h = rng.Next(3, 6);
+                w = rng.Next(5, 8);
+                h = rng.Next(5, 8);
                 break;
             case RoomKind.Nook:
-                w = rng.Next(3, 5);
-                h = rng.Next(3, 5);
+                w = rng.Next(4, 7);
+                h = rng.Next(4, 7);
+                break;
+            case RoomKind.CrystalShrine:
+                // Зал шире обычной комнаты: свет от маяка должен заходить
+                // за стены с запасом, иначе «зал» читается как просто
+                // чуть больше каморка.
+                w = rng.Next(11, 16);
+                h = rng.Next(9, 12);
+                break;
+            case RoomKind.Trial:
+                // Испытание - место драки на несколько целей, поэтому те же
+                // габариты, что у арены: волна не должна вставать плечом
+                // к плечу у стен.
+                w = rng.Next(13, 18);
+                h = rng.Next(9, 14);
                 break;
             default:
-                w = rng.Next(6, 12);
-                h = rng.Next(5, 10);
+                w = rng.Next(8, 15);
+                h = rng.Next(7, 13);
                 break;
         }
     }
@@ -1343,7 +1455,8 @@ int exit = RoleCandidate(level, false, start);
         for (int i = 0; i < n; i++)
         {
             if (i == start || i == exit) continue;
-            if (level.Rooms[i].Kind is RoomKind.Arena or RoomKind.Nook) continue;
+            if (level.Rooms[i].Kind is RoomKind.Arena or RoomKind.Nook
+                or RoomKind.CrystalShrine or RoomKind.Trial) continue;
             if (level.Neighbours(i).Count != 1) continue;
 
             level.Rooms[i] = level.Rooms[i].With(RoomKind.Cache);
@@ -1368,7 +1481,12 @@ int exit = RoleCandidate(level, false, start);
       bool[] usable = new bool[level.Rooms.Count];
         for (int i = 0; i < level.Rooms.Count; i++)
         {
-            usable[i] = level.Rooms[i].Kind is not (RoomKind.Arena or RoomKind.Nook);
+            // Особые комнаты не годятся ни для одной из ролей. Старт в зале
+            // кристалла обрывает находку на входе, а выход внутри
+            // испытания заставляет волну вспыхивать у самой лестницы -
+            // игрок не успевает решить, хочет ли он драться.
+            usable[i] = level.Rooms[i].Kind is not (RoomKind.Arena or RoomKind.Nook
+                or RoomKind.CrystalShrine or RoomKind.Trial);
         }
 
         if (!wantStart)
@@ -1417,7 +1535,17 @@ int exit = RoleCandidate(level, false, start);
    if (best >= 0) return best;
         }
 
-        // Арена и ниши заняли весь этаж: выбирать всё равно из чего-то,
+        // Вырожденный случай: обычных комнат не осталось. Особые роли
+        // всё равно не берутся - получить арену в старт лучше, чем зал с
+        // наградой, который игрок минует по дороге к лестнице.
+        for (int i = 0; i < level.Rooms.Count; i++)
+        {
+            if (level.Rooms[i].Kind is RoomKind.CrystalShrine or RoomKind.Trial) continue;
+            if (wantStart) return i;
+            if (i != start) return i;
+        }
+
+        // Совсем не осталось обычных: выбирать всё равно из чего-то,
         // иначе этаж остался бы без входа.
         for (int i = 0; i < level.Rooms.Count; i++)
         {
@@ -1518,10 +1646,14 @@ if (level.TileAt(px, py) != Tile.Floor) continue;
     {
         // Арена растёт с глубиной и одевается в тему: на 15 глубине зал уже
         // заметно больше, чем на 5-й, и колонны ставятся по-разному.
+        //
+        // Стартовый зал тоже подрос при увеличении масштаба: 64x38 тайлов
+        // (1024x608 пикселей) против прежних 58x32. Зал больше кадра
+        // 640x360, поэтому прижим камеры работает и на арене.
         LevelTheme theme = LevelThemes.ForDepth(depth);
         int grow = (depth - 5) / 5;
-        int w = 58 + grow * 6;
-        int h = 32 + grow * 3;
+        int w = 64 + grow * 6;
+        int h = 38 + grow * 3;
         Level level = Create(w, h);
         Carve(level, 1, 1, w - 2, h - 2, Tile.Floor);
 

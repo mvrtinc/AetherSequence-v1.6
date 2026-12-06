@@ -30,29 +30,51 @@ internal static class LevelTexture
     /// берётся один tile_floor.png, а если нет и его - старый код.
     /// </summary>
 private static Image[] _wall = Array.Empty<Image>();
-    private static Image[] _floor = Array.Empty<Image>();
+    private static Image?[] _floor = Array.Empty<Image?>();
     private static Image[] _pillar = Array.Empty<Image>();
     private static bool _tilesChecked;
+    private static LevelTheme _tileTheme;
+    private static bool _proceduralTiles;
+    private static bool _cursedTiles;
+    private static Image? _wallTopTile;
 
-    private static void LoadTiles()
+    private static void LoadTiles(LevelTheme theme)
 {
-        if (_tilesChecked) return;
+        if (_tilesChecked && _tileTheme == theme && _proceduralTiles == Assets.ProceduralOnly) return;
         _tilesChecked = true;
+        _tileTheme = theme;
+        _proceduralTiles = Assets.ProceduralOnly;
+        _cursedTiles = false;
+        _wall = Array.Empty<Image>(); _floor = Array.Empty<Image?>(); _pillar = Array.Empty<Image>();
+        _wallTopTile = null;
+        if (theme == LevelTheme.Crystal)
+        {
+            Image?[] firstFloors = Enumerable.Range(0, 4).Select(i => LoadTile($"cursed16/floor_{i}.png")).ToArray();
+            Image? firstWall = LoadTile("cursed16/wall_face.png");
+            Image? firstTop = LoadTile("cursed16/wall_top.png");
+            Image? firstPillar = LoadTile("cursed16/pillar.png");
+            if (firstFloors.All(f => f is not null) && firstWall is not null && firstTop is not null && firstPillar is not null)
+            {
+                _floor = firstFloors; _wall = new[] { firstWall }; _wallTopTile = firstTop; _pillar = new[] { firstPillar };
+                _cursedTiles = true;
+                return;
+            }
+        }
 
-     Image wall = LoadTile("tile_wall.png");
+     Image? wall = LoadTile("tile_wall.png");
         if (wall is not null) _wall = new[] { wall };
 
-        Image pillar = LoadTile("tile_pillar.png");
+        Image? pillar = LoadTile("tile_pillar.png");
      if (pillar is not null) _pillar = new[] { pillar };
 
    // Массив создаётся сразу на четыре ячейки, а не пустым: иначе
         // первая же запись в _floor[i] падала с IndexOutOfRangeException
         // прямо во время сборки уровня.
-        Image[] floors = new Image[4];
+        Image?[] floors = new Image?[4];
 
    for (int i = 0; i < 4; i++)
     {
-      Image t = LoadTile($"tile_floor_{i}.png");
+      Image? t = LoadTile($"tile_floor_{i}.png");
             if (t is not null)
             {
           floors[i] = t;
@@ -62,7 +84,7 @@ private static Image[] _wall = Array.Empty<Image>();
    // Вариантов четыре не оказалось - подходит один общий.
       if (i > 0) continue;
 
-            Image single = LoadTile("tile_floor.png");
+            Image? single = LoadTile("tile_floor.png");
 if (single is not null)
      {
         for (int k = 0; k < 4; k++) floors[k] = single;
@@ -72,17 +94,17 @@ if (single is not null)
    _floor = floors;
 }
 
-    private static Image LoadTile(string fileName)
+    private static Image? LoadTile(string fileName)
     {
-        Godot.ImageTexture texture = Assets.TryLoadTile(fileName);
+        Godot.ImageTexture? texture = Assets.TryLoadTile(fileName);
         return texture is null ? null : texture.GetImage();
     }
 
     /// <summary>Файловые тайлы есть? Иначе рисуем кодом.</summary>
-    private static bool UseTiles()
+    private static bool UseTiles(LevelTheme theme)
     {
-        LoadTiles();
-        return _wall is not null || _floor.Length > 0 || _pillar is not null;
+        LoadTiles(theme);
+        return _wall.Length > 0 || _floor.Any(image => image is not null) || _pillar.Length > 0;
     }
 
     /// <summary>
@@ -119,7 +141,7 @@ if (single is not null)
     }
 
 /// <summary>Запечь весь уровень в одну текстуру.</summary>
-    public static ImageTexture Build(Level level, int scale)
+    public static ImageTexture? Build(Level level, int scale)
     {
         int ts = Level.TileSize;
         int pad = Level.BorderPixels;
@@ -137,7 +159,7 @@ if (single is not null)
 
         DrawBorderFalloff(image, level, pad, ts, t);
 
-        bool tiles = UseTiles();
+        bool tiles = UseTiles(level.Theme);
 
   for (int ty = 0; ty < level.H; ty++)
      {
@@ -151,6 +173,8 @@ if (single is not null)
      {
 if (tile == Tile.Pillar)
             {
+     if (_cursedTiles && _floor[TileHash(tx, ty) & 3u] is Image underPillar)
+         BlitTile(image, underPillar, px, py, ts);
      if (_pillar.Length > 0)
    {
             BlitTile(image, _pillar[0], px, py, ts);
@@ -166,7 +190,16 @@ if (tile == Tile.Pillar)
 {
     if (_wall.Length > 0)
     {
-     BlitTile(image, _wall[0], px, py, ts);
+     // Толща непроходимой стены остаётся тихой: повтор лицевой кладки
+     // на каждой клетке превращал всю карту в горизонтальные полосы.
+     if (_cursedTiles && level.Solid(tx - 1, ty) && level.Solid(tx + 1, ty)
+         && level.Solid(tx, ty - 1) && level.Solid(tx, ty + 1))
+     {
+         FillRect(image, px, py, ts, ts, new Color(.055f, .065f, .08f));
+         continue;
+     }
+     Image wallImage = _cursedTiles && _wallTopTile is not null && level.Solid(tx, ty + 1) ? _wallTopTile : _wall[0];
+     BlitTile(image, wallImage, px, py, ts);
           continue;
         }
 
@@ -176,15 +209,15 @@ if (tile == Tile.Pillar)
 
           // Пол: четыре варианта по хешу, иначе один на все клетки,
     // иначе ничего - и тогда рисуется старый вариант.
-        if (_floor.Length == 4)
+        if (_floor.Length == 4 && _floor[TileHash(tx, ty) & 3u] is Image floorVariant)
             {
-        BlitTile(image, _floor[TileHash(tx, ty) & 3u], px, py, ts);
+        BlitTile(image, floorVariant, px, py, ts);
        continue;
    }
 
-     if (_floor.Length == 1)
+     if (_floor.Length == 1 && _floor[0] is Image singleFloor)
       {
-     BlitTile(image, _floor[0], px, py, ts);
+     BlitTile(image, singleFloor, px, py, ts);
        continue;
             }
 
@@ -277,7 +310,7 @@ DrawFloorDetail(image, px, py, ts, t, hash, decor);
  /// Цвет берётся из темы, чтобы стены проступали тем же тоном, каким
     /// выглядели бы при свете, а не серым силуэтом поверх картинки.
     /// </summary>
-public static ImageTexture BuildWallsOnly(Level level, int scale)
+public static ImageTexture? BuildWallsOnly(Level level, int scale)
     {
         int ts = Level.TileSize;
         int pad = Level.BorderPixels;
@@ -294,7 +327,7 @@ public static ImageTexture BuildWallsOnly(Level level, int scale)
         // весь остальной класс.
         DrawBorderFalloff(image, level, pad, ts, t);
 
-        bool tiles = UseTiles();
+        bool tiles = UseTiles(level.Theme);
 
     for (int ty = 0; ty < level.H; ty++)
         {

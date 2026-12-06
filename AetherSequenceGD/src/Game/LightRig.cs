@@ -49,6 +49,7 @@ internal sealed partial class LightRig : Node2D
     }
 
     private HintCanvas? _hints;
+    internal Rect2 HintAvoidance { get; set; }
 /// <summary>
     /// Насколько темно в неосвещённой части пещеры.
     ///
@@ -71,6 +72,10 @@ internal sealed partial class LightRig : Node2D
     private readonly List<(NVector2 Pos, float Radius, Color Color, float Intensity)> _markLights = new();
     private readonly LightField _field = new();
     private PointLight2D? _glow;
+    private PointLight2D? _bossCore;
+
+    /// <summary>Свет открытого портала на следующий уровень. Создаётся в BuildBeacons.</summary>
+    private PointLight2D? _portal;
 
     /// <summary>Фоновая темнота. Диагностика печатает её вместе с затуханием.</summary>
     public float AmbientLevel => Ambient;
@@ -201,6 +206,22 @@ PointLight2D light = new()
       _marks.Add(light);
         AddChild(light);
         }
+
+    // Портал на следующий уровень. Узел один и постоянный: уровень
+    // меняется на каждом спуске, а свет просто переставляется на новый
+    // ExitPos и включается только вместе с ExitOpen (см. SyncPortal).
+    _portal = new PointLight2D
+        {
+            Name = "ExitPortal",
+            Visible = false,
+            Texture = LightTexture.Create(),
+            ShadowEnabled = true,
+            BlendMode = Light2D.BlendModeEnum.Add,
+            // Портал светит по стенам и колоннам - как маяк.
+            ShadowItemCullMask = LightMasks.Beacons,
+        };
+    ApplySoftShadows(_portal);
+        AddChild(_portal);
 }
 
     public override void _Process(double delta)
@@ -215,12 +236,51 @@ PointLight2D light = new()
 
    _field.Begin();
         SyncBeacons(t);
+        SyncPortal(t);
 SyncMarks();
+        SyncBossCore();
      SyncPlayerGlow();
 
   // Подсказка перерисовывается каждый кадр: игрок ходит, и цель
         // подсказки меняется вместе с ним.
    _hints?.QueueRedraw();
+    }
+
+    /// <summary>Призма/проклятие/жар читаются на боссе даже вне фонаря игрока.</summary>
+    private void SyncBossCore()
+    {
+        EnemyLogic? boss = _sim.Player.Class == PlayerClass.Samurai ? null
+            : _sim.Enemies.FirstOrDefault(e => e.IsBoss && !e.Dead);
+        if (boss is null)
+        {
+            if (_bossCore is not null) _bossCore.Visible = false;
+            return;
+        }
+        if (_bossCore is null)
+        {
+            _bossCore = new PointLight2D
+            {
+                Name = "BossCore", Texture = LightTexture.Create(),
+                BlendMode = Light2D.BlendModeEnum.Add, ShadowItemCullMask = LightMasks.Beacons,
+            };
+            ApplySoftShadows(_bossCore);
+            AddChild(_bossCore);
+        }
+        _bossCore.Visible = true;
+        NVector2 core = boss.Pos + new NVector2(0f, -40f);
+        if (!LightVisibility.Reaches(_sim.Level, boss.Pos, core, 50f, true)) core = boss.Pos;
+        _bossCore.Position = GameMath.ToGodot(core);
+        _bossCore.Color = boss.Boss switch
+        {
+            BossKind.RotKing => new Color(.65f, .85f, .55f),
+            BossKind.AshGolem => new Color(1f, .58f, .25f),
+            _ => new Color(1f, .84f, .57f),
+        };
+        _bossCore.Energy = 1.65f;
+        _bossCore.TextureScale = 180f / 128f;
+        _bossCore.ShadowEnabled = _shadows;
+        // Тот же источник участвует в пробе; сквозь стену он не будит врагов.
+        _field.Add(core, 180f, 1f, blocksAtPillar: true);
     }
 
     /// <summary>
@@ -260,7 +320,7 @@ PointLight2D light = _beacons[used++];
             // (кристалл) или 26 (костёр) сам огонь находился на 15-31
             // пиксель выше источника: пятно света уезжало из-под
     // маяка, и тот стоял в тёмном пятне.
-   light.Position = GameMath.ToGodot(c.Pos) + new GVector2(0f, BeaconLightLift);
+   light.Position = GameMath.ToGodot(c.Pos);
  light.Energy = BeaconEnergy * wob * charge;
     light.TextureScale = BeaconScale * grow * wob;
       // Тени переключаются настройкой, а не жёстко: строка ниже
@@ -276,6 +336,63 @@ PointLight2D light = _beacons[used++];
    _beacons[i].Visible = false;
 }
     }
+
+    /// <summary>
+    /// Свет портала на следующий уровень.
+    ///
+    /// Светит только открытый портал: закрытый - метка на полу, её и
+    /// так видно в свете игрока, а постоянный источник в темноте сделал
+    /// бы дальнюю комнату ещё одним маяком и обесценил зачистку этажа.
+    ///
+    /// Пульс не ровный: так проход читается как живой, а не как
+    /// выключенная лампа, и по силе света видно, что путь открыт.
+    /// </summary>
+    private void SyncPortal(float t)
+    {
+        if (_portal is null) return;
+
+        Level level = _sim.Level;
+
+        if (!level.ExitOpen)
+        {
+            _portal.Visible = false;
+            return;
+        }
+
+        float pulse = 1f + 0.14f * MathF.Sin(t * 4.1f) + 0.06f * MathF.Sin(t * 9.3f);
+
+        _portal.Visible = true;
+        _portal.Color = Palette.ExitOpen;
+        _portal.Position = GameMath.ToGodot(level.ExitPos);
+        _portal.Energy = PortalEnergy * pulse;
+        _portal.TextureScale = PortalScale * pulse;
+        // Тени переключаются настройкой, как у маяков: строка в
+        // SetShadows иначе затиралась бы здесь на следующем же кадре.
+        _portal.ShadowEnabled = _shadows;
+
+        // Логика видит тот же свет, что и глаз: иначе враг у открытого
+        // портала спал бы на освещённом полу.
+        _field.Add(level.ExitPos, PortalRadius * pulse, PortalField, blocksAtPillar: true);
+    }
+
+    /// <summary>
+    /// Энергия света открытого портала.
+    ///
+    /// Намеренно меньше, чем у маяка (2.6): свет портала - фон для
+    /// самого портала, а не комната, которую надо залить. На большой
+    /// энергии голубой цвет выжигался в белый, и портал переставал
+    /// отличаться от вспышек боя.
+    /// </summary>
+    private const float PortalEnergy = 1.3f;
+
+    /// <summary>Радиус пятна портала в мировых пикселях: полтора-два тайла.</summary>
+    private const float PortalRadius = 150f;
+
+    /// <summary>Масштаб текстуры света. Текстура построена на 256 пикселях, радиус = 128 * масштаб.</summary>
+    private const float PortalScale = 1.2f;
+
+    /// <summary>Сила портала в пробе освещённости, 0..1.</summary>
+    private const float PortalField = 0.9f;
 
     /// <summary>
     /// Следы от стрел как источники света.
@@ -340,7 +457,9 @@ private void SyncPlayerGlow()
 
         // Точка света совпадает с узлом факела в PlayerActor, иначе ореол
   // и тело разъедутся: одно рисуется в узле, другое считается в логике.
-        NVector2 hand = p.Pos + GameMath.FromAngle(p.AimAngle) * 7f;
+        // Пламя — декорация над полом. Источник теней остаётся в свободной
+        // позиции тела и совпадает с логической пробой, даже возле стены.
+        NVector2 hand = p.Pos;
 
         float amp = CharacterClasses.AuraFlicker(cls);
         float wob = 1f
@@ -379,7 +498,7 @@ if (_glow is null)
     /// Маленькое яркое пятно в руке читается как огонь, большое тусклое -
     /// как рассеянный туман.
   /// </summary>
-    private const float GlowEnergy = 3.4f;
+    private const float GlowEnergy = 1.35f;
 
     /// <summary>
     /// Радиус ореола в мировых пикселях: полтора тайла.
@@ -397,7 +516,7 @@ if (_glow is null)
     /// Энергия маяка. Это главный свет на уровне: зажжённая комната
     /// должна стать полностью видимой, иначе награда за маяк не читается.
     /// </summary>
-  private const float BeaconEnergy = 2.6f;
+  private const float BeaconEnergy = 1.15f;
 
     /// <summary>
     /// Радиус маяка: больше ореола игрока, но намеренно не намного.
@@ -426,7 +545,6 @@ if (_glow is null)
     /// маяком должна быть освещена целиком. Поднятый источник
     /// отбрасывает тень коротко, под самой колонной.
     /// </summary>
-    private const float BeaconLightLift = 25f;
 
 /// <summary>Энергия следа. Слабее ореола, иначе тёмная пещера светлеет.</summary>
     private const float MarkEnergy = 1.1f;
@@ -489,6 +607,20 @@ canvas.DrawArc(GameMath.ToGodot(charging.Pos), 15f, 0f, Mathf.Tau, 28,
 // Подсказка стоит выше маяка, а не поверх него: на позиции самого
   // кристалла текст ложился на спрайт игрока и на сам маяк.
         GVector2 at = GameMath.ToGodot(near.Pos) + new GVector2(0f, -34f);
+        // Подсказка остаётся читаемой у края карты даже под крупным HUD.
+        Transform2D transform = canvas.GetGlobalTransformWithCanvas();
+        GVector2 screen = transform * at;
+        float zoom = transform.X.Length();
+        Font font = ThemeDB.FallbackFont;
+        float halfWidth = MathF.Max(font.GetStringSize("УДЕРЖИВАЙ F", fontSize: 10).X,
+            font.GetStringSize(beacon, fontSize: 10).X) * zoom * 0.5f;
+        Rect2 textRect = new(screen - new GVector2(halfWidth, 12f * zoom),
+            new GVector2(halfWidth * 2f, 27f * zoom));
+        if (HintAvoidance.Intersects(textRect))
+        {
+            screen.Y = HintAvoidance.End.Y + 14f * zoom;
+            at = transform.AffineInverse() * screen;
+        }
         CenteredOnCanvas(canvas, at, "УДЕРЖИВАЙ F", 10, GameMath.Fade(Palette.Paper, a));
         CenteredOnCanvas(canvas, at + new GVector2(0f, 13f), beacon, 9,
           GameMath.Fade(hint, a));
@@ -519,6 +651,8 @@ canvas.DrawArc(GameMath.ToGodot(charging.Pos), 15f, 0f, Mathf.Tau, 28,
    if (_glow is not null) _glow.ShadowEnabled = on && _glowShadows;
 
         foreach (PointLight2D b in _beacons) b.ShadowEnabled = on;
+
+        if (_portal is not null) _portal.ShadowEnabled = on;
 
         // Следы от стрел тоже. Раньше они оставались светящимися даже
         // при выключенных тенях, и след на полу в соседней комнате
@@ -662,6 +796,7 @@ private struct Source
         public float At(NVector2 pos)
     {
       float sum = 0f;
+        if (Level is null) return 0f;
 foreach (Source s in _sources)
        {
             if (!LightVisibility.Reaches(Level, s.Pos, pos, s.Radius, s.BlocksAtPillar)) continue;

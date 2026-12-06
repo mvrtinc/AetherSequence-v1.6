@@ -1,0 +1,14 @@
+.godot/
+bin/
+obj/
+build/
+export/
+*.log
+*.tmp
+*.bak
+*.pdb
+*.exe
+*.pck
+*.zip
+aether_settings.cfg
+export_credentials.cfg

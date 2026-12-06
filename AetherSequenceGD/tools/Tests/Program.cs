@@ -12,6 +12,7 @@ internal static class Program
     private static int Main(string[] args)
     {
         Console.OutputEncoding = System.Text.Encoding.UTF8;
+        if (args.Contains("--probe-run")) return RunProbe.Run(args);
 
      // Печать планировок - инструмент разработчика, а не проверка.
         // Досчётчик из неё не выйдет: либо напечатали и вышли, либо
@@ -21,6 +22,14 @@ internal static class Program
         Console.WriteLine("=== AETHER SEQUENCE v1.6 - проверки перенесённой логики ===");
         Console.WriteLine($"мир: {Facts.ViewW}x{Facts.ViewH} (в старой версии было {Facts.OldViewW}x{Facts.OldViewH})");
 
+        HudLayoutTests.Run();
+        GateMenuTests.Run();
+        StorageTests.Run();
+        SimulationStepTests.Run();
+        RunLifecycleTests.Run();
+        DiagnosticPilotTests.Run();
+        MageSpellSafetyTests.Run();
+        AuditRegressionTests.Run();
         CoreTests.Run();
      CameraTests.Run();
         RngTests.Run();
@@ -28,6 +37,9 @@ internal static class Program
         LevelTests.Run();
         LightTests.Run();
         RoomGraphTests.Run();
+        SpecialRoomTests.Run();
+        ArcherModTests.Run();
+        MapStatsTests.Run();
         LevelThemeTests.Run();
         PlayerTests.Run();
         CombatTests.Run();

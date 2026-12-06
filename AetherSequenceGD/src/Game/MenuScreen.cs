@@ -43,6 +43,10 @@ internal sealed partial class MenuScreen : CanvasLayer
     }
 
     private Panel _panel = default!;
+    private GateMenuView _gate = default!;
+    internal GateMenuView GateView => _gate;
+    internal int CurrentCursor => _cursor;
+    internal IReadOnlyList<MenuItem> Items => _items;
     private readonly List<MenuItem> _items = new();
     private int _cursor;
     private Mode _mode;
@@ -50,6 +54,7 @@ internal sealed partial class MenuScreen : CanvasLayer
     private string _hint = string.Empty;
 
     public bool IsOpen { get; private set; }
+    public Mode CurrentMode => _mode;
 
     /// <summary>
     /// Класс, показанный в карточке.
@@ -86,6 +91,9 @@ internal sealed partial class MenuScreen : CanvasLayer
     {
         _panel = new Panel { Name = "Panel" };
         AddChild(_panel);
+        _gate = new GateMenuView { Name = "GateMenu", Visible = false };
+        AddChild(_gate);
+        _gate.Setup(this);
     }
 
     /// <summary>
@@ -104,13 +112,44 @@ internal sealed partial class MenuScreen : CanvasLayer
         _items.AddRange(items);
         _cursor = 0;
         IsOpen = true;
-        _panel.Visible = true;
+        _gate.Visible = mode == Mode.Main && _gate.Available;
+        _panel.Visible = !_gate.Visible;
+        _gate.ResetPointer();
     }
 
     public void Close()
     {
         IsOpen = false;
         _panel.Visible = false;
+        _gate.Visible = false;
+    }
+
+    public override void _Input(InputEvent ev)
+    {
+        if (!IsOpen || InputBlocked || _mode != Mode.Main || !_gate.Available) return;
+        if (_gate.Pointer(ev)) GetViewport().SetInputAsHandled();
+    }
+
+    internal void FocusFromPointer(int index)
+    {
+        if (index < 0 || index >= _items.Count || !_items[index].Enabled || _cursor == index) return;
+        _cursor = index;
+        AudioHooks.UiMove?.Invoke();
+    }
+
+    internal void ActivateFromPointer(int index)
+    {
+        if (InputBlocked || !IsOpen || index < 0 || index >= _items.Count || !_items[index].Enabled) return;
+        _cursor = index;
+        Activate();
+    }
+
+    internal void SelectFromPointer(PlayerClass cls)
+    {
+        if (InputBlocked || !IsOpen || _onClassChange is null || ShownClass == cls) return;
+        ShownClass = cls;
+        _onClassChange(cls);
+        AudioHooks.UiMove?.Invoke();
     }
 
 public override void _Process(double delta)
@@ -242,7 +281,7 @@ private bool Pressed(Key key)
    if (now) _held.Add(key);
    else _held.Remove(key);
 
-      return now && !before;
+      return UiInput.Consume(key) || (now && !before);
     }
 
     /// <summary>Клавиши, зажатые в прошлом кадре.</summary>
@@ -828,7 +867,7 @@ int count = _items.Count;
 // Портрет. Если нарисован отдельный файл portrait_*.png - он,
    // иначе по старой схеме берётся тело игрока и растягивается
         // вчетверо.
-        ImageTexture portrait = Assets.TryLoadUi($"portrait_{CharacterClasses.FileTag(cls)}.png");
+        ImageTexture? portrait = Assets.TryLoadUi($"portrait_{CharacterClasses.FileTag(cls)}.png");
 
       if (portrait is not null)
         {

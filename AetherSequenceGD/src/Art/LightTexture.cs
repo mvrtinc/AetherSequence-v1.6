@@ -18,7 +18,7 @@ internal static class LightTexture
 {
 private const int Size = 256;
 
-    private static ImageTexture _cached;
+    private static ImageTexture? _cached;
 
     /// <summary>
     /// Радиальный градиент света.
@@ -44,7 +44,7 @@ public static ImageTexture Create()
         // нарисованными. Растягивается только расстояние - у файла
         // альфа гаснет на 36% радиуса, и с таким светом пещера
         // уходила в чёрное.
-        ImageTexture fromFile = Assets.TryLoadFx("glow.png");
+        ImageTexture? fromFile = Assets.TryLoadFx("glow.png");
 
         if (fromFile is not null)
         {

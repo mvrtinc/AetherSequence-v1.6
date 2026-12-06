@@ -116,7 +116,7 @@ for (int i = 0; i < lvl.Tiles.Length; i++)
 
         Level boss = Level.Generate(new Rng(999u), 5);
         Check.That("пятая глубина - арена", boss.IsBoss);
-   Check.That("тема выбрана по глубине", boss.Theme == LevelTheme.Toxic);
+   Check.That("Страж остаётся в первом регионе на пятой глубине", boss.Theme == LevelTheme.Crystal);
       Check.That("на арене есть точка спавна", !boss.SolidAt(boss.Spawn));
 
         Check.Group("level: пещера для дуэли");
