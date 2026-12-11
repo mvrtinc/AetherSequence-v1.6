@@ -126,8 +126,9 @@ internal sealed partial class MenuScreen : CanvasLayer
 
     public override void _Input(InputEvent ev)
     {
-        if (!IsOpen || InputBlocked || _mode != Mode.Main || !_gate.Available) return;
-        if (_gate.Pointer(ev)) GetViewport().SetInputAsHandled();
+        if (!IsOpen || InputBlocked) return;
+        bool handled = _mode == Mode.Main && _gate.Available ? _gate.Pointer(ev) : _panel.Pointer(ev);
+        if (handled) GetViewport().SetInputAsHandled();
     }
 
     internal void FocusFromPointer(int index)
@@ -608,10 +609,11 @@ private bool ChangeClass(int direction)
         Scale = new GVector2(fit, fit);
         }
 
-    public override void _Process(double delta) => QueueRedraw();
+    public override void _Process(double delta) { _skinTime += (float)delta; QueueRedraw(); }
 
 public override void _Draw()
         {
+            if (_mode != Mode.Main) { DrawCursedPanel(); return; }
     // Фон экрана. За подложкой стоит застывшая карта игры, и
   // полупрозрачная заливка оставляла её видеть: меню выглядело
       // как кадр уровня, а не как отдельный экран. Теперь на всех

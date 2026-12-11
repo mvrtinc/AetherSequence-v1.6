@@ -41,7 +41,7 @@ internal sealed partial class Hud : Node2D
     internal Rect2 LeftPanelScreenBounds => new(
         GVector2.Zero,
         new GVector2(48f + MathF.Max(HudLayout.VitalsWidth(ViewW), _sim.Player.Class == PlayerClass.Archer ? 272f : 0f),
-            _sim.Player.Class == PlayerClass.Mage ? 88f : 280f) * Scale);
+            _sim.Player.Class == PlayerClass.Mage ? 174f : 280f) * Scale);
 
 
     /// <summary>
@@ -187,6 +187,8 @@ private void DrawCanvas()
    DrawVitals(p);
         DrawQuiver(p);
     DrawSamurai(p);
+        DrawSamuraiIcons(p);
+        DrawMageDock(p);
 
    // Полоса стихий нужна магу и стрелку. У Самурая нет ни рун, ни
         // лука: шесть крупных кнопок внизу экрана были для него
@@ -308,32 +310,20 @@ private void DrawVitals(PlayerLogic p)
         Bar(new Rect2(x, xpY, w, 6f), p.Xp / Math.Max(1f, p.XpToNextLevel), Palette.Xp);
 
         Text(new GVector2(x + 8f, y + 13f), $"HP {MathF.Ceiling(p.Hp):F0}/{p.MaxHp:F0}", Palette.Paper);
-if (hasMana) Text(new GVector2(x + 8f, y + bar + 14f), $"МАНА {MathF.Ceiling(p.Mana):F0}", Palette.Paper);
+if (hasMana) Text(new GVector2(x + 8f, y + bar + 14f), $"МАНА {MathF.Ceiling(p.Mana):F0}/{p.MaxMana:F0}", Palette.Paper);
 
    // Уровень: число в кружке слева от полос, чтобы взгляд сразу видел
         // число, а не искал его.
         float cx = x - 22f;
     float cy = y + bar;
-    DrawCircle(new GVector2(cx, cy), 17f, GameMath.Argb(210, 20, 17, 30));
-    DrawArc(new GVector2(cx, cy), 17f, 0f, Mathf.Tau, 24, Palette.PanelEdge, 1.5f);
+    CursedUi.Image(this, new Rect2(cx - 20, cy - 20, 40, 40), "cursed/medallion");
+
         CenteredText(new GVector2(cx, cy + 6f), p.Level.ToString(), Palette.Flow, 16);
     }
 
     private void Bar(Rect2 rect, float ratio, Color color)
     {
-        ratio = GameMath.Clamp01(ratio);
-
-        DrawRect(rect, GameMath.Argb(190, 12, 10, 20));
-
-        Rect2 fill = new(rect.Position, new GVector2(rect.Size.X * ratio, rect.Size.Y));
-        DrawRect(fill, color);
-
-        // Блик по верхней кромке. Без него полоса выглядит плоским
-        // прямоугольником и не читается как «уровень», а как «плашка».
-        DrawRect(new Rect2(rect.Position, new GVector2(rect.Size.X * ratio, 2f)),
-            GameMath.Fade(Colors.White, 0.22f));
-
-        DrawRect(rect, GameMath.Argb(150, 0, 0, 0), false, 1f);
+        CursedUi.Bar(this, rect, ratio, color == Palette.Health ? "health" : color == Palette.Mana ? "mana" : "experience");
     }
 
     // --- Панель Самурая.
@@ -481,8 +471,7 @@ const float cellW = 84f;
             Rect2 cell = new(x + slot * (cellW + gap), y, cellW, cellH);
             bool active = p.QuiverSlot == slot;
 
-            DrawRect(cell, GameMath.Argb(200, 12, 10, 20));
-            DrawRect(cell, active ? Palette.Flow : Palette.PanelEdge, false, active ? 2f : 1f);
+            CursedUi.Frame(this, cell, active ? "slot-active" : "slot", 7);
 
             // Имя приёма крупно, руна под ним: по этой ячейке видно, чем
             // стрелок сейчас стреляет, не читая мелкий текст.
@@ -588,8 +577,7 @@ private void DrawRuneBar(PlayerLogic p)
             Color baseColor = unlocked ? Elements.Color(e) : GameMath.Rgb(46, 42, 62);
             float fill = queued ? 0.55f : selected ? 0.32f : 0.16f;
 
-            DrawRect(cell, GameMath.Argb(200, 12, 10, 20));
-            DrawRect(cell, GameMath.Fade(baseColor, fill));
+            CursedUi.Frame(this, cell, selected || queued ? "slot-active" : "slot", 7);
 
             DrawRect(cell, selected
                 ? Palette.Flow
@@ -597,7 +585,9 @@ private void DrawRuneBar(PlayerLogic p)
 
             Color textColor = unlocked ? Palette.Paper : GameMath.Rgb(96, 90, 120);
             CenteredText(new GVector2(cell.Position.X + size * 0.5f, cell.Position.Y + size * 0.62f),
-                unlocked ? Elements.Glyph(e) : "?", unlocked ? textColor : GameMath.Fade(textColor, 0.9f), 20);
+                unlocked ? "" : "?", unlocked ? textColor : GameMath.Fade(textColor, 0.9f), 20);
+            if (unlocked) CursedUi.Image(this, cell.Grow(-6), "cursed/icon-" + Elements.FileTag(e));
+            Text(cell.Position + new GVector2(4, 10), (slot + 1).ToString(), CursedUi.Paper, 8);
 
             // Имя стихии под ячейкой: буквы мало, а на ранних уровнях игрок
             // ещё не помнит раскладку.
@@ -644,14 +634,13 @@ if (buffer is null || buffer.RuneCount == 0) return;
             Color runeColor = Elements.Color(e);
     float fill = active ? 0.45f : 0.14f;
 
-DrawRect(cell, GameMath.Argb(200, 12, 10, 20));
-      DrawRect(cell, GameMath.Fade(runeColor, fill));
+CursedUi.Frame(this, cell, active ? "slot-active" : "slot", 7);
      DrawRect(cell, active ? Palette.Flow : Palette.PanelEdge, false, active ? 2f : 1f);
 
       // Рисунок руны с диска, если он есть. Ячейка 44x44, картинка
     // 16x16: увеличение втрое с фильтром Nearest, поэтому пиксели
       // остаются квадратными, а не превращаются в мыло.
-      ImageTexture? runeArt = Assets.TryLoadUi($"rune_{Elements.FileTag(e)}.png");
+      ImageTexture? runeArt = CursedUi.Texture("cursed/icon-" + Elements.FileTag(e));
 
       if (runeArt is not null)
     {
@@ -764,8 +753,8 @@ Text(new GVector2(cell.Position.X + 3f, cell.Position.Y + size + 13f),
         float x = ViewW - w - 24f;
         float y = 66f;
 
-        DrawRect(new Rect2(x - 5f, y - 5f, w + 10f, h + 10f), GameMath.Argb(190, 12, 10, 20));
-        DrawRect(new Rect2(x - 5f, y - 5f, w + 10f, h + 10f), Palette.PanelEdge, false, 1f);
+        CursedUi.Frame(this, new Rect2(x - 10, y - 12, w + 20, h + 24), "map", 12);
+        Text(new Vector2(x + 4, y - 16), "КАРТА ПЕЧАТИ", CursedUi.Muted, 8);
 
 float sx = w / Math.Max(1, level.W);
         float sy = h / Math.Max(1, level.H);
@@ -790,7 +779,7 @@ float sx = w / Math.Max(1, level.W);
             {
                 if (!level.Solid(tx, ty)) continue;
                 DrawRect(new Rect2(ox + tx * tile, oy + ty * tile, tile, tile),
-                    GameMath.Argb(150, 40, 36, 60));
+                    GameMath.Argb(150, 35, 42, 44));
             }
         }
 

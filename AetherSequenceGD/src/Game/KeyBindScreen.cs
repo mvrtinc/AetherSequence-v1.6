@@ -407,6 +407,7 @@ private void Bind(int row, Key key)
             if (_screen is null) return;
 
             DrawRect(new Rect2(0f, 0f, 960f, 540f), GameMath.Argb(238, 8, 7, 14));
+            CursedUi.Frame(this, new Rect2(24, 10, 912, 516), edge: 18);
 
 Centered("КЛАВИШИ", 40f, Palette.Paper, 30);
       Centered("UP/DOWN - СТРОКА    ENTER - НАЗНАТЬ ПРИВЯЗКУ    " +

@@ -1,0 +1,373 @@
+[
+  {
+    "combo": "F",
+    "name": "Искра огня",
+    "element": "Fire",
+    "kind": "Bolt",
+    "key": "c16-f"
+  },
+  {
+    "combo": "W",
+    "name": "Порыв ветра",
+    "element": "Wind",
+    "kind": "Cone",
+    "key": "c16-w"
+  },
+  {
+    "combo": "A",
+    "name": "Капля",
+    "element": "Water",
+    "kind": "Bolt",
+    "key": "c16-a"
+  },
+  {
+    "combo": "E",
+    "name": "Камешек",
+    "element": "Earth",
+    "kind": "Bolt",
+    "key": "c16-e"
+  },
+  {
+    "combo": "D",
+    "name": "Осколок тьмы",
+    "element": "Dark",
+    "kind": "Bolt",
+    "key": "c16-d"
+  },
+  {
+    "combo": "L",
+    "name": "Искра света",
+    "element": "Light",
+    "kind": "Bolt",
+    "key": "c16-l"
+  },
+  {
+    "combo": "FF",
+    "name": "Огненный снаряд",
+    "element": "Fire",
+    "kind": "Bolt",
+    "key": "c16-ff"
+  },
+  {
+    "combo": "FW",
+    "name": "Огненный порыв",
+    "element": "Fire",
+    "kind": "Cone",
+    "key": "c16-fw"
+  },
+  {
+    "combo": "FA",
+    "name": "Плазменный плевок",
+    "element": "Fire",
+    "kind": "Bolt",
+    "key": "c16-fa"
+  },
+  {
+    "combo": "WW",
+    "name": "Ветровой клинок",
+    "element": "Wind",
+    "kind": "Bolt",
+    "key": "c16-ww"
+  },
+  {
+    "combo": "WA",
+    "name": "Ледяная игла",
+    "element": "Water",
+    "kind": "Bolt",
+    "key": "c16-wa"
+  },
+  {
+    "combo": "WE",
+    "name": "Песчаная струя",
+    "element": "Wind",
+    "kind": "Cone",
+    "key": "c16-we"
+  },
+  {
+    "combo": "AA",
+    "name": "Водяной шар",
+    "element": "Water",
+    "kind": "Bolt",
+    "key": "c16-aa"
+  },
+  {
+    "combo": "AE",
+    "name": "Грязевой снаряд",
+    "element": "Earth",
+    "kind": "Bolt",
+    "key": "c16-ae"
+  },
+  {
+    "combo": "EE",
+    "name": "Каменный молот",
+    "element": "Earth",
+    "kind": "Bolt",
+    "key": "c16-ee"
+  },
+  {
+    "combo": "DD",
+    "name": "Тёмный клинок",
+    "element": "Dark",
+    "kind": "Bolt",
+    "key": "c16-dd"
+  },
+  {
+    "combo": "LL",
+    "name": "Световая стрела",
+    "element": "Light",
+    "kind": "Bolt",
+    "key": "c16-ll"
+  },
+  {
+    "combo": "FFF",
+    "name": "Огненный шар",
+    "element": "Fire",
+    "kind": "Bolt",
+    "key": "c16-fff"
+  },
+  {
+    "combo": "FWW",
+    "name": "Огненный вихрь",
+    "element": "Fire",
+    "kind": "Field",
+    "key": "c16-fww"
+  },
+  {
+    "combo": "WWW",
+    "name": "Циклон",
+    "element": "Wind",
+    "kind": "Nova",
+    "key": "c16-www"
+  },
+  {
+    "combo": "WAA",
+    "name": "Снежный вихрь",
+    "element": "Water",
+    "kind": "Field",
+    "key": "c16-waa"
+  },
+  {
+    "combo": "AAA",
+    "name": "Гидрошок",
+    "element": "Water",
+    "kind": "Nova",
+    "key": "c16-aaa"
+  },
+  {
+    "combo": "AAE",
+    "name": "Цунакремень",
+    "element": "Water",
+    "kind": "Cone",
+    "key": "c16-aae"
+  },
+  {
+    "combo": "EEE",
+    "name": "Землетрясение",
+    "element": "Earth",
+    "kind": "Nova",
+    "key": "c16-eee"
+  },
+  {
+    "combo": "DDD",
+    "name": "Чёрная дыра",
+    "element": "Dark",
+    "kind": "Field",
+    "key": "c16-ddd"
+  },
+  {
+    "combo": "LLL",
+    "name": "Солнечная вспышка",
+    "element": "Light",
+    "kind": "Nova",
+    "key": "c16-lll"
+  },
+  {
+    "combo": "DAL",
+    "name": "Затмение",
+    "element": "Dark",
+    "kind": "Beam",
+    "key": "c16-dal"
+  },
+  {
+    "combo": "FAE",
+    "name": "Магма",
+    "element": "Fire",
+    "kind": "Nova",
+    "key": "c16-fae"
+  },
+  {
+    "combo": "FAD",
+    "name": "Адское пламя",
+    "element": "Dark",
+    "kind": "Bolt",
+    "key": "c16-fad"
+  },
+  {
+    "combo": "DDE",
+    "name": "Провал",
+    "element": "Dark",
+    "kind": "Field",
+    "key": "c16-dde"
+  },
+  {
+    "combo": "FFFF",
+    "name": "Метеоритный дождь",
+    "element": "Fire",
+    "kind": "Rain",
+    "key": "c16-ffff"
+  },
+  {
+    "combo": "WWWW",
+    "name": "Торнадо",
+    "element": "Wind",
+    "kind": "Field",
+    "key": "c16-wwww"
+  },
+  {
+    "combo": "AAAA",
+    "name": "Прилив",
+    "element": "Water",
+    "kind": "Nova",
+    "key": "c16-aaaa"
+  },
+  {
+    "combo": "EEEE",
+    "name": "Тектонический удар",
+    "element": "Earth",
+    "kind": "Nova",
+    "key": "c16-eeee"
+  },
+  {
+    "combo": "DDDD",
+    "name": "Пустота",
+    "element": "Dark",
+    "kind": "Nova",
+    "key": "c16-dddd"
+  },
+  {
+    "combo": "LLLL",
+    "name": "Суждение",
+    "element": "Light",
+    "kind": "Rain",
+    "key": "c16-llll"
+  },
+  {
+    "combo": "FFWW",
+    "name": "Плазменный вихрь",
+    "element": "Fire",
+    "kind": "Field",
+    "key": "c16-ffww"
+  },
+  {
+    "combo": "AALL",
+    "name": "Ледяная кара",
+    "element": "Water",
+    "kind": "Beam",
+    "key": "c16-aall"
+  },
+  {
+    "combo": "Fire+Wind",
+    "name": "Огненное торнадо",
+    "element": "Fire",
+    "kind": "Field",
+    "key": "c16-fusion-fire-wind"
+  },
+  {
+    "combo": "Fire+Dark",
+    "name": "Адское пламя",
+    "element": "Fire",
+    "kind": "Bolt",
+    "key": "c16-fusion-fire-dark"
+  },
+  {
+    "combo": "Fire+Earth",
+    "name": "Магма-взрыв",
+    "element": "Fire",
+    "kind": "Nova",
+    "key": "c16-fusion-fire-earth"
+  },
+  {
+    "combo": "Fire+Water",
+    "name": "Взрыв пара",
+    "element": "Fire",
+    "kind": "Nova",
+    "key": "c16-fusion-fire-water"
+  },
+  {
+    "combo": "Fire+Light",
+    "name": "Священное пламя",
+    "element": "Fire",
+    "kind": "Beam",
+    "key": "c16-fusion-fire-light"
+  },
+  {
+    "combo": "Wind+Water",
+    "name": "Ледяная буря",
+    "element": "Wind",
+    "kind": "Field",
+    "key": "c16-fusion-wind-water"
+  },
+  {
+    "combo": "Wind+Earth",
+    "name": "Песчаная буря",
+    "element": "Wind",
+    "kind": "Cone",
+    "key": "c16-fusion-wind-earth"
+  },
+  {
+    "combo": "Wind+Dark",
+    "name": "Шёпот пустоты",
+    "element": "Wind",
+    "kind": "Bolt",
+    "key": "c16-fusion-wind-dark"
+  },
+  {
+    "combo": "Wind+Light",
+    "name": "Солнечный ветер",
+    "element": "Wind",
+    "kind": "Nova",
+    "key": "c16-fusion-wind-light"
+  },
+  {
+    "combo": "Water+Earth",
+    "name": "Грязевой вал",
+    "element": "Water",
+    "kind": "Cone",
+    "key": "c16-fusion-water-earth"
+  },
+  {
+    "combo": "Water+Dark",
+    "name": "Чёрный лёд",
+    "element": "Water",
+    "kind": "Rain",
+    "key": "c16-fusion-water-dark"
+  },
+  {
+    "combo": "Water+Light",
+    "name": "Святой прилив",
+    "element": "Water",
+    "kind": "Nova",
+    "key": "c16-fusion-water-light"
+  },
+  {
+    "combo": "Earth+Dark",
+    "name": "Бездна",
+    "element": "Earth",
+    "kind": "Field",
+    "key": "c16-fusion-earth-dark"
+  },
+  {
+    "combo": "Earth+Light",
+    "name": "Сияющий бастион",
+    "element": "Earth",
+    "kind": "Nova",
+    "key": "c16-fusion-earth-light"
+  },
+  {
+    "combo": "Dark+Light",
+    "name": "Затмение",
+    "element": "Dark",
+    "kind": "Beam",
+    "key": "c16-fusion-dark-light"
+  }
+]

@@ -206,6 +206,7 @@ internal sealed partial class QuiverScreen : CanvasLayer
             if (_screen is null) return;
 
             DrawRect(new Rect2(0f, 0f, 960f, 540f), GameMath.Argb(238, 8, 7, 14));
+            CursedUi.Frame(this, new Rect2(24, 10, 912, 516), edge: 18);
 
 // Заголовок ниже, чем кажется нужным: над ним полосы HUD
       // игрока, и текст налезал бы прямо на них.
@@ -234,8 +235,7 @@ float y = 104f + i * 92f;
                 bool editing = i == _slot;
                 Color edge = editing ? Palette.Flow : Palette.PanelEdge;
 
-                DrawRect(box, GameMath.Argb(200, 14, 12, 24));
-                DrawRect(box, edge, false, editing ? 2f : 1f);
+                CursedUi.Frame(this, box, editing ? "slot-active" : "slot", 9);
 
                 TechniqueDef t = TechniqueSet.Get(p.Quiver[i]);
 
@@ -256,8 +256,7 @@ float y = 104f + i * 92f;
         private void DrawTechniques()
         {
             Rect2 area = new(340f, 82f, 560f, 414f);
-            DrawRect(area, GameMath.Argb(180, 10, 9, 18));
-            DrawRect(area, Palette.PanelEdge, false, 1f);
+            CursedUi.Frame(this, area, edge: 8);
 
             // Список центрируется на выбранном приёме: иначе
             // выбранный был бы внизу и не виден без прокрутки.

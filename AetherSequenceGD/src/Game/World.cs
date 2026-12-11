@@ -159,7 +159,7 @@ public override void _Ready()
         }
 
         string? profile = OS.GetCmdlineUserArgs().FirstOrDefault(arg => arg.StartsWith("--settings-path="));
-        bool diagnosticProfile = OS.GetCmdlineUserArgs().Any(arg => arg is "--test-ui" or "--test-audit" or "--test-cursed" or "--test-gates" or "--record-gate-menu" or "--test-mage-input" or "--probe-run" or "--stress-effects");
+        bool diagnosticProfile = OS.GetCmdlineUserArgs().Any(arg => arg is "--test-interface" or "--test-ui" or "--test-audit" or "--test-cursed" or "--test-gates" or "--record-gate-menu" or "--test-mage-input" or "--probe-run" or "--stress-effects");
         _settings = SettingsStore.Load(profile is null ? (diagnosticProfile ? UiCheckProfile : SettingsStore.DefaultPath) : profile[16..]);
         // Диагностический --class имеет приоритет, обычный запуск берёт профиль.
         if (!OS.GetCmdlineUserArgs().Any(arg => arg.StartsWith("--class=")))
@@ -256,6 +256,7 @@ if (_shotEnd)
         if (OS.GetCmdlineUserArgs().Contains("--test-audit")) RunAuditChecks();
         if (OS.GetCmdlineUserArgs().Contains("--test-cursed")) RunCursedChecks();
         if (OS.GetCmdlineUserArgs().Contains("--test-gates")) RunGateChecks();
+        if (OS.GetCmdlineUserArgs().Contains("--test-interface")) RunInterfaceChecks();
         if (OS.GetCmdlineUserArgs().Contains("--record-gate-menu")) RecordGateMenu();
         StartRunProbe();
         StartEffectStress();

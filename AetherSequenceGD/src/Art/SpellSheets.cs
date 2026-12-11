@@ -121,7 +121,11 @@ internal static class SpellSheets
 
     private static Clip? Load(string key)
     {
-        if (!Layouts.TryGetValue(key, out Sheet sheet)) return null;
+        if (!Layouts.TryGetValue(key, out Sheet sheet))
+        {
+            if (!key.StartsWith("c16-", StringComparison.Ordinal)) return null;
+            sheet = new Sheet("cursed/" + key + ".png", 4, 1, 128, 128);
+        }
 
         ImageTexture? whole = Assets.TryLoadSpell($"{sheet.File}");
 

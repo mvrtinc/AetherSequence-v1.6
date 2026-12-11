@@ -117,6 +117,7 @@ internal sealed partial class SimRenderer : Node2D
     public void Setup(GameLogic game)
     {
         _game = game;
+        SetupMagicArt();
         _font = ThemeDB.FallbackFont;
 
         _particles = new ParticleLayer { Name = "Particles", ZIndex = 40 };
@@ -330,6 +331,18 @@ private static ImageTexture? BossTexture(EnemyLogic e)
             }
 
 Sprite2D bolt = _projectilePool[used++];
+            var magic = pr.VisualKey.Length > 0 ? SpellSheets.Frame(pr.VisualKey, .25f + .25f * ((int)(pr.Age * 10) % 2)) : null;
+            bolt.Material = magic is not null ? _magicMaterial : null;
+            if (magic is not null && !pr.IsArrow)
+            {
+                bolt.Visible = true; bolt.Texture = magic;
+                bolt.Position = GameMath.ToGodot(pr.Pos);
+                bolt.Modulate = Colors.White;
+                bolt.Offset = new GVector2(-104, -64);
+                bolt.Scale = GVector2.One * (pr.VisualSize / 128);
+                bolt.Rotation = GameMath.AngleOf(pr.Vel);
+                continue;
+            }
     bolt.Visible = true;
         bolt.Position = GameMath.ToGodot(pr.Pos);
             bolt.Modulate = GameMath.Fade(pr.CoreColor, 0.95f);
@@ -744,6 +757,7 @@ private void DrawCastSprites()
 
         foreach (CastSprite c in list)
         {
+            if (c.Sheet.StartsWith("c16-", StringComparison.Ordinal)) continue;
             ImageTexture? frame = SpellSheets.Frame(c.Sheet, c.T01);
 
             if (frame is null) continue;
@@ -765,6 +779,7 @@ private void DrawFields(float t)
     {
  foreach (MagicField f in _game.Effects.Fields)
         {
+            if (!f.Hostile && f.Sheet.StartsWith("c16-", StringComparison.Ordinal)) continue;
       Color c = GameMath.Fade(f.Color, 0.18f * f.Life01);
     DrawCircle(GameMath.ToGodot(f.Pos), f.Radius, c);
 
@@ -929,6 +944,7 @@ private void DrawRings()
     {
         foreach (Telegraph g in _game.Effects.Telegraphs)
         {
+            if (!g.Hostile && g.Sheet?.StartsWith("c16-", StringComparison.Ordinal) == true) continue;
             float k = g.MaxTimer <= 0f ? 1f : GameMath.Clamp01(1f - g.Timer / g.MaxTimer);
             Color fill = GameMath.Fade(g.Color, 0.14f + k * 0.24f);
             Color edge = GameMath.Fade(g.Color, 0.55f + k * 0.45f);
@@ -1093,6 +1109,7 @@ private void DrawRings()
     {
         foreach (BeamFx b in _game.Effects.Beams)
         {
+            if (b.Sheet?.StartsWith("c16-", StringComparison.Ordinal) == true) continue;
             float a = GameMath.Clamp01(b.Life / b.MaxLife);
             NVector2 half = b.Perpendicular * 1.5f;
             GVector2[] quad =

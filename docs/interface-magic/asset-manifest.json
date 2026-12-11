@@ -1,0 +1,672 @@
+{
+  "mode": "built-in image_gen; mechanical slicing with Pillow",
+  "spell_clips": 53,
+  "frames_per_clip": 4,
+  "ui_assets": 29,
+  "files": [
+    {
+      "path": "AetherSequenceGD/res/assets/ui/cursed/panel.png",
+      "size": [
+        128,
+        128
+      ],
+      "sha256": "501aff2f8445b00ccabf0abea6b49d1a0c27a27f828e9e814a9d27788af60e91"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/ui/cursed/slot.png",
+      "size": [
+        128,
+        128
+      ],
+      "sha256": "54d12873fd1886ab41bff5fb8285269c09bb25f6866f4fc8b214d7e39bdcb6df"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/ui/cursed/slot-active.png",
+      "size": [
+        128,
+        128
+      ],
+      "sha256": "5263a590da3bfdd6b4ec944565fa9a29d9c0441ff7a5a925a36c3a15b7c46c2d"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/ui/cursed/medallion.png",
+      "size": [
+        128,
+        128
+      ],
+      "sha256": "229b531ffa1d678236b82350519886fc9853a1ba099667132638de1aac667f89"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/ui/cursed/health.png",
+      "size": [
+        384,
+        96
+      ],
+      "sha256": "5528240a922fd05ae3f25b56b93878651ecb41bd9381fdaf93da1dbae54647e0"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/ui/cursed/mana.png",
+      "size": [
+        384,
+        96
+      ],
+      "sha256": "f0feadb7f0ca23812bd04b90d526c9733f1e32c0191c3d31881ac233c4e330d0"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/ui/cursed/experience.png",
+      "size": [
+        384,
+        96
+      ],
+      "sha256": "b61452e1953ead7d06daea26c09d2310d2c9c7089e7b96ed3e0bd99a32d410bb"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/ui/cursed/map.png",
+      "size": [
+        128,
+        128
+      ],
+      "sha256": "7d67ac7298e3251367066c3d78c0387c4e7bd2a077c5d32ce4261845038c7ac5"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/ui/cursed/icon-fire.png",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "bcc5fca98ceda392d884a17630a04efb87258e7e0cd9bbcc170e516d7486a26e"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/ui/cursed/icon-wind.png",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "ea3f1e562c34430560c715d379a65a5f301f4325c24f0071487233dbb5470310"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/ui/cursed/icon-water.png",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "c42cb0291765b3cea8c3b1e68773ceba735103f76547a0dd5f442681ad538a2e"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/ui/cursed/icon-earth.png",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "00fe6ff075a11a5b69a347cf461f80433dcc7494f38e74dc83c2845b49d5a533"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/ui/cursed/icon-dark.png",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "3e8790ec1bfdb47adb77c131b7f366bb981a38405f95c1e17f8b868502aae2db"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/ui/cursed/icon-light.png",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "8edc87becca56a8a34160d7c9114308b0cf24dad51cadcb50e3f5a22e1a33445"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/ui/cursed/icon-heart.png",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "fe5b174bddf3fd2eb1ae3cbaea198277db891c63bec2a50f1e01cbd95427a122"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/ui/cursed/icon-phial.png",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "9133634358c0a58571a26979a880fab8f5b4f3f0ce0449627b56426261d67273"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/ui/cursed/icon-crystal.png",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "8c3d483d8d7914c8c79d94e63f2e1f0babd562fdba690ab105c600a96693a132"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/ui/cursed/icon-slash.png",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "02d3ca66e57412ce6844fb9eba56fa3ef26e609060375203cb9b26785a073252"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/ui/cursed/icon-echo.png",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "2b51c503e3b3f6b28ee03dd81668c0201c8095a5bbcf484dc027b18629c5701f"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/ui/cursed/icon-ultimate.png",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "8b09d5eb17f1bcf002f0fecfb9e0ece78661c93fca914e683841b8143ba948cd"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/spells/cursed/c16-f.png",
+      "size": [
+        512,
+        128
+      ],
+      "sha256": "e04b23ec05ef2800f151e1965d08dbb45866b86ea127eaad83169fb6e4063665"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/spells/cursed/c16-w.png",
+      "size": [
+        512,
+        128
+      ],
+      "sha256": "eece67f5622a567840766afd1aca707921720de5c7b7001d8d46ead19e39c84b"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/spells/cursed/c16-a.png",
+      "size": [
+        512,
+        128
+      ],
+      "sha256": "5f163ea63cf12be8c9182f7b650c4716e2c0564e5dee7e3c8c52d98d7590187c"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/spells/cursed/c16-e.png",
+      "size": [
+        512,
+        128
+      ],
+      "sha256": "4634931d5ebb5b3f371134e3ab785199a49801b8242753145a855de847b927ff"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/spells/cursed/c16-d.png",
+      "size": [
+        512,
+        128
+      ],
+      "sha256": "7870cad5ff655fd7d556025a1ef5ffa1a3ea23d6c669d1a6f7bb0ecfdb7a0d15"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/spells/cursed/c16-l.png",
+      "size": [
+        512,
+        128
+      ],
+      "sha256": "234242b6c204504f47a22a253f9b400c8ebf02611c9eade33b7712fcde97f84e"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/spells/cursed/c16-ff.png",
+      "size": [
+        512,
+        128
+      ],
+      "sha256": "73856efa91c7e227f96bc75546f26c6b38e20b8d3d33e9cc1d08aadc8400895b"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/spells/cursed/c16-fw.png",
+      "size": [
+        512,
+        128
+      ],
+      "sha256": "e0ddecc7ada793e741262c5bac78a2d92a39ba2c0ef1df1fc16878528ee080a3"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/spells/cursed/c16-fa.png",
+      "size": [
+        512,
+        128
+      ],
+      "sha256": "8fce270ae477a7064d6fc60a2c1865fe41efd17f527a731a3675998545b89114"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/spells/cursed/c16-ww.png",
+      "size": [
+        512,
+        128
+      ],
+      "sha256": "8ce17991b643b5be639683f1c5476563ecbeecfa910409685ad5e2364fd3cda2"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/spells/cursed/c16-wa.png",
+      "size": [
+        512,
+        128
+      ],
+      "sha256": "7f4290b627bba5b5ed1114aa57842a433f75ae20894cd572f40632690cf3159d"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/spells/cursed/c16-we.png",
+      "size": [
+        512,
+        128
+      ],
+      "sha256": "743ca530f91b03bc6a14f4f732464b071ad9c55701526227c29349dcf482913a"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/spells/cursed/c16-aa.png",
+      "size": [
+        512,
+        128
+      ],
+      "sha256": "340392b8e6efe337d533522735dbc7f900a9f298572542e0913089523a3cb65a"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/spells/cursed/c16-ae.png",
+      "size": [
+        512,
+        128
+      ],
+      "sha256": "3a641d452371934f37a8c4c6a0da290facc2fc8bcda0ca79861f7cb1e8505549"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/spells/cursed/c16-ee.png",
+      "size": [
+        512,
+        128
+      ],
+      "sha256": "dd2fdda689386f47a771c860a9617c4fcfb3b892971f124b53175b5a65c6d6a2"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/spells/cursed/c16-dd.png",
+      "size": [
+        512,
+        128
+      ],
+      "sha256": "15f1fb85e183fafc1f2e4c0e5b2ea21fda13c85fdf132888ce04103fc0ffab59"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/spells/cursed/c16-ll.png",
+      "size": [
+        512,
+        128
+      ],
+      "sha256": "0b7a37640a414094f27544beb69e782b4333237483db519b3328a883c1a96f22"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/spells/cursed/c16-fff.png",
+      "size": [
+        512,
+        128
+      ],
+      "sha256": "223caaf87cc4e703b1451ad9ce5aef33220b5bd9008b374ab4de7bf3e7475f8d"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/spells/cursed/c16-fww.png",
+      "size": [
+        512,
+        128
+      ],
+      "sha256": "738b721774b7f45d1403c69c322dc5eb26d0fb93bdec24c24cbd50d2ba53ce78"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/spells/cursed/c16-www.png",
+      "size": [
+        512,
+        128
+      ],
+      "sha256": "4fd3aff0d4b81b7cc00007f6552ab6236ff18300d8f3367d290ad6586ae5e8f6"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/spells/cursed/c16-waa.png",
+      "size": [
+        512,
+        128
+      ],
+      "sha256": "ad92160f600ec14a703f00fb25059c97304422e804c61719dd56e5fca4cce963"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/spells/cursed/c16-aaa.png",
+      "size": [
+        512,
+        128
+      ],
+      "sha256": "7805a238d732c43345c49788a05886196fedbd1e34ffe6950122c55752c498f7"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/spells/cursed/c16-aae.png",
+      "size": [
+        512,
+        128
+      ],
+      "sha256": "c5f0b902c5c149940bba6c26d96cb502fa0878ff495812b73ab3e566dba26e52"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/spells/cursed/c16-eee.png",
+      "size": [
+        512,
+        128
+      ],
+      "sha256": "4e2e0bd6672407c0ffe8552f5e8680a1e80035fb2d2341dde660f7e9017581db"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/spells/cursed/c16-ddd.png",
+      "size": [
+        512,
+        128
+      ],
+      "sha256": "74dce1e0a9f8e59fc08b7e21e4b20f1de232b7816c812c93ac612c198f6e02a8"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/spells/cursed/c16-lll.png",
+      "size": [
+        512,
+        128
+      ],
+      "sha256": "620329795ad411c54f38a9302b437987bd2635f8baa3e7de410c242b937812d4"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/spells/cursed/c16-dal.png",
+      "size": [
+        512,
+        128
+      ],
+      "sha256": "fb73f1c788cbc32780fcf16890c13d1e3e3446f6a4aa58675aacba55ead667b9"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/spells/cursed/c16-fae.png",
+      "size": [
+        512,
+        128
+      ],
+      "sha256": "d2a7df360582c0cb14bc4df9ceac005d8165c491918b314e75eebc085fec1f0a"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/spells/cursed/c16-fad.png",
+      "size": [
+        512,
+        128
+      ],
+      "sha256": "7fe93c896f537e0d22d62df33cd0dd8ba4c219ed011a40ccb9203ba440dfe7f8"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/spells/cursed/c16-dde.png",
+      "size": [
+        512,
+        128
+      ],
+      "sha256": "5ed419db1506691f00fdb596b930ab91e872d1d9b28ac5009a9a82fee3829466"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/spells/cursed/c16-ffff.png",
+      "size": [
+        512,
+        128
+      ],
+      "sha256": "8dbf75e8d9adae53feed02853ef2adae18e02f32e59a28df933dd4bad4771f89"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/spells/cursed/c16-wwww.png",
+      "size": [
+        512,
+        128
+      ],
+      "sha256": "9cdb9788182a45a6b39a6394deb865ae7460cf01282efe3d11519f1729378727"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/spells/cursed/c16-aaaa.png",
+      "size": [
+        512,
+        128
+      ],
+      "sha256": "b980ffb0fd79b9e61c34aa0d87bace84386dc1de247eab28ba7acc56afe34d23"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/spells/cursed/c16-eeee.png",
+      "size": [
+        512,
+        128
+      ],
+      "sha256": "9eba6cb8565f55fd619f3bd5130bb60ca96ae54691d912206f343c381de434a4"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/spells/cursed/c16-dddd.png",
+      "size": [
+        512,
+        128
+      ],
+      "sha256": "0c87c5266cf4131d95e940e5ed08c9cd5b24af66b47aad5216868706017cf3d6"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/spells/cursed/c16-llll.png",
+      "size": [
+        512,
+        128
+      ],
+      "sha256": "03ea916948cf4117076805f3f4eaa4638f3ce4ca9a190f7dbb1a6936155a26e1"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/spells/cursed/c16-ffww.png",
+      "size": [
+        512,
+        128
+      ],
+      "sha256": "677bb4a43ae27eb1fe3bf3c93f3bb64bb1ec0fbf3372236ba0beb57dd491a5fa"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/spells/cursed/c16-aall.png",
+      "size": [
+        512,
+        128
+      ],
+      "sha256": "bf16ac6eef6c58fcfaffbbc93c69e3298997657f19a0ffee22c15cf46f2e49f7"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/spells/cursed/c16-fusion-fire-wind.png",
+      "size": [
+        512,
+        128
+      ],
+      "sha256": "0890e2fde212b575f8fb08c96888cf65f2d07f6de74a44b078c5e96a27379c79"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/spells/cursed/c16-fusion-fire-dark.png",
+      "size": [
+        512,
+        128
+      ],
+      "sha256": "79cffd85baf6bf06119fd5517b7d1e7aae2392c6cb5d56a20fd4de4812701090"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/spells/cursed/c16-fusion-fire-earth.png",
+      "size": [
+        512,
+        128
+      ],
+      "sha256": "87e0535cc85a2fc03f7ba85ea79fe5bc3863c577730b11fc815f6c676d6efa32"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/spells/cursed/c16-fusion-fire-water.png",
+      "size": [
+        512,
+        128
+      ],
+      "sha256": "11ad69b2f9f506d96100ab84a55d32171f70bb01c7ef550c363bf28b0b534fb0"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/spells/cursed/c16-fusion-fire-light.png",
+      "size": [
+        512,
+        128
+      ],
+      "sha256": "d8d73e4e30066e6ef3f4251df1fcdc15405aacb199dba6815ff2b75ef2230475"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/spells/cursed/c16-fusion-wind-water.png",
+      "size": [
+        512,
+        128
+      ],
+      "sha256": "9f0fc47225d95eb2aec199d0f47dfd1aec6728d015dcaa3abef58203b180f231"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/spells/cursed/c16-fusion-wind-earth.png",
+      "size": [
+        512,
+        128
+      ],
+      "sha256": "555fdd8a1125cdb362bab1dc3cc91e17fcc3bcdd8b225eba11d94afe9f8fc03d"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/spells/cursed/c16-fusion-wind-dark.png",
+      "size": [
+        512,
+        128
+      ],
+      "sha256": "910ae04b14eb2c40bd8c9c9c79a5e5a851f809ec5c8b1f04ef2ea7a2ceb39d0b"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/spells/cursed/c16-fusion-wind-light.png",
+      "size": [
+        512,
+        128
+      ],
+      "sha256": "3ebe89b3837beebdd411fd8cbf49c59ea416accb4307f5e8ed44e7a9766d2a07"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/spells/cursed/c16-fusion-water-earth.png",
+      "size": [
+        512,
+        128
+      ],
+      "sha256": "2361a0db6a0fddf861f2b082804ee887f8caf4db93f8f14ebb506a82ba698c88"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/spells/cursed/c16-fusion-water-dark.png",
+      "size": [
+        512,
+        128
+      ],
+      "sha256": "673ea524e1803edbfbf24bc8d8dc4f03db3f7d3ff1a4590ca1ed5f686283ff7b"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/spells/cursed/c16-fusion-water-light.png",
+      "size": [
+        512,
+        128
+      ],
+      "sha256": "7503602b6cbc98c317803a03c8890b945be434f70b8162a87d32cf5877ec1e1d"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/spells/cursed/c16-fusion-earth-dark.png",
+      "size": [
+        512,
+        128
+      ],
+      "sha256": "e23c968e80e438a0d7de55ee02cd372e79bd7be2ca13931e6ccc26b3713f1367"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/spells/cursed/c16-fusion-earth-light.png",
+      "size": [
+        512,
+        128
+      ],
+      "sha256": "0a8f41a6f934a08ec4c202f813110472e8ba4f03e1292a50fb2a96447eb24cd8"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/spells/cursed/c16-fusion-dark-light.png",
+      "size": [
+        512,
+        128
+      ],
+      "sha256": "d34da8d24425bcc854f9037154b6d9c1deb779578d18bba9fa9c284404539acd"
+    },
+    {
+      "path": "docs/interface-magic/fx-contact.jpg",
+      "size": [
+        1152,
+        1008
+      ],
+      "sha256": "a116718af7db6798dd41aa348378bb8d1e856c9a956b5619f13820415bcd9c47"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/ui/cursed/talent-vitality.png",
+      "size": [
+        128,
+        128
+      ],
+      "sha256": "7935434576b71997f7a8fe8b58575aeb7e4e48cd5c7a8dd6b688a6077692f2c4"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/ui/cursed/talent-arcane.png",
+      "size": [
+        128,
+        128
+      ],
+      "sha256": "0b9fce8b78f6c8006a8e759af2782303b4e054f15c87a80687ace684701ab31c"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/ui/cursed/talent-armor.png",
+      "size": [
+        128,
+        128
+      ],
+      "sha256": "6c67d409ce2d36c2f6f1248f36db8e070ebdebd966a964018ccdaad72aacac02"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/ui/cursed/talent-precision.png",
+      "size": [
+        128,
+        128
+      ],
+      "sha256": "f790140dee32d6b547cb32dffb0151f13edb0151995540e7ab0f7c5d30188dbc"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/ui/cursed/talent-archery.png",
+      "size": [
+        128,
+        128
+      ],
+      "sha256": "13bf98f64460ca1cf17d2495cf584d3f8a98d4c0a60bb79864311a393d3345cc"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/ui/cursed/talent-agility.png",
+      "size": [
+        128,
+        128
+      ],
+      "sha256": "9c871f062f5330e4c4515185fcd0c159c4caa6aa17a119f4e30085de60421713"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/ui/cursed/talent-critical.png",
+      "size": [
+        128,
+        128
+      ],
+      "sha256": "b414e249f6db9a0326c62ff71e433e79315d922aeb7141d4eacdc6a16c041a48"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/ui/cursed/talent-blood.png",
+      "size": [
+        128,
+        128
+      ],
+      "sha256": "fb25098a85ffef923b4745f12369e88721e5921955be2c296fb3ecbb92e8021f"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/ui/cursed/talent-resonance.png",
+      "size": [
+        128,
+        128
+      ],
+      "sha256": "02d2ad5c9c7abf604a25095a7ca6431a0ace9258d65dcc70d823605bfd518bb3"
+    }
+  ]
+}

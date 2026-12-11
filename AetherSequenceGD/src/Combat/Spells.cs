@@ -392,15 +392,9 @@ internal static class SpellDB
     /// </summary>
     private static void AssignSheets()
     {
-        Use("FFF", "fire-bolt");      // Огненный шар
-        Use("FFFF", "comet-rain");    // Огненный дождь
-        Use("LLLL", "shard-rain");    // Звёздный дождь
-        Use("DDD", "arcane-nova");    // тёмная бездна
-        Use("DDE", "void-field");     // могильная ловушка
-        Use("FAE", "ring-nova");      // пекло
-        Use("EE", "smoke-bolt");      // каменный кулак
-        Use("AAAA", "shock-ring");    // прилив
-        Use("WE", "smoke-bolt");      // пыльный ветер
+        foreach (SpellDef def in All) def.Sheet = "c16-" + def.Combo.ToLowerInvariant();
+        foreach (var pair in Fusions)
+            pair.Value.Sheet = "c16-fusion-" + pair.Key.Item1.ToString().ToLowerInvariant() + "-" + pair.Key.Item2.ToString().ToLowerInvariant();
     }
 
     private static void Use(string combo, string sheet)

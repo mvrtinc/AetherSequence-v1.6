@@ -87,8 +87,9 @@ internal sealed partial class CardScreen : CanvasLayer
     /// </summary>
     private sealed partial class Panel : Node2D
     {
-        private const float CardW = 168f;
-   private const float CardH = 236f;
+        private readonly float[] _lift = new float[3];
+        private const float CardW = 218f;
+   private const float CardH = 302f;
      private const float Gap = 18f;
 
         private GameLogic _sim = default!;
@@ -135,6 +136,7 @@ internal sealed partial class CardScreen : CanvasLayer
          }
         }
 
+            for (int i = 0; i < 3; i++) _lift[i] = Mathf.MoveToward(_lift[i], i == Hover ? 6 : 0, (float)delta * 38);
             QueueRedraw();
         }
 
@@ -155,9 +157,9 @@ internal sealed partial class CardScreen : CanvasLayer
             // игрок не понимает, что бой остановлен, а не завис.
             DrawRect(new Rect2(0f, 0f, 960f, 540f), GameMath.Argb(215, 6, 5, 11));
 
-  CenteredText(new GVector2(480f, 74f), "УРОВЕНЬ ВЫШЕЛ", Palette.Flow, 30);
+  CenteredText(new GVector2(480f, 74f), "НОВАЯ ПЕЧАТЬ СИЛЫ", Palette.Flow, 30);
             CenteredText(new GVector2(480f, 110f),
-         _sim.PendingLevelUps > 1 ? $"ОСТАЛОСЬ ВЫБОРОВ: {_sim.PendingLevelUps}" : "ВЫБЕРИ КАРТУ",
+         _sim.PendingLevelUps > 1 ? $"ОСТАЛОСЬ ВЫБОРОВ: {_sim.PendingLevelUps}" : "ВЫБЕРИ ТАЛАНТ  ·  1 / 2 / 3 ИЛИ МЫШЬ",
         Palette.Muted, 14);
 
 for (int i = 0; i < _sim.Choices.Count; i++)
@@ -168,31 +170,21 @@ for (int i = 0; i < _sim.Choices.Count; i++)
 
         private void DrawCard(CardDef card, Rect2 rect, bool hover)
   {
-      // Поднятая карта кажется ближе: без этого наведение даёт только
-            // смену рамки, и промахнуться по краю легко.
-            float lift = hover ? 6f : 0f;
-            Rect2 box = new(rect.Position - new GVector2(0f, lift), rect.Size);
-
-  DrawRect(box, GameMath.Argb(235, 14, 12, 22));
-            DrawRect(box, hover ? card.Color : Palette.PanelEdge, false, hover ? 2f : 1f);
-
-  // Цветная шапка: редкость читается раньше названия.
-  DrawRect(new Rect2(box.Position, new GVector2(box.Size.X, 5f)), card.Color);
-
-WrappedText(box.Position + new GVector2(24f, 26f), box.Size.X - 32f,
-        card.Name, Palette.Paper, 15);
-         WrappedText(box.Position + new GVector2(10f, 74f), box.Size.X - 20f,
-      card.Desc, GameMath.Fade(Palette.Paper, 0.85f), 12);
-
-        CenteredText(new GVector2(box.Position.X + box.Size.X * 0.5f, box.Position.Y + box.Size.Y - 18f),
-            card.RarityName, card.Color, 11);
-
-            // Номер: выбор делается и с клавиатуры, 1-3 быстрее мыши.
-            // Рисуется последним и в углу, чтобы не налезать на название -
-  // раньше цифра стояла поверх первой буквы.
-            Text(box.Position + new GVector2(8f, 22f), (_sim.Choices.IndexOf(card) + 1).ToString(),
-     hover ? Palette.Flow : Palette.PanelEdge, 13);
-}
+            int index = _sim.Choices.IndexOf(card);
+            float lift = index < 3 ? _lift[index] : 0;
+            Rect2 box = new(rect.Position - new GVector2(0, lift), rect.Size);
+            CursedUi.Frame(this, box, hover ? "slot-active" : "panel", 15);
+            DrawLine(box.Position + new GVector2(18, 9), box.Position + new GVector2(box.Size.X - 18, 9), card.Color, 2);
+            string key = TalentArt(card);
+            CursedUi.Image(this, new Rect2(box.Position + new GVector2(box.Size.X / 2 - 39, 24), new GVector2(78, 78)), "cursed/talent-" + key);
+            WrappedText(box.Position + new GVector2(19, 124), box.Size.X - 38, card.Name, CursedUi.Paper, 14);
+            DrawLine(box.Position + new GVector2(20, 144), box.Position + new GVector2(box.Size.X - 20, 144), new Color(.45f,.34f,.18f,.6f));
+            int descriptionSize = 11;
+            while (descriptionSize > 9 && Wrap(card.Desc, box.Size.X - 38, descriptionSize).Count * (descriptionSize + 4) > 100) descriptionSize--;
+            WrappedText(box.Position + new GVector2(19, 165), box.Size.X - 38, card.Desc, CursedUi.Paper, descriptionSize);
+            CenteredText(box.Position + new GVector2(box.Size.X * .5f, box.Size.Y - 19), card.RarityName, card.Color, 11);
+            Text(box.Position + new GVector2(14, 26), (index + 1).ToString("00"), CursedUi.Gold, 13);
+        }
 
         /// <summary>
         /// Текст с переносом по словам.
@@ -200,6 +192,20 @@ WrappedText(box.Position + new GVector2(24f, 26f), box.Size.X - 32f,
   /// Описания карт длинные, а карточка узкая: без переноса половина
         /// описания уезжала бы за край и обрезалась.
         /// </summary>
+        private static string TalentArt(CardDef card)
+        {
+            string name = card.Name.ToLowerInvariant();
+            if (name.Contains("кров") || name.Contains("голод") || name.Contains("жажд")) return "blood";
+            if (name.Contains("целит") || name.Contains("сердц") || name.Contains("живуч")) return "vitality";
+            if (name.Contains("барьер") || name.Contains("панцир") || name.Contains("защит")) return "armor";
+            if (name.Contains("крит") || name.Contains("золот")) return "critical";
+            if (name.Contains("скор") || name.Contains("рывок") || name.Contains("шаг")) return "agility";
+            if (card.Only == AetherSequence.Entities.PlayerClass.Archer) return "archery";
+            if (card.Only == AetherSequence.Entities.PlayerClass.Samurai) return "precision";
+            if (name.Contains("резон") || name.Contains("катализ") || name.Contains("руна")) return "resonance";
+            return card.Only == AetherSequence.Entities.PlayerClass.Mage ? "arcane" : "critical";
+        }
+
         private void WrappedText(GVector2 at, float width, string value, Color color, int size)
    {
    if (_font is null) return;

@@ -40,6 +40,8 @@ internal enum ProjectileStyle
 /// </summary>
 internal sealed class Projectile
 {
+    public string VisualKey = string.Empty;
+    public float VisualSize = 28;
     public Vector2 Pos;
     public Vector2 Vel;
     public Vector2 Aim;

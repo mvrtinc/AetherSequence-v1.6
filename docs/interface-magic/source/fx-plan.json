@@ -1,0 +1,425 @@
+{
+  "mode": "built-in image_gen",
+  "pages": [
+    {
+      "page": 1,
+      "rows": 8,
+      "spells": [
+        {
+          "combo": "F",
+          "name": "Искра огня",
+          "element": "Fire",
+          "kind": "Bolt",
+          "key": "c16-f"
+        },
+        {
+          "combo": "W",
+          "name": "Порыв ветра",
+          "element": "Wind",
+          "kind": "Cone",
+          "key": "c16-w"
+        },
+        {
+          "combo": "A",
+          "name": "Капля",
+          "element": "Water",
+          "kind": "Bolt",
+          "key": "c16-a"
+        },
+        {
+          "combo": "E",
+          "name": "Камешек",
+          "element": "Earth",
+          "kind": "Bolt",
+          "key": "c16-e"
+        },
+        {
+          "combo": "D",
+          "name": "Осколок тьмы",
+          "element": "Dark",
+          "kind": "Bolt",
+          "key": "c16-d"
+        },
+        {
+          "combo": "L",
+          "name": "Искра света",
+          "element": "Light",
+          "kind": "Bolt",
+          "key": "c16-l"
+        },
+        {
+          "combo": "FF",
+          "name": "Огненный снаряд",
+          "element": "Fire",
+          "kind": "Bolt",
+          "key": "c16-ff"
+        },
+        {
+          "combo": "FW",
+          "name": "Огненный порыв",
+          "element": "Fire",
+          "kind": "Cone",
+          "key": "c16-fw"
+        }
+      ],
+      "prompt": "Use case: stylized-concept. Asset type: production ANIMATED SPELL SPRITE ATLAS for a top-down dark fantasy pixel-art game, Cursed 16-bit style. Exactly FOUR columns by 8 rows, equal square cells, strict invisible grid. Each row is one distinct spell, its 4 animation frames LEFT TO RIGHT: gathered energy / developing shape / full release / dissipating fragments. For looping fields keep a coherent center and size, change spiral details. All frames fully INSIDE their cells, centered at same position, ample 15 percent clear padding, never touch adjacent cells. Genuine transparent background, no ground, no frames, no text, no labels, no letters, no characters. Richly detailed pixel clusters with deliberate hard edges and restrained luminous accents, crisp 16-bit game sprite art, beautiful hand-crafted ornament in energy shapes. No photographic smoke, no blurry generic colored balls. Projectiles and cones face RIGHT, beams horizontal, area spells seen directly TOP DOWN. Keep all four frames of a row identifiable as the same ability, naturally progressing with no cut off. Each row must have its own silhouette, materials and palette. Row order from TOP to BOTTOM:\n1. small jagged orange flame dart with white ember tip and forked smoky tail, facing RIGHT.\n2. translucent mint wind fan with three curling cutting ribbons, opening RIGHT.\n3. teardrop blue water missile with suspended droplets and luminous cyan tip, pointing RIGHT.\n4. irregular ochre flint shard with chipped planes and dust stream, flying RIGHT.\n5. violet obsidian sliver with tiny hooked smoke wisps and lavender cuts, pointing RIGHT.\n6. ivory four-point holy spark with long golden comet tail, pointing RIGHT.\n7. dense orange-red ember sphere with circling lava fragments and forked rear flame, facing RIGHT.\n8. wide amber flame fan with curled feather-like tongues, opening RIGHT.\n"
+    },
+    {
+      "page": 2,
+      "rows": 8,
+      "spells": [
+        {
+          "combo": "FA",
+          "name": "Плазменный плевок",
+          "element": "Fire",
+          "kind": "Bolt",
+          "key": "c16-fa"
+        },
+        {
+          "combo": "WW",
+          "name": "Ветровой клинок",
+          "element": "Wind",
+          "kind": "Bolt",
+          "key": "c16-ww"
+        },
+        {
+          "combo": "WA",
+          "name": "Ледяная игла",
+          "element": "Water",
+          "kind": "Bolt",
+          "key": "c16-wa"
+        },
+        {
+          "combo": "WE",
+          "name": "Песчаная струя",
+          "element": "Wind",
+          "kind": "Cone",
+          "key": "c16-we"
+        },
+        {
+          "combo": "AA",
+          "name": "Водяной шар",
+          "element": "Water",
+          "kind": "Bolt",
+          "key": "c16-aa"
+        },
+        {
+          "combo": "AE",
+          "name": "Грязевой снаряд",
+          "element": "Earth",
+          "kind": "Bolt",
+          "key": "c16-ae"
+        },
+        {
+          "combo": "EE",
+          "name": "Каменный молот",
+          "element": "Earth",
+          "kind": "Bolt",
+          "key": "c16-ee"
+        },
+        {
+          "combo": "DD",
+          "name": "Тёмный клинок",
+          "element": "Dark",
+          "kind": "Bolt",
+          "key": "c16-dd"
+        }
+      ],
+      "prompt": "Use case: stylized-concept. Asset type: production ANIMATED SPELL SPRITE ATLAS for a top-down dark fantasy pixel-art game, Cursed 16-bit style. Exactly FOUR columns by 8 rows, equal square cells, strict invisible grid. Each row is one distinct spell, its 4 animation frames LEFT TO RIGHT: gathered energy / developing shape / full release / dissipating fragments. For looping fields keep a coherent center and size, change spiral details. All frames fully INSIDE their cells, centered at same position, ample 15 percent clear padding, never touch adjacent cells. Genuine transparent background, no ground, no frames, no text, no labels, no letters, no characters. Richly detailed pixel clusters with deliberate hard edges and restrained luminous accents, crisp 16-bit game sprite art, beautiful hand-crafted ornament in energy shapes. No photographic smoke, no blurry generic colored balls. Projectiles and cones face RIGHT, beams horizontal, area spells seen directly TOP DOWN. Keep all four frames of a row identifiable as the same ability, naturally progressing with no cut off. Each row must have its own silhouette, materials and palette. Row order from TOP to BOTTOM:\n1. bright pink-orange liquid plasma glob with boiling blue-white fissures and viscous tail, flying RIGHT.\n2. razor-thin mint crescent blade with serrated airy afterimage, cutting RIGHT.\n3. long asymmetric crystalline ice needle, blue diamond facets and scattered frost, pointing RIGHT.\n4. ochre dusty cone with multiple tiny glass shards and sand waves, opening RIGHT.\n5. round cobalt water globe with a spiralling liquid rim and small suspended drops, travelling RIGHT.\n6. thick wet brown mud missile with green moss flecks and distinct chunky tail, flying RIGHT.\n7. massive floating stone hammer head, cracked basalt with golden glowing impact face, moving RIGHT.\n8. violet curved shadow blade with serrated black center and lavender vapor, pointing RIGHT.\n"
+    },
+    {
+      "page": 3,
+      "rows": 8,
+      "spells": [
+        {
+          "combo": "LL",
+          "name": "Световая стрела",
+          "element": "Light",
+          "kind": "Bolt",
+          "key": "c16-ll"
+        },
+        {
+          "combo": "FFF",
+          "name": "Огненный шар",
+          "element": "Fire",
+          "kind": "Bolt",
+          "key": "c16-fff"
+        },
+        {
+          "combo": "FWW",
+          "name": "Огненный вихрь",
+          "element": "Fire",
+          "kind": "Field",
+          "key": "c16-fww"
+        },
+        {
+          "combo": "WWW",
+          "name": "Циклон",
+          "element": "Wind",
+          "kind": "Nova",
+          "key": "c16-www"
+        },
+        {
+          "combo": "WAA",
+          "name": "Снежный вихрь",
+          "element": "Water",
+          "kind": "Field",
+          "key": "c16-waa"
+        },
+        {
+          "combo": "AAA",
+          "name": "Гидрошок",
+          "element": "Water",
+          "kind": "Nova",
+          "key": "c16-aaa"
+        },
+        {
+          "combo": "AAE",
+          "name": "Цунакремень",
+          "element": "Water",
+          "kind": "Cone",
+          "key": "c16-aae"
+        },
+        {
+          "combo": "EEE",
+          "name": "Землетрясение",
+          "element": "Earth",
+          "kind": "Nova",
+          "key": "c16-eee"
+        }
+      ],
+      "prompt": "Use case: stylized-concept. Asset type: production ANIMATED SPELL SPRITE ATLAS for a top-down dark fantasy pixel-art game, Cursed 16-bit style. Exactly FOUR columns by 8 rows, equal square cells, strict invisible grid. Each row is one distinct spell, its 4 animation frames LEFT TO RIGHT: gathered energy / developing shape / full release / dissipating fragments. For looping fields keep a coherent center and size, change spiral details. All frames fully INSIDE their cells, centered at same position, ample 15 percent clear padding, never touch adjacent cells. Genuine transparent background, no ground, no frames, no text, no labels, no letters, no characters. Richly detailed pixel clusters with deliberate hard edges and restrained luminous accents, crisp 16-bit game sprite art, beautiful hand-crafted ornament in energy shapes. No photographic smoke, no blurry generic colored balls. Projectiles and cones face RIGHT, beams horizontal, area spells seen directly TOP DOWN. Keep all four frames of a row identifiable as the same ability, naturally progressing with no cut off. Each row must have its own silhouette, materials and palette. Row order from TOP to BOTTOM:\n1. long ivory arrow of sacred light, forked gold fletching and diamond tip, pointing RIGHT.\n2. large rolling orange fireball with white-hot molten core and tapered flame tail, flying RIGHT.\n3. top-down red-orange FIRE WHIRLPOOL with three rotating tongues around dark center, rotating vortex.\n4. top-down mint CYCLONE shockwave with curling segmented air blades, expanding outward.\n5. top-down SNOW vortex with many angular cyan ice fragments around dark center, swirling.\n6. top-down HYDRO shock with translucent crashing blue wave crown and outward water spikes.\n7. wide WATER AND FLINT cone: blue rushing breakers carrying sharp basalt chunks, opening RIGHT.\n8. top-down EARTHQUAKE: branching ochre ground fissures and raised rock shards, no ground background.\n"
+    },
+    {
+      "page": 4,
+      "rows": 8,
+      "spells": [
+        {
+          "combo": "DDD",
+          "name": "Чёрная дыра",
+          "element": "Dark",
+          "kind": "Field",
+          "key": "c16-ddd"
+        },
+        {
+          "combo": "LLL",
+          "name": "Солнечная вспышка",
+          "element": "Light",
+          "kind": "Nova",
+          "key": "c16-lll"
+        },
+        {
+          "combo": "DAL",
+          "name": "Затмение",
+          "element": "Dark",
+          "kind": "Beam",
+          "key": "c16-dal"
+        },
+        {
+          "combo": "FAE",
+          "name": "Магма",
+          "element": "Fire",
+          "kind": "Nova",
+          "key": "c16-fae"
+        },
+        {
+          "combo": "FAD",
+          "name": "Адское пламя",
+          "element": "Dark",
+          "kind": "Bolt",
+          "key": "c16-fad"
+        },
+        {
+          "combo": "DDE",
+          "name": "Провал",
+          "element": "Dark",
+          "kind": "Field",
+          "key": "c16-dde"
+        },
+        {
+          "combo": "FFFF",
+          "name": "Метеоритный дождь",
+          "element": "Fire",
+          "kind": "Rain",
+          "key": "c16-ffff"
+        },
+        {
+          "combo": "WWWW",
+          "name": "Торнадо",
+          "element": "Wind",
+          "kind": "Field",
+          "key": "c16-wwww"
+        }
+      ],
+      "prompt": "Use case: stylized-concept. Asset type: production ANIMATED SPELL SPRITE ATLAS for a top-down dark fantasy pixel-art game, Cursed 16-bit style. Exactly FOUR columns by 8 rows, equal square cells, strict invisible grid. Each row is one distinct spell, its 4 animation frames LEFT TO RIGHT: gathered energy / developing shape / full release / dissipating fragments. For looping fields keep a coherent center and size, change spiral details. All frames fully INSIDE their cells, centered at same position, ample 15 percent clear padding, never touch adjacent cells. Genuine transparent background, no ground, no frames, no text, no labels, no letters, no characters. Richly detailed pixel clusters with deliberate hard edges and restrained luminous accents, crisp 16-bit game sprite art, beautiful hand-crafted ornament in energy shapes. No photographic smoke, no blurry generic colored balls. Projectiles and cones face RIGHT, beams horizontal, area spells seen directly TOP DOWN. Keep all four frames of a row identifiable as the same ability, naturally progressing with no cut off. Each row must have its own silhouette, materials and palette. Row order from TOP to BOTTOM:\n1. top-down BLACK HOLE: small pitch-dark aperture with asymmetrical violet accretion ring and inward filaments.\n2. top-down SOLAR FLASH: multi-point ivory starburst with ornate gold rays and hollow center.\n3. long thin horizontal ECLIPSE BEAM, violet-black braided core edged silver-gold, travels RIGHT.\n4. top-down MAGMA eruption: thick cracked red-orange molten crown with jagged basalt blocks.\n5. hellfire missile shaped like a jagged violet-orange flaming horn, narrow RIGHT tip.\n6. top-down COLLAPSE: irregular dark rocky fissure mouth with falling violet fragments and broken ochre slabs.\n7. vertical METEOR IMPACT: jagged burning iron chunk, long angled fiery falling streak then compact splash of orange embers.\n8. top-down TORNADO: spiralling green-white ribbons, concentric broken helix and orbiting dust.\n"
+    },
+    {
+      "page": 5,
+      "rows": 8,
+      "spells": [
+        {
+          "combo": "AAAA",
+          "name": "Прилив",
+          "element": "Water",
+          "kind": "Nova",
+          "key": "c16-aaaa"
+        },
+        {
+          "combo": "EEEE",
+          "name": "Тектонический удар",
+          "element": "Earth",
+          "kind": "Nova",
+          "key": "c16-eeee"
+        },
+        {
+          "combo": "DDDD",
+          "name": "Пустота",
+          "element": "Dark",
+          "kind": "Nova",
+          "key": "c16-dddd"
+        },
+        {
+          "combo": "LLLL",
+          "name": "Суждение",
+          "element": "Light",
+          "kind": "Rain",
+          "key": "c16-llll"
+        },
+        {
+          "combo": "FFWW",
+          "name": "Плазменный вихрь",
+          "element": "Fire",
+          "kind": "Field",
+          "key": "c16-ffww"
+        },
+        {
+          "combo": "AALL",
+          "name": "Ледяная кара",
+          "element": "Water",
+          "kind": "Beam",
+          "key": "c16-aall"
+        },
+        {
+          "combo": "Fire+Wind",
+          "name": "Огненное торнадо",
+          "element": "Fire",
+          "kind": "Field",
+          "key": "c16-fusion-fire-wind"
+        },
+        {
+          "combo": "Fire+Dark",
+          "name": "Адское пламя",
+          "element": "Fire",
+          "kind": "Bolt",
+          "key": "c16-fusion-fire-dark"
+        }
+      ],
+      "prompt": "Use case: stylized-concept. Asset type: production ANIMATED SPELL SPRITE ATLAS for a top-down dark fantasy pixel-art game, Cursed 16-bit style. Exactly FOUR columns by 8 rows, equal square cells, strict invisible grid. Each row is one distinct spell, its 4 animation frames LEFT TO RIGHT: gathered energy / developing shape / full release / dissipating fragments. For looping fields keep a coherent center and size, change spiral details. All frames fully INSIDE their cells, centered at same position, ample 15 percent clear padding, never touch adjacent cells. Genuine transparent background, no ground, no frames, no text, no labels, no letters, no characters. Richly detailed pixel clusters with deliberate hard edges and restrained luminous accents, crisp 16-bit game sprite art, beautiful hand-crafted ornament in energy shapes. No photographic smoke, no blurry generic colored balls. Projectiles and cones face RIGHT, beams horizontal, area spells seen directly TOP DOWN. Keep all four frames of a row identifiable as the same ability, naturally progressing with no cut off. Each row must have its own silhouette, materials and palette. Row order from TOP to BOTTOM:\n1. top-down TIDAL WAVE: layered broad cobalt curling wave ring, white foam crescents and transparent water.\n2. top-down TECTONIC IMPACT: huge angular basalt crown with branching golden fault lines and flying blocks.\n3. top-down VOID detonation: serrated black-purple star aperture bordered by outward lilac shards.\n4. vertical JUDGEMENT: thin ivory sword of sunlight descending into golden branching sparks.\n5. top-down PLASMA VORTEX: pink-orange braided spiral with white electric filaments and cyan sparks.\n6. long horizontal ICE JUDGEMENT BEAM: straight spear of faceted blue ice with white-gold rim, pointing RIGHT.\n7. top-down FIRE TORNADO fusion: tall spiral illusion with orange flaming wings wrapping mint wind ribbons, clearly different from simple fire vortex.\n8. hellfire fusion missile: three-pronged violet dragon-flame claw with molten orange core, flying RIGHT.\n"
+    },
+    {
+      "page": 6,
+      "rows": 8,
+      "spells": [
+        {
+          "combo": "Fire+Earth",
+          "name": "Магма-взрыв",
+          "element": "Fire",
+          "kind": "Nova",
+          "key": "c16-fusion-fire-earth"
+        },
+        {
+          "combo": "Fire+Water",
+          "name": "Взрыв пара",
+          "element": "Fire",
+          "kind": "Nova",
+          "key": "c16-fusion-fire-water"
+        },
+        {
+          "combo": "Fire+Light",
+          "name": "Священное пламя",
+          "element": "Fire",
+          "kind": "Beam",
+          "key": "c16-fusion-fire-light"
+        },
+        {
+          "combo": "Wind+Water",
+          "name": "Ледяная буря",
+          "element": "Wind",
+          "kind": "Field",
+          "key": "c16-fusion-wind-water"
+        },
+        {
+          "combo": "Wind+Earth",
+          "name": "Песчаная буря",
+          "element": "Wind",
+          "kind": "Cone",
+          "key": "c16-fusion-wind-earth"
+        },
+        {
+          "combo": "Wind+Dark",
+          "name": "Шёпот пустоты",
+          "element": "Wind",
+          "kind": "Bolt",
+          "key": "c16-fusion-wind-dark"
+        },
+        {
+          "combo": "Wind+Light",
+          "name": "Солнечный ветер",
+          "element": "Wind",
+          "kind": "Nova",
+          "key": "c16-fusion-wind-light"
+        },
+        {
+          "combo": "Water+Earth",
+          "name": "Грязевой вал",
+          "element": "Water",
+          "kind": "Cone",
+          "key": "c16-fusion-water-earth"
+        }
+      ],
+      "prompt": "Use case: stylized-concept. Asset type: production ANIMATED SPELL SPRITE ATLAS for a top-down dark fantasy pixel-art game, Cursed 16-bit style. Exactly FOUR columns by 8 rows, equal square cells, strict invisible grid. Each row is one distinct spell, its 4 animation frames LEFT TO RIGHT: gathered energy / developing shape / full release / dissipating fragments. For looping fields keep a coherent center and size, change spiral details. All frames fully INSIDE their cells, centered at same position, ample 15 percent clear padding, never touch adjacent cells. Genuine transparent background, no ground, no frames, no text, no labels, no letters, no characters. Richly detailed pixel clusters with deliberate hard edges and restrained luminous accents, crisp 16-bit game sprite art, beautiful hand-crafted ornament in energy shapes. No photographic smoke, no blurry generic colored balls. Projectiles and cones face RIGHT, beams horizontal, area spells seen directly TOP DOWN. Keep all four frames of a row identifiable as the same ability, naturally progressing with no cut off. Each row must have its own silhouette, materials and palette. Row order from TOP to BOTTOM:\n1. top-down MAGMA EXPLOSION fusion: obsidian cracked flower of lava blades with bright orange veins.\n2. top-down STEAM EXPLOSION fusion: broken pearly blue-white vapor crown with tiny red embers and droplets.\n3. long horizontal SACRED FIRE BEAM: golden lance wrapped in crimson fire feather tongues, pointing RIGHT.\n4. top-down ICE STORM fusion: turquoise wind spiral full of long white icicle blades, asymmetrical swirling.\n5. SAND STORM fusion: broad ochre fan of curling wind ribbons carrying serrated quartz, opening RIGHT.\n6. VOID WHISPER fusion missile: four wispy violet specter claws braided with pale mint streaks, flying RIGHT.\n7. top-down SOLAR WIND fusion: golden sun rays swept around mint cyclone curls, open readable center.\n8. MUD WALL fusion: wide irregular wedge of wet brown rocky waves with turquoise spray, opening RIGHT.\n"
+    },
+    {
+      "page": 7,
+      "rows": 5,
+      "spells": [
+        {
+          "combo": "Water+Dark",
+          "name": "Чёрный лёд",
+          "element": "Water",
+          "kind": "Rain",
+          "key": "c16-fusion-water-dark"
+        },
+        {
+          "combo": "Water+Light",
+          "name": "Святой прилив",
+          "element": "Water",
+          "kind": "Nova",
+          "key": "c16-fusion-water-light"
+        },
+        {
+          "combo": "Earth+Dark",
+          "name": "Бездна",
+          "element": "Earth",
+          "kind": "Field",
+          "key": "c16-fusion-earth-dark"
+        },
+        {
+          "combo": "Earth+Light",
+          "name": "Сияющий бастион",
+          "element": "Earth",
+          "kind": "Nova",
+          "key": "c16-fusion-earth-light"
+        },
+        {
+          "combo": "Dark+Light",
+          "name": "Затмение",
+          "element": "Dark",
+          "kind": "Beam",
+          "key": "c16-fusion-dark-light"
+        }
+      ],
+      "prompt": "Use case: stylized-concept. Asset type: production ANIMATED SPELL SPRITE ATLAS for a top-down dark fantasy pixel-art game, Cursed 16-bit style. Exactly FOUR columns by 5 rows, equal square cells, strict invisible grid. Each row is one distinct spell, its 4 animation frames LEFT TO RIGHT: gathered energy / developing shape / full release / dissipating fragments. For looping fields keep a coherent center and size, change spiral details. All frames fully INSIDE their cells, centered at same position, ample 15 percent clear padding, never touch adjacent cells. Genuine transparent background, no ground, no frames, no text, no labels, no letters, no characters. Richly detailed pixel clusters with deliberate hard edges and restrained luminous accents, crisp 16-bit game sprite art, beautiful hand-crafted ornament in energy shapes. No photographic smoke, no blurry generic colored balls. Projectiles and cones face RIGHT, beams horizontal, area spells seen directly TOP DOWN. Keep all four frames of a row identifiable as the same ability, naturally progressing with no cut off. Each row must have its own silhouette, materials and palette. Row order from TOP to BOTTOM:\n1. vertical BLACK ICE impact: deep indigo ice spear with violet lightning veins, splintering into angular shards.\n2. top-down HOLY TIDE fusion: blue water crown edged ivory-gold, healing droplets shaped like tiny stars.\n3. top-down ABYSS fusion: jagged ochre stone teeth around a violet bottomless maw with inward debris.\n4. top-down RADIANT BASTION fusion: geometric gold and ivory crystal shield crown with raised stone shards.\n5. long horizontal ULTIMATE ECLIPSE fusion beam: black-purple core surrounded by two braided silver-gold serpentine streams and jagged void wings, pointing RIGHT.\n"
+    }
+  ]
+}

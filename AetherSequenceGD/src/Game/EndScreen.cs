@@ -68,6 +68,16 @@ internal sealed partial class EndScreen : CanvasLayer
 
         _shown = true;
         IsOpen = true;
+        _settleFrames = 1;
+        _awaitKeyRelease = true;
+        _held.Clear();
+        foreach (Key key in new[] { Key.R, Key.Enter, Key.Space, Key.Escape })
+        {
+            if (Input.IsKeyPressed(key)) _held.Add(key);
+            UiInput.Consume(key);
+        }
+        _pointerDown = -1;
+        _panel.Visible = true;
 
         AudioSystem? audio = FindAudio();
         if (audio is not null)
@@ -81,6 +91,8 @@ internal sealed partial class EndScreen : CanvasLayer
     public void Close()
     {
         IsOpen = false;
+        _pointerDown = -1;
+        _panel.Visible = false;
     }
 
     /// <summary>
@@ -100,6 +112,19 @@ internal sealed partial class EndScreen : CanvasLayer
         if (!IsOpen) return;
 
   _panel.Show(Stats.Collect(_sim), _sim.State == GameState.Victory);
+        // Input.ParseInputEvent and native input can reach UiInput after Refresh.
+        // Drain the opening frame, then require release of any gameplay key.
+        if (_settleFrames > 0 || _awaitKeyRelease)
+        {
+            if (_settleFrames > 0) _settleFrames--;
+            else if (!ResultKeys.Any(k => Input.IsKeyPressed(k) || Input.IsPhysicalKeyPressed(k)))
+            {
+                _awaitKeyRelease = false;
+                _held.Clear();
+            }
+            foreach (Key key in ResultKeys) UiInput.Consume(key);
+            return;
+        }
 
 // Нажатия отслеживаются напрямую: встроенные ui_accept и ui_cancel на
    // этой машине срабатывали через раз, и экран выглядел сломанным.
@@ -122,6 +147,27 @@ internal sealed partial class EndScreen : CanvasLayer
     }
 
     /// <summary>Клавиши, зажатые в прошлом кадре.</summary>
+    private static readonly Key[] ResultKeys = { Key.R, Key.Enter, Key.Space, Key.Escape };
+    private int _settleFrames;
+    private bool _awaitKeyRelease;
+    private int _pointerDown = -1;
+    public override void _Input(InputEvent ev)
+    {
+        if (!IsOpen) return;
+        GVector2 pos;
+        if (ev is InputEventMouseMotion motion) pos = motion.Position / _panel.Scale;
+        else if (ev is InputEventMouseButton mouse) pos = mouse.Position / _panel.Scale;
+        else return;
+        int hit = new Rect2(322,448,230,34).HasPoint(pos) ? 0 : new Rect2(566,448,230,34).HasPoint(pos) ? 1 : -1;
+        if (ev is not InputEventMouseButton button || button.ButtonIndex != MouseButton.Left)
+        { _panel.Pointer(hit, _pointerDown); return; }
+        if (button.Pressed) { _pointerDown = hit; _panel.Pointer(hit, hit); return; }
+        int down = _pointerDown; _pointerDown = -1; _panel.Pointer(hit, -1);
+        if (hit < 0 || hit != down) return;
+        GetViewport().SetInputAsHandled();
+        if (hit == 0) _onRestart?.Invoke(); else _onMenu?.Invoke();
+    }
+
     private readonly HashSet<Key> _held = new();
 
     /// <summary>
@@ -249,6 +295,8 @@ private bool Pressed(Key key)
         private Font _font = default!;
         private Stats? _stats;
         private bool _won;
+        private int _hover = -1, _pressed = -1;
+        internal void Pointer(int hover, int pressed) { _hover = hover; _pressed = pressed; QueueRedraw(); }
 
         public override void _Ready()
         {
@@ -268,50 +316,38 @@ private bool Pressed(Key key)
 
 public override void _Draw()
      {
-    if (_stats is null) return;
-
-  // Затемнение чуть слабее, чем у меню: за ним видно пещеру, и это
-            // часть ощущения финала - забег только что закончился.
-            DrawRect(new Rect2(0f, 0f, 960f, 540f), GameMath.Argb(200, 8, 7, 14));
-
-        const float x = 330f;
-
-        // Панель подстраивается под длину таблицы. Новые строки итогов
-        // (урон, карты, рекорд, техника) удлинили её, и при неизменном
-        // шаге подсказки внизу уезжали на слоты колчана. Старт не
-        // двигается - заголовок тогда налезает на тёмный HUD сверху,
-        // и меняется только шаг, который реально не помещался.
-        bool longTable = _stats.Rows.Count > 8;
-   float y = 96f;
-        float rowStep = longTable ? 21f : 24f;
-        float hintGap = longTable ? 26f : 30f;
-
-      Color title = _won ? Palette.Gold : Palette.Health;
-        Text(_stats.Title, x, y, title, 34);
-   y += 30f;
-
-   Text(_stats.Subtitle, x, y, Palette.Muted, 13);
-      y += 48f;
-
-   // Две колонки: метка слева, значение справа. Таблица читается
-// взглядом сверху вниз, а не по строкам вперемешку.
-    const float labelX = x;
-        const float valueRight = x + 300f;
-
-        foreach ((string label, string value) in _stats.Rows)
-     {
-            Text(label, labelX, y, Palette.Muted, 13);
-
-    float w = _font.GetStringSize(value, HorizontalAlignment.Left, -1, 15).X;
-     Text(value, valueRight - w, y, Palette.Paper, 15);
-
-    y += rowStep;
-      }
-
-    y += hintGap;
-        Text("R или ВВОД - ЕЩЁ РАЗ", x, y, Palette.Flow, 13);
-      y += 22f;
-   Text("ESC - В МЕНЮ", x, y, Palette.Muted, 13);
+            if (_stats is null) return;
+            GVector2 view = GetViewport().GetVisibleRect().Size;
+            float fit = GameMath.UniformUiScale(view.X, view.Y);
+            Scale = GVector2.One * fit;
+            DrawRect(new Rect2(0,0,960,540), new Color(.02f,.025f,.035f,.98f));
+            CursedUi.Image(this, new Rect2(0,0,960,540), "gates/background", new Color(.2f,.22f,.24f,.5f));
+            CursedUi.Frame(this, new Rect2(142,36,676,462), edge:22);
+            Color accent = _won ? CursedUi.Gold : new Color(.8f,.25f,.25f);
+            float titleWidth = _font.GetStringSize(_stats.Title, fontSize:32).X;
+            Text(_stats.Title,480-titleWidth/2,85,accent,32);
+            float subWidth = _font.GetStringSize(_stats.Subtitle,fontSize:11).X;
+            Text(_stats.Subtitle,480-subWidth/2,111,CursedUi.Muted,11);
+            string cls = _stats.Rows[0].Value.ToUpperInvariant();
+            string hero = cls.Contains("САМУРАЙ") ? "samurai" : cls.Contains("МАГ") ? "mage" : "archer";
+            CursedUi.Image(this,new Rect2(158,180,190,190),"gates/"+hero+"_0",new Color(1,1,1,_won?1f:.7f));
+            CursedUi.Image(this,new Rect2(207,132,72,72),"cursed/icon-"+(_won?"light":"dark"));
+            DrawLine(new GVector2(358,137),new GVector2(358,423),new Color(.4f,.3f,.16f,.6f));
+            float y=153;
+            foreach ((string label,string value) in _stats.Rows)
+            {
+                DrawLine(new GVector2(383,y+8),new GVector2(783,y+8),new Color(.24f,.25f,.24f,.3f));
+                Text(label,386,y,CursedUi.Muted,11);
+                int size=13;
+                while(size>9 && _font.GetStringSize(value,fontSize:size).X>220)size--;
+                float width=_font.GetStringSize(value,fontSize:size).X;
+                Text(value,782-width,y,CursedUi.Paper,size);
+                y+=24;
+            }
+            CursedUi.Image(this,new Rect2(322,448 + (_pressed == 0 ? 1 : 0),230,34),"gates/button_" + (_pressed == 0 ? "pressed" : _hover == 0 ? "hover" : "normal"));
+            CursedUi.Image(this,new Rect2(566,448 + (_pressed == 1 ? 1 : 0),230,34),"gates/button_" + (_pressed == 1 ? "pressed" : _hover == 1 ? "hover" : "normal"));
+            Text("ЕЩЁ РАЗ  [R / ENTER]",347,469,CursedUi.Gold,11);
+            Text("В МЕНЮ  [ESC]",616,469,CursedUi.Paper,11);
         }
 
         private void Text(string s, float x, float y, Color c, int size)

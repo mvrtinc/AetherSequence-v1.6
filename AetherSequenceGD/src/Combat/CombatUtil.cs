@@ -83,20 +83,20 @@ internal static class CombatUtil
                 game.Effects.CastSpriteAt(p.Pos, sheet, def.Radius * 2.1f, 0.42f);
                 break;
             case SpellKind.Cone:
-                game.Effects.CastSpriteAt(p.Pos + aim * (def.Radius * 0.4f), sheet, def.Radius * 1.5f, 0.36f);
+                game.Effects.CastSpriteAt(p.Pos + aim * (def.Radius * 0.4f), sheet, def.Radius * 1.5f, 0.36f, p.AimAngle);
                 break;
             case SpellKind.Field:
-                game.Effects.CastSpriteAt(p.Pos + aim * 16f, sheet, def.Radius * 1.8f, 0.5f);
+                if (!sheet.StartsWith("c16-", StringComparison.Ordinal)) game.Effects.CastSpriteAt(p.Pos + aim * 16f, sheet, def.Radius * 1.8f, 0.5f);
                 break;
             case SpellKind.Beam:
-                game.Effects.CastSpriteAt(p.Pos, sheet, def.BeamWidth * 5.5f, 0.34f);
+                if (!sheet.StartsWith("c16-", StringComparison.Ordinal)) game.Effects.CastSpriteAt(p.Pos, sheet, def.BeamWidth * 5.5f, 0.34f);
                 break;
             case SpellKind.Bolt:
-                game.Effects.CastSpriteAt(origin, sheet, 46f, 0.3f);
+                game.Effects.CastSpriteAt(origin, sheet, 40f, 0.3f, p.AimAngle);
                 break;
             case SpellKind.Rain:
                 // У дождя анимация идёт в точку падения, а не в игрока.
-                game.Effects.CastSpriteAt(p.Pos, sheet, 64f, 0.32f);
+                if (!sheet.StartsWith("c16-", StringComparison.Ordinal)) game.Effects.CastSpriteAt(p.Pos, sheet, 64f, 0.32f);
                 break;
         }
 
@@ -112,6 +112,8 @@ internal static class CombatUtil
                     float a = p.AimAngle + t * def.Spread + game.Rng.Range(-0.04f, 0.04f);
                     Projectile pr = new()
                     {
+                        VisualKey = sheet,
+                        VisualSize = 24 + def.Score * 3,
                         Pos = origin + GameMath.FromAngle(a) * (i * 4f),
                         Vel = GameMath.FromAngle(a) * def.Speed,
                         Aim = GameMath.FromAngle(a),
@@ -150,8 +152,11 @@ internal static class CombatUtil
             case SpellKind.Nova:
             {
                 AreaDamage(game, p.Pos, def.Radius, damage, def.Color, def.Element, def.Knockback, def.Stun, def.Slow, def.Pull);
+                if (!sheet.StartsWith("c16-", StringComparison.Ordinal))
+                {
                 game.Effects.Ring(p.Pos, def.Radius, def.Color, 0.42f, 3f, true);
                 game.Effects.Ring(p.Pos, def.Radius * 0.65f, Godot.Colors.White, 0.28f, 2f);
+                }
                 game.Effects.Burst(p.Pos, def.Color, 40, def.Radius * 5.5f, 3f, 0.5f);
                 if (def.Heal > 0f) p.Heal(def.Heal);
                 break;
@@ -546,7 +551,7 @@ if (tech.Form == ArrowForm.Beacon)
 
         Vector2 perpendicular = side * (width * 0.5f);
         Vector2 end = origin + dir * length;
-        game.Effects.BeamFX(origin, end, perpendicular, def.Color, 0.28f);
+        game.Effects.BeamFX(origin, end, perpendicular, def.Color, 0.28f, def.SheetKey);
         for (int i = 0; i < 26; i++)
         {
             float t = i / 25f;

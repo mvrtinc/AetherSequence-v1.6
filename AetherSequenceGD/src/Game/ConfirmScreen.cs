@@ -62,6 +62,7 @@ internal sealed partial class ConfirmScreen : CanvasLayer
         _wasEnter = Input.IsKeyPressed(Key.Enter);
         _wasEscape = Input.IsKeyPressed(Key.Escape);
         IsOpen = true;
+        _pointerDown = -1;
         Visible = true;
 
         AudioHooks.UiSelect?.Invoke();
@@ -117,6 +118,25 @@ private void ReadInput()
         {
    Cancel();
         }
+    }
+
+    private int _pointerDown = -1;
+    public override void _Input(InputEvent ev)
+    {
+        if (!IsOpen) return;
+        Vector2 pos;
+        float fit = GameMath.UniformUiScale(GetViewport().GetVisibleRect().Size.X, GetViewport().GetVisibleRect().Size.Y);
+        if (ev is InputEventMouseMotion motion) pos = motion.Position / fit;
+        else if (ev is InputEventMouseButton mouse) pos = mouse.Position / fit;
+        else return;
+        int hit = new Rect2(404,236,152,22).HasPoint(pos) ? 0 : new Rect2(404,258,152,22).HasPoint(pos) ? 1 : -1;
+        if (hit >= 0) _row = hit;
+        if (ev is not InputEventMouseButton button || button.ButtonIndex != MouseButton.Left) return;
+        if (button.Pressed) { _pointerDown = hit; return; }
+        int down = _pointerDown; _pointerDown = -1;
+        if (hit < 0 || hit != down) return;
+        GetViewport().SetInputAsHandled();
+        if (hit == 0) Accept(); else Cancel();
     }
 
     private bool _wasEnter;
@@ -192,8 +212,7 @@ public void Configure(ConfirmScreen screen, int row)
         DrawRect(new Rect2(0f, 0f, ViewW, ViewH), GameMath.Argb(215, 6, 5, 10));
 
    Rect2 box = new(348f, 168f, 264f, 128f);
-            DrawRect(box, GameMath.Argb(245, 18, 15, 28));
-            DrawRect(box, Palette.PanelEdge, false, 1f);
+            CursedUi.Frame(this, box, edge: 14);
 
     Text("ВЫЙТИ В ГЛАВНОЕ МЕНЮ?", new GVector2(ViewW * 0.5f, 196f), Palette.Paper, 15);
          Text("ЗАБЕГ БУДЕТ ПОТЕРЯН", new GVector2(ViewW * 0.5f, 220f), Palette.Muted, 11);
@@ -207,12 +226,7 @@ public void Configure(ConfirmScreen screen, int row)
 float x = ViewW * 0.5f;
    float width = _font!.GetStringSize(label, HorizontalAlignment.Left, -1, 14).X;
 
-            Rect2 box = new(x - width * 0.5f - 12f, y - 15f, width + 24f, 22f);
-
-   if (selected)
-      {
-      DrawRect(box, GameMath.Argb(70, 216, 179, 74));
-    }
+            CursedUi.Image(this, new Rect2(404, y-14, 152, 22), "gates/button_" + (selected ? "hover" : "normal"));
 
   Text(label, new GVector2(x, y), selected ? Palette.Flow : Palette.Paper, 14);
         }

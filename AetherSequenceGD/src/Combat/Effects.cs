@@ -114,6 +114,7 @@ internal struct Telegraph
 /// </summary>
 internal sealed class MagicField
 {
+    public string Sheet = string.Empty;
     public bool Hostile;
     public Vector2 Pos;
 
@@ -139,6 +140,7 @@ internal sealed class MagicField
 /// <summary>След луча: короткая линия, которая гаснет за доли секунды.</summary>
 internal struct BeamFx
 {
+    public string? Sheet;
     public Vector2 Start;
     public Vector2 End;
     public Vector2 Perpendicular;
@@ -155,6 +157,7 @@ internal struct BeamFx
 /// </summary>
 internal sealed class CastSprite
 {
+    public float Rotation;
     public Vector2 Pos;
     public string Sheet = string.Empty;
     public float Size;
@@ -215,25 +218,27 @@ internal sealed class EffectSystem
     /// раньше. Это осознанно: лучше нет анимации, чем падение в середине
     /// боя из-за отсутствующего ассета.
     /// </summary>
-    public void CastSpriteAt(Vector2 pos, string sheet, float size, float life = 0.36f)
+    public void CastSpriteAt(Vector2 pos, string sheet, float size, float life = 0.36f, float rotation = 0f)
     {
         if (CastSprites.Count >= 48) return;
 
         CastSprites.Add(new CastSprite
         {
             Pos = pos,
+            Rotation = rotation,
             Sheet = sheet,
-            Size = size * CastSprite.SizeScale,
+            Size = size * (sheet.StartsWith("c16-", StringComparison.Ordinal) ? 1f : CastSprite.SizeScale),
             Age = 0f,
             Life = life,
         });
     }
 
-    public void BeamFX(Vector2 start, Vector2 end, Vector2 perpendicular, Color color, float life)
+    public void BeamFX(Vector2 start, Vector2 end, Vector2 perpendicular, Color color, float life, string? sheet = null)
     {
         Beams.Add(new BeamFx
         {
             Start = start,
+            Sheet = sheet,
             End = end,
             Perpendicular = perpendicular,
             Color = color,
@@ -542,6 +547,7 @@ public void Telegraph(Vector2 pos, float radius, float delay, Color color, float
     {
         MagicField f = new()
         {
+            Sheet = def.SheetKey,
             Hostile = hostile,
             Pos = pos,
             Radius = radius,
