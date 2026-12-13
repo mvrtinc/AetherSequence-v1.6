@@ -276,10 +276,10 @@ if (!Active || Texture is null) return;
                     0.45f + 0.5f * a * pulse);
 
                 GVector2 p = new(e.Pos.X - Camera.X, e.Pos.Y - Camera.Y);
-                ImageTexture? contour = CursedArt.Frame(CursedArt.EnemyKey(e), CursedArt.EnemyPose(e, Sim.Depth), true);
+                ImageTexture? contour = CursedArt.EnemyFrame(e, Sim.Depth, Sim.Player.Pos, true, out bool contourFlip);
                 if (contour is not null)
                 {
-                    DrawSetTransform(p, 0f, new GVector2(e.Flip ? -1f : 1f, 1f));
+                    DrawSetTransform(p, 0f, new GVector2(contourFlip ? -1f : 1f, 1f));
                     DrawTexture(contour, CursedArt.Anchor(contour), GameMath.Fade(Colors.White, a));
                     DrawSetTransform(GVector2.Zero);
                     continue;
@@ -364,10 +364,10 @@ if (_playerVeil is not null)
         if (_playerVeil is null || !_playerVeil.Active) return;
 
         Vector2 world = _sim.Player.Pos;
-        ImageTexture? drawn = CursedArt.Frame(CursedArt.HeroKey(_sim.Player.Class), CursedArt.HeroPose(_sim.Player, 999f));
+        ImageTexture? drawn = CursedArt.HeroFrame(_sim.Player, 999f, out bool drawnFlip);
         _playerVeil.Cursed = drawn is not null;
         _playerVeil.Texture = drawn ?? CharacterClasses.Body(_sim.Player.Class).Texture(CharacterClasses.BodyName(_sim.Player.Class));
-        _playerVeil.Flip = MathF.Cos(_sim.Player.AimAngle) < 0f;
+        _playerVeil.Flip = drawn is not null ? drawnFlip : MathF.Cos(_sim.Player.AimAngle) < 0f;
         _playerVeil.WorldPos = new GVector2(world.X - cam.X, world.Y - cam.Y);
    _playerVeil.QueueRedraw();
     }

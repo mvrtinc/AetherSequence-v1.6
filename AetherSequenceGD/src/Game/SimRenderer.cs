@@ -118,6 +118,7 @@ internal sealed partial class SimRenderer : Node2D
     {
         _game = game;
         SetupMagicArt();
+        SetupArrowArt();
         _font = ThemeDB.FallbackFont;
 
         _particles = new ParticleLayer { Name = "Particles", ZIndex = 40 };
@@ -258,7 +259,7 @@ private static ImageTexture? BossTexture(EnemyLogic e)
 
             bool echoOnly = _game.Player.Class == PlayerClass.Samurai;
             if (echoOnly && (e.Dead || e.EchoReveal <= 0f)) continue;
-            ImageTexture? drawn = CursedArt.Frame(CursedArt.EnemyKey(e), CursedArt.EnemyPose(e, _game.Depth), echoOnly);
+            ImageTexture? drawn = CursedArt.EnemyFrame(e, _game.Depth, _game.Player.Pos, echoOnly, out bool drawnFlip);
             // У Самурая контур рисует EchoVeil над темнотой; тело не раскрывается даже у чужого света.
             if (echoOnly && drawn is not null) continue;
             ImageTexture? tex = drawn ?? (e.IsBoss ? BossTexture(e) : EnemyTexture(e));
@@ -269,7 +270,7 @@ private static ImageTexture? BossTexture(EnemyLogic e)
             node.Texture = tex;
             node.Position = GameMath.ToGodot(e.Pos);
             node.Offset = drawn is not null ? CursedArt.Anchor(tex) : new GVector2(-tex.GetWidth() * 0.5f, -tex.GetHeight() * 0.5f);
-            node.FlipH = e.Flip;
+            node.FlipH = drawn is not null ? drawnFlip : e.Flip;
             node.Scale = drawn is not null ? GVector2.One : new GVector2(e.Scale, e.Scale);
 
             // Появление из тьмы и смерть: пока идёт спавн, враг
@@ -331,6 +332,19 @@ private static ImageTexture? BossTexture(EnemyLogic e)
             }
 
 Sprite2D bolt = _projectilePool[used++];
+            ImageTexture? arrowFrame = pr.IsArrow ? ArrowSheets.Frame(pr.Element, "flight", VisualTimeline.Loop(pr.Age, 4, 12)) : null;
+            if (arrowFrame is not null)
+            {
+                bolt.Visible = true; bolt.Texture = arrowFrame;
+                bolt.Material = pr.Hostile ? null : _magicMaterial;
+                bolt.Position = GameMath.ToGodot(pr.Pos);
+                bolt.Offset = new GVector2(-40, -12);
+                bolt.Scale = ArrowSheets.Shape(pr.ArrowForm);
+                bolt.Modulate = new Color(1, 1, 1, pr.ArrowForm == ArrowForm.Phantom ? .8f : 1);
+                bolt.Rotation = pr.Vel.LengthSquared() > .001f ? GameMath.AngleOf(pr.Vel) : 0;
+                continue;
+            }
+
             var magic = pr.VisualKey.Length > 0 ? SpellSheets.Frame(pr.VisualKey, .25f + .25f * ((int)(pr.Age * 10) % 2)) : null;
             bolt.Material = magic is not null ? _magicMaterial : null;
             if (magic is not null && !pr.IsArrow)
@@ -817,7 +831,7 @@ float a = f.Angle + i * GameMath.Tau / 3f;
             bool trap = z.Form == ArrowForm.Trap;
             Color tint = GameMath.Fade(z.Tint, fade * (trap && !z.Armed ? 0.35f : 0.8f));
 
-            DrawCircle(p, z.Radius, GameMath.Fade(z.Tint, fade * 0.14f));
+            if (ArrowSheets.Frame(z.Element, "impact", 0) is null) DrawCircle(p, z.Radius, GameMath.Fade(z.Tint, fade * 0.14f));
     DrawArc(p, z.Radius, 0f, Mathf.Tau, 28, tint, trap ? 1f : 2f);
 
       if (trap)
@@ -827,13 +841,13 @@ float a = f.Angle + i * GameMath.Tau / 3f;
     // Дуга показывает, сколько осталось до взвода.
         float k = 1f - GameMath.Clamp01(z.ArmDelay / 0.35f);
   DrawArc(p, z.Radius * 0.6f, 0f, Mathf.Tau * k, 16, tint, 1.5f);
-         return;
+         continue;
        }
 
       // Взведённая ловушка мигает: она сработает в любой момент.
   float blink = 0.5f + 0.5f * MathF.Sin(t * 12f + z.Wave);
        DrawArc(p, z.Radius * 0.85f, 0f, Mathf.Tau, 24, GameMath.Fade(z.Tint, blink * fade), 1.5f);
-  return;
+  continue;
    }
 
   // Поле «РАЗЛОМ»: воронка закручивается вокруг центра.
@@ -858,6 +872,7 @@ float a = f.Angle + i * GameMath.Tau / 3f;
     {
         foreach (ArrowMark m in _game.Player.Marks.Marks)
         {
+            if (ArrowSheets.Frame(m.Owner, "impact", 0) is not null) continue;
             float life = m.Life01;
             GVector2 p = GameMath.ToGodot(m.Pos);
 

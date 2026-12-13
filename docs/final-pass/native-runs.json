@@ -1,0 +1,71 @@
+[
+  {
+    "cls": "mage",
+    "exit": 0,
+    "result": {
+      "cls": "Mage",
+      "seed": 1234,
+      "state": "Victory",
+      "Depth": 15,
+      "Kills": 248,
+      "Score": 11164,
+      "DamageDealt": 27740.791,
+      "UpgradesTaken": 21,
+      "Elapsed": 725.0407,
+      "hp": 250,
+      "remaining": 0,
+      "frames": 44108,
+      "measuredFrames": 44048,
+      "avgFps": 139.35309113083377,
+      "p95Ms": 11.231999999949949,
+      "wallSeconds": 318.3082114,
+      "caveat": "input-only pilot with omniscient navigation; no stat overrides; wall-clock timings; headless FPS does not measure rendering performance"
+    }
+  },
+  {
+    "cls": "archer",
+    "exit": 0,
+    "result": {
+      "cls": "Archer",
+      "seed": 1234,
+      "state": "Victory",
+      "Depth": 15,
+      "Kills": 247,
+      "Score": 9147,
+      "DamageDealt": 27326.979,
+      "UpgradesTaken": 17,
+      "Elapsed": 471.5451,
+      "hp": 168,
+      "remaining": 0,
+      "frames": 28864,
+      "measuredFrames": 28804,
+      "avgFps": 125.0387456672158,
+      "p95Ms": 12.498099999987744,
+      "wallSeconds": 232.024971,
+      "caveat": "input-only pilot with omniscient navigation; no stat overrides; wall-clock timings; headless FPS does not measure rendering performance"
+    }
+  },
+  {
+    "cls": "samurai",
+    "exit": 0,
+    "result": {
+      "cls": "Samurai",
+      "seed": 1234,
+      "state": "Victory",
+      "Depth": 15,
+      "Kills": 227,
+      "Score": 8562,
+      "DamageDealt": 24557.6,
+      "UpgradesTaken": 23,
+      "Elapsed": 341.55713,
+      "hp": 229,
+      "remaining": 0,
+      "frames": 21022,
+      "measuredFrames": 20962,
+      "avgFps": 161.20235826545849,
+      "p95Ms": 9.09630000001016,
+      "wallSeconds": 131.515156,
+      "caveat": "input-only pilot with omniscient navigation; no stat overrides; wall-clock timings; headless FPS does not measure rendering performance"
+    }
+  }
+]

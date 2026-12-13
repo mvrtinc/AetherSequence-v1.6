@@ -1,0 +1,1098 @@
+{
+  "cards": 51,
+  "applications": 81,
+  "ineffective": [],
+  "rows": [
+    {
+      "cls": "Mage",
+      "card": "Живучесть",
+      "description": "+35 к максимуму здоровья",
+      "changes": {
+        "Hp": {
+          "before": "80",
+          "after": "115"
+        },
+        "MaxHp": {
+          "before": "120",
+          "after": "155"
+        }
+      }
+    },
+    {
+      "cls": "Mage",
+      "card": "Глубокий колодец",
+      "description": "+25 к максимуму маны",
+      "changes": {
+        "Mana": {
+          "before": "100",
+          "after": "125"
+        },
+        "MaxMana": {
+          "before": "100",
+          "after": "125"
+        }
+      }
+    },
+    {
+      "cls": "Mage",
+      "card": "Быстрый поток",
+      "description": "+3 к восстановлению маны в секунду",
+      "changes": {
+        "ManaRegen": {
+          "before": "18",
+          "after": "21"
+        }
+      }
+    },
+    {
+      "cls": "Mage",
+      "card": "Огненное сердце",
+      "description": "+25% к урону всех атак",
+      "changes": {
+        "DamageMul": {
+          "before": "1",
+          "after": "1.25"
+        },
+        "DamageMultiplier": {
+          "before": "1",
+          "after": "1.25"
+        }
+      }
+    },
+    {
+      "cls": "Mage",
+      "card": "Ученик мастера",
+      "description": "+20% получаемого опыта",
+      "changes": {
+        "XpMul": {
+          "before": "1",
+          "after": "1.2"
+        }
+      }
+    },
+    {
+      "cls": "Mage",
+      "card": "Целитель",
+      "description": "Немедленно восстановить 45 здоровья",
+      "changes": {
+        "Hp": {
+          "before": "80",
+          "after": "120"
+        }
+      }
+    },
+    {
+      "cls": "Mage",
+      "card": "Лёгкий рывок",
+      "description": "-18% к перезарядке рывка",
+      "changes": {
+        "DashCooldown": {
+          "before": "0.52",
+          "after": "0.42639998"
+        }
+      }
+    },
+    {
+      "cls": "Mage",
+      "card": "Кровавый ритуал",
+      "description": "Убийства восстанавливают 2.5 маны",
+      "changes": {
+        "ManaOnKill": {
+          "before": "1.2",
+          "after": "3.7"
+        }
+      }
+    },
+    {
+      "cls": "Mage",
+      "card": "Стеклянный шар",
+      "description": "+45% урона всех атак, но -22 здоровья",
+      "changes": {
+        "MaxHp": {
+          "before": "120",
+          "after": "98"
+        },
+        "DamageMul": {
+          "before": "1",
+          "after": "1.45"
+        },
+        "DamageMultiplier": {
+          "before": "1",
+          "after": "1.45"
+        }
+      }
+    },
+    {
+      "cls": "Mage",
+      "card": "Скупой маг",
+      "description": "-9% к стоимости заклинаний",
+      "changes": {
+        "CostMul": {
+          "before": "1",
+          "after": "0.90999997"
+        }
+      }
+    },
+    {
+      "cls": "Mage",
+      "card": "Дыхание эфира",
+      "description": "Рывок возвращает 5 маны",
+      "changes": {
+        "ManaOnDash": {
+          "before": "3",
+          "after": "8"
+        }
+      }
+    },
+    {
+      "cls": "Mage",
+      "card": "Резонанс",
+      "description": "Окно смешивания стихий +0.22с",
+      "changes": {
+        "Buffer.Window": {
+          "before": "0.55",
+          "after": "0.77"
+        }
+      }
+    },
+    {
+      "cls": "Mage",
+      "card": "Руна Земли",
+      "description": "Открывает стихию Земли (клавиша 4)",
+      "changes": {
+        "RuneUnlocked": {
+          "before": "True,True,True,False,True,False",
+          "after": "True,True,True,True,True,False"
+        },
+        "UnlockedCount": {
+          "before": "4",
+          "after": "5"
+        }
+      }
+    },
+    {
+      "cls": "Mage",
+      "card": "Двойной залп",
+      "description": "Снарядные заклинания выпускают +1 снаряд",
+      "changes": {
+        "ExtraBolts": {
+          "before": "0",
+          "after": "1"
+        }
+      }
+    },
+    {
+      "cls": "Mage",
+      "card": "Критический поток",
+      "description": "+12% шанса критического удара (x2 урона)",
+      "changes": {
+        "CritChance": {
+          "before": "0.05",
+          "after": "0.17"
+        },
+        "TotalCritChance": {
+          "before": "0.05",
+          "after": "0.17"
+        }
+      }
+    },
+    {
+      "cls": "Mage",
+      "card": "Вампиризм",
+      "description": "Восстанавливает 5% здоровья от урона",
+      "changes": {
+        "Lifesteal": {
+          "before": "0",
+          "after": "0.05"
+        }
+      }
+    },
+    {
+      "cls": "Mage",
+      "card": "Магический барьер",
+      "description": "-15% получаемого урона",
+      "changes": {
+        "DamageTakenMul": {
+          "before": "1",
+          "after": "0.85"
+        }
+      }
+    },
+    {
+      "cls": "Mage",
+      "card": "Катализатор",
+      "description": "+45% урона резонансных фузий",
+      "changes": {
+        "FusionDamageMul": {
+          "before": "1",
+          "after": "1.45"
+        }
+      }
+    },
+    {
+      "cls": "Mage",
+      "card": "Тёмная аура",
+      "description": "Враги в радиусе 40 получают 7 урона в секунду",
+      "changes": {
+        "BurnAura": {
+          "before": "0",
+          "after": "7"
+        },
+        "BurnAuraRadius": {
+          "before": "34",
+          "after": "40"
+        }
+      }
+    },
+    {
+      "cls": "Mage",
+      "card": "Фазовый шаг",
+      "description": "-30% перезарядка рывка, рывок дешевле",
+      "changes": {
+        "DashCooldown": {
+          "before": "0.52",
+          "after": "0.364"
+        },
+        "DashCost": {
+          "before": "4",
+          "after": "2.5"
+        }
+      }
+    },
+    {
+      "cls": "Mage",
+      "card": "Жажда силы",
+      "description": "+7 маны в секунду, -15 к максимуму маны",
+      "changes": {
+        "Mana": {
+          "before": "100",
+          "after": "85"
+        },
+        "MaxMana": {
+          "before": "100",
+          "after": "85"
+        },
+        "ManaRegen": {
+          "before": "18",
+          "after": "25"
+        }
+      }
+    },
+    {
+      "cls": "Mage",
+      "card": "Точность",
+      "description": "+35% к урону всех атак",
+      "changes": {
+        "DamageMul": {
+          "before": "1",
+          "after": "1.35"
+        },
+        "DamageMultiplier": {
+          "before": "1",
+          "after": "1.35"
+        }
+      }
+    },
+    {
+      "cls": "Mage",
+      "card": "Руна Света",
+      "description": "Открывает стихию Света (клавиша 6)",
+      "changes": {
+        "RuneUnlocked": {
+          "before": "True,True,True,False,True,False",
+          "after": "True,True,True,False,True,True"
+        },
+        "UnlockedCount": {
+          "before": "4",
+          "after": "5"
+        }
+      }
+    },
+    {
+      "cls": "Mage",
+      "card": "Сердце Аэтера",
+      "description": "Восполняет ману, +20 к её максимуму",
+      "changes": {
+        "Mana": {
+          "before": "100",
+          "after": "120"
+        },
+        "MaxMana": {
+          "before": "100",
+          "after": "120"
+        }
+      }
+    },
+    {
+      "cls": "Mage",
+      "card": "Мастер резонанса",
+      "description": "+0.35с окна фузий и +30% их урона",
+      "changes": {
+        "FusionDamageMul": {
+          "before": "1",
+          "after": "1.3"
+        },
+        "Buffer.Window": {
+          "before": "0.55",
+          "after": "0.9"
+        }
+      }
+    },
+    {
+      "cls": "Mage",
+      "card": "Голодание",
+      "description": "+20% урона, +40 маны, -3 реген маны",
+      "changes": {
+        "Mana": {
+          "before": "100",
+          "after": "140"
+        },
+        "MaxMana": {
+          "before": "100",
+          "after": "140"
+        },
+        "ManaRegen": {
+          "before": "18",
+          "after": "15"
+        },
+        "DamageMul": {
+          "before": "1",
+          "after": "1.2"
+        },
+        "DamageMultiplier": {
+          "before": "1",
+          "after": "1.2"
+        }
+      }
+    },
+    {
+      "cls": "Mage",
+      "card": "Абсолютная воля",
+      "description": "-25% получаемого урона, +25 здоровья",
+      "changes": {
+        "Hp": {
+          "before": "80",
+          "after": "105"
+        },
+        "MaxHp": {
+          "before": "120",
+          "after": "145"
+        },
+        "DamageTakenMul": {
+          "before": "1",
+          "after": "0.75"
+        }
+      }
+    },
+    {
+      "cls": "Mage",
+      "card": "Скорострельность",
+      "description": "-40% к перезарядке рывка",
+      "changes": {
+        "SpellCooldownMul": {
+          "before": "1",
+          "after": "0.6"
+        }
+      }
+    },
+    {
+      "cls": "Mage",
+      "card": "Второе сердце",
+      "description": "+60 к максимуму здоровья",
+      "changes": {
+        "Hp": {
+          "before": "80",
+          "after": "180"
+        },
+        "MaxHp": {
+          "before": "120",
+          "after": "180"
+        }
+      }
+    },
+    {
+      "cls": "Archer",
+      "card": "Живучесть",
+      "description": "+35 к максимуму здоровья",
+      "changes": {
+        "Hp": {
+          "before": "68",
+          "after": "103"
+        },
+        "MaxHp": {
+          "before": "108",
+          "after": "143"
+        }
+      }
+    },
+    {
+      "cls": "Archer",
+      "card": "Огненное сердце",
+      "description": "+25% к урону всех атак",
+      "changes": {
+        "DamageMul": {
+          "before": "1",
+          "after": "1.25"
+        },
+        "DamageMultiplier": {
+          "before": "1",
+          "after": "1.25"
+        }
+      }
+    },
+    {
+      "cls": "Archer",
+      "card": "Ученик мастера",
+      "description": "+20% получаемого опыта",
+      "changes": {
+        "XpMul": {
+          "before": "1",
+          "after": "1.2"
+        }
+      }
+    },
+    {
+      "cls": "Archer",
+      "card": "Целитель",
+      "description": "Немедленно восстановить 45 здоровья",
+      "changes": {
+        "Hp": {
+          "before": "68",
+          "after": "108"
+        }
+      }
+    },
+    {
+      "cls": "Archer",
+      "card": "Лёгкий рывок",
+      "description": "-18% к перезарядке рывка",
+      "changes": {
+        "DashCooldown": {
+          "before": "0.4",
+          "after": "0.328"
+        }
+      }
+    },
+    {
+      "cls": "Archer",
+      "card": "Стеклянный шар",
+      "description": "+45% урона всех атак, но -22 здоровья",
+      "changes": {
+        "MaxHp": {
+          "before": "108",
+          "after": "86"
+        },
+        "DamageMul": {
+          "before": "1",
+          "after": "1.45"
+        },
+        "DamageMultiplier": {
+          "before": "1",
+          "after": "1.45"
+        }
+      }
+    },
+    {
+      "cls": "Archer",
+      "card": "Критический поток",
+      "description": "+12% шанса критического удара (x2 урона)",
+      "changes": {
+        "CritChance": {
+          "before": "0.14",
+          "after": "0.26"
+        },
+        "TotalCritChance": {
+          "before": "0.14",
+          "after": "0.26"
+        }
+      }
+    },
+    {
+      "cls": "Archer",
+      "card": "Вампиризм",
+      "description": "Восстанавливает 5% здоровья от урона",
+      "changes": {
+        "Lifesteal": {
+          "before": "0",
+          "after": "0.05"
+        }
+      }
+    },
+    {
+      "cls": "Archer",
+      "card": "Магический барьер",
+      "description": "-15% получаемого урона",
+      "changes": {
+        "DamageTakenMul": {
+          "before": "1",
+          "after": "0.85"
+        }
+      }
+    },
+    {
+      "cls": "Archer",
+      "card": "Тёмная аура",
+      "description": "Враги в радиусе 40 получают 7 урона в секунду",
+      "changes": {
+        "BurnAura": {
+          "before": "0",
+          "after": "7"
+        },
+        "BurnAuraRadius": {
+          "before": "34",
+          "after": "40"
+        }
+      }
+    },
+    {
+      "cls": "Archer",
+      "card": "Фазовый шаг",
+      "description": "-30% перезарядка рывка, рывок дешевле",
+      "changes": {
+        "DashCooldown": {
+          "before": "0.4",
+          "after": "0.28"
+        },
+        "DashCost": {
+          "before": "4",
+          "after": "2.5"
+        }
+      }
+    },
+    {
+      "cls": "Archer",
+      "card": "Точность",
+      "description": "+35% к урону всех атак",
+      "changes": {
+        "DamageMul": {
+          "before": "1",
+          "after": "1.35"
+        },
+        "DamageMultiplier": {
+          "before": "1",
+          "after": "1.35"
+        }
+      }
+    },
+    {
+      "cls": "Archer",
+      "card": "Абсолютная воля",
+      "description": "-25% получаемого урона, +25 здоровья",
+      "changes": {
+        "Hp": {
+          "before": "68",
+          "after": "93"
+        },
+        "MaxHp": {
+          "before": "108",
+          "after": "133"
+        },
+        "DamageTakenMul": {
+          "before": "1",
+          "after": "0.75"
+        }
+      }
+    },
+    {
+      "cls": "Archer",
+      "card": "Скорострельность",
+      "description": "-40% к перезарядке рывка",
+      "changes": {
+        "SpellCooldownMul": {
+          "before": "1",
+          "after": "0.6"
+        }
+      }
+    },
+    {
+      "cls": "Archer",
+      "card": "Второе сердце",
+      "description": "+60 к максимуму здоровья",
+      "changes": {
+        "Hp": {
+          "before": "68",
+          "after": "168"
+        },
+        "MaxHp": {
+          "before": "108",
+          "after": "168"
+        }
+      }
+    },
+    {
+      "cls": "Archer",
+      "card": "Точная рука",
+      "description": "+18% урона стрел",
+      "changes": {
+        "DamageMul": {
+          "before": "1",
+          "after": "1.1800001"
+        },
+        "DamageMultiplier": {
+          "before": "1",
+          "after": "1.1800001"
+        }
+      }
+    },
+    {
+      "cls": "Archer",
+      "card": "Короткий натяг",
+      "description": "+20% урона быстрых тапов",
+      "changes": {
+        "TapDamageBonus": {
+          "before": "0",
+          "after": "0.2"
+        }
+      }
+    },
+    {
+      "cls": "Archer",
+      "card": "Прочный лук",
+      "description": "Стрелы пробивают на одну цель больше",
+      "changes": {
+        "ArrowPierceAdd": {
+          "before": "0",
+          "after": "1"
+        }
+      }
+    },
+    {
+      "cls": "Archer",
+      "card": "Глубокий колчан",
+      "description": "+20 к максимуму натяжения",
+      "changes": {
+        "TensionMaxBonus": {
+          "before": "0",
+          "after": "20"
+        },
+        "TensionMax": {
+          "before": "100",
+          "after": "120"
+        }
+      }
+    },
+    {
+      "cls": "Archer",
+      "card": "Длинная тетива",
+      "description": "+25% дальности выстрелов",
+      "changes": {
+        "ArrowRangeMul": {
+          "before": "1",
+          "after": "1.25"
+        }
+      }
+    },
+    {
+      "cls": "Archer",
+      "card": "Вечная тетива",
+      "description": "-15% к расходу натяжения (минимум 50%)",
+      "changes": {
+        "TensionCostMul": {
+          "before": "1",
+          "after": "0.85"
+        }
+      }
+    },
+    {
+      "cls": "Archer",
+      "card": "Острый слух",
+      "description": "+45% получаемого фокуса",
+      "changes": {
+        "FocusGainMul": {
+          "before": "1",
+          "after": "1.45"
+        }
+      }
+    },
+    {
+      "cls": "Archer",
+      "card": "Живучий след",
+      "description": "Следы от рун живут дольше и жгут сильнее",
+      "changes": {
+        "MarkPowerMul": {
+          "before": "1",
+          "after": "1.4"
+        }
+      }
+    },
+    {
+      "cls": "Archer",
+      "card": "Меткий глаз",
+      "description": "+30% бонуса за дальность",
+      "changes": {
+        "RangeBonusAdd": {
+          "before": "0",
+          "after": "0.3"
+        }
+      }
+    },
+    {
+      "cls": "Archer",
+      "card": "Золотая струна",
+      "description": "Идеальный выстрел всегда идёт с критом",
+      "changes": {
+        "PerfectCritAlways": {
+          "before": "False",
+          "after": "True"
+        }
+      }
+    },
+    {
+      "cls": "Archer",
+      "card": "Колчан теней",
+      "description": "Цепные приёмы перескакивают на две цели больше",
+      "changes": {
+        "ChainAdd": {
+          "before": "0",
+          "after": "2"
+        }
+      }
+    },
+    {
+      "cls": "Archer",
+      "card": "Пепел и угли",
+      "description": "+70% урона фьюзий и следов",
+      "changes": {
+        "MarkPowerMul": {
+          "before": "1",
+          "after": "1.7"
+        }
+      }
+    },
+    {
+      "cls": "Archer",
+      "card": "Бесконечная нить",
+      "description": "Фокус не тратится, а растёт сам",
+      "changes": {
+        "FocusRegen": {
+          "before": "0",
+          "after": "7"
+        },
+        "FocusCostMul": {
+          "before": "1",
+          "after": "0"
+        }
+      }
+    },
+    {
+      "cls": "Archer",
+      "card": "Раскалённый пробой",
+      "description": "ПРОБОЙ оставляет огненный след по пути полёта",
+      "changes": {
+        "PierceFireTrail": {
+          "before": "False",
+          "after": "True"
+        }
+      }
+    },
+    {
+      "cls": "Archer",
+      "card": "Щедрый залп",
+      "description": "ЗАЛП выпускает +1 стрелу, натяжение дороже",
+      "changes": {
+        "VolleyCountAdd": {
+          "before": "0",
+          "after": "1"
+        },
+        "VolleyCostMul": {
+          "before": "1",
+          "after": "1.5"
+        }
+      }
+    },
+    {
+      "cls": "Archer",
+      "card": "Добивание",
+      "description": "БЫСТРЫЙ наносит +50% урона целям ниже 35% здоровья",
+      "changes": {
+        "QuickFinish": {
+          "before": "False",
+          "after": "True"
+        }
+      }
+    },
+    {
+      "cls": "Samurai",
+      "card": "Живучесть",
+      "description": "+35 к максимуму здоровья",
+      "changes": {
+        "Hp": {
+          "before": "84",
+          "after": "119"
+        },
+        "MaxHp": {
+          "before": "124",
+          "after": "159"
+        }
+      }
+    },
+    {
+      "cls": "Samurai",
+      "card": "Огненное сердце",
+      "description": "+25% к урону всех атак",
+      "changes": {
+        "DamageMul": {
+          "before": "1",
+          "after": "1.25"
+        },
+        "DamageMultiplier": {
+          "before": "1",
+          "after": "1.25"
+        }
+      }
+    },
+    {
+      "cls": "Samurai",
+      "card": "Ученик мастера",
+      "description": "+20% получаемого опыта",
+      "changes": {
+        "XpMul": {
+          "before": "1",
+          "after": "1.2"
+        }
+      }
+    },
+    {
+      "cls": "Samurai",
+      "card": "Целитель",
+      "description": "Немедленно восстановить 45 здоровья",
+      "changes": {
+        "Hp": {
+          "before": "84",
+          "after": "124"
+        }
+      }
+    },
+    {
+      "cls": "Samurai",
+      "card": "Лёгкий рывок",
+      "description": "-18% к перезарядке рывка",
+      "changes": {
+        "DashCooldown": {
+          "before": "0.4",
+          "after": "0.328"
+        }
+      }
+    },
+    {
+      "cls": "Samurai",
+      "card": "Стеклянный шар",
+      "description": "+45% урона всех атак, но -22 здоровья",
+      "changes": {
+        "MaxHp": {
+          "before": "124",
+          "after": "102"
+        },
+        "DamageMul": {
+          "before": "1",
+          "after": "1.45"
+        },
+        "DamageMultiplier": {
+          "before": "1",
+          "after": "1.45"
+        }
+      }
+    },
+    {
+      "cls": "Samurai",
+      "card": "Критический поток",
+      "description": "+12% шанса критического удара (x2 урона)",
+      "changes": {
+        "CritChance": {
+          "before": "0.18",
+          "after": "0.3"
+        },
+        "TotalCritChance": {
+          "before": "0.18",
+          "after": "0.3"
+        }
+      }
+    },
+    {
+      "cls": "Samurai",
+      "card": "Вампиризм",
+      "description": "Восстанавливает 5% здоровья от урона",
+      "changes": {
+        "Lifesteal": {
+          "before": "0",
+          "after": "0.05"
+        }
+      }
+    },
+    {
+      "cls": "Samurai",
+      "card": "Магический барьер",
+      "description": "-15% получаемого урона",
+      "changes": {
+        "DamageTakenMul": {
+          "before": "1",
+          "after": "0.85"
+        }
+      }
+    },
+    {
+      "cls": "Samurai",
+      "card": "Тёмная аура",
+      "description": "Враги в радиусе 40 получают 7 урона в секунду",
+      "changes": {
+        "BurnAura": {
+          "before": "0",
+          "after": "7"
+        },
+        "BurnAuraRadius": {
+          "before": "34",
+          "after": "40"
+        }
+      }
+    },
+    {
+      "cls": "Samurai",
+      "card": "Фазовый шаг",
+      "description": "-30% перезарядка рывка, рывок дешевле",
+      "changes": {
+        "DashCooldown": {
+          "before": "0.4",
+          "after": "0.28"
+        },
+        "DashCost": {
+          "before": "4",
+          "after": "2.5"
+        }
+      }
+    },
+    {
+      "cls": "Samurai",
+      "card": "Точность",
+      "description": "+35% к урону всех атак",
+      "changes": {
+        "DamageMul": {
+          "before": "1",
+          "after": "1.35"
+        },
+        "DamageMultiplier": {
+          "before": "1",
+          "after": "1.35"
+        }
+      }
+    },
+    {
+      "cls": "Samurai",
+      "card": "Абсолютная воля",
+      "description": "-25% получаемого урона, +25 здоровья",
+      "changes": {
+        "Hp": {
+          "before": "84",
+          "after": "109"
+        },
+        "MaxHp": {
+          "before": "124",
+          "after": "149"
+        },
+        "DamageTakenMul": {
+          "before": "1",
+          "after": "0.75"
+        }
+      }
+    },
+    {
+      "cls": "Samurai",
+      "card": "Скорострельность",
+      "description": "-40% к перезарядке рывка",
+      "changes": {
+        "SpellCooldownMul": {
+          "before": "1",
+          "after": "0.6"
+        }
+      }
+    },
+    {
+      "cls": "Samurai",
+      "card": "Второе сердце",
+      "description": "+60 к максимуму здоровья",
+      "changes": {
+        "Hp": {
+          "before": "84",
+          "after": "184"
+        },
+        "MaxHp": {
+          "before": "124",
+          "after": "184"
+        }
+      }
+    },
+    {
+      "cls": "Samurai",
+      "card": "Острый клинок",
+      "description": "+30% урона рассечений и ультимейта",
+      "changes": {
+        "DamageMul": {
+          "before": "1",
+          "after": "1.3"
+        },
+        "DamageMultiplier": {
+          "before": "1",
+          "after": "1.3"
+        }
+      }
+    },
+    {
+      "cls": "Samurai",
+      "card": "Глубокое дыхание",
+      "description": "+35% Дыхания за попадания рывком",
+      "changes": {
+        "SamuraiBreathMul": {
+          "before": "1",
+          "after": "1.35"
+        }
+      }
+    },
+    {
+      "cls": "Samurai",
+      "card": "Широкая дуга",
+      "description": "+25% ширины рассечения",
+      "changes": {
+        "SamuraiWidthMul": {
+          "before": "1",
+          "after": "1.25"
+        }
+      }
+    },
+    {
+      "cls": "Samurai",
+      "card": "Тихий отзвук",
+      "description": "-35% к перезарядке эха",
+      "changes": {
+        "SamuraiEchoMul": {
+          "before": "1",
+          "after": "0.65"
+        }
+      }
+    },
+    {
+      "cls": "Samurai",
+      "card": "Непрерывный танец",
+      "description": "+50% времени на продолжение цепочки",
+      "changes": {
+        "SamuraiChainMul": {
+          "before": "1",
+          "after": "1.5"
+        }
+      }
+    },
+    {
+      "cls": "Samurai",
+      "card": "Последний вздох",
+      "description": "+20% шанса критического удара",
+      "changes": {
+        "CritChance": {
+          "before": "0.18",
+          "after": "0.38"
+        },
+        "TotalCritChance": {
+          "before": "0.18",
+          "after": "0.38"
+        }
+      }
+    }
+  ]
+}

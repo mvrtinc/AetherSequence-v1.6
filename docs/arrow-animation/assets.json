@@ -1,0 +1,964 @@
+{
+  "files": [
+    {
+      "path": "AetherSequenceGD/res/assets/fx/cursed16/arrows/flight-fire-0.png",
+      "size": [
+        48,
+        24
+      ],
+      "sha256": "83b74f8d09aa1a937204378a214a94bfdc98ee2ea2a61191cd7a4dec7bd60997"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/fx/cursed16/arrows/flight-fire-1.png",
+      "size": [
+        48,
+        24
+      ],
+      "sha256": "f8d971240cbb738e9b022cea5511ff6e18c3c775d8ab71be18a1ccfdc8445175"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/fx/cursed16/arrows/flight-fire-2.png",
+      "size": [
+        48,
+        24
+      ],
+      "sha256": "9fd93cdf910e3e860bf40916b17e03ddbe6bb8b00b36063f8cfdfb4065ac84c1"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/fx/cursed16/arrows/flight-fire-3.png",
+      "size": [
+        48,
+        24
+      ],
+      "sha256": "c2be5fb6756040d26c8e4e95c87eb1e1bbfb56f5e68b7c57fdf24001bc3d300c"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/fx/cursed16/arrows/flight-wind-0.png",
+      "size": [
+        48,
+        24
+      ],
+      "sha256": "aa83681542d82f88e80026724288ad3e4a6fd537402eedfaed2c7c7c81ab8a06"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/fx/cursed16/arrows/flight-wind-1.png",
+      "size": [
+        48,
+        24
+      ],
+      "sha256": "e070fd85d81d59eba672ae77f0d73df39039ab15364f21e24b7ad3bf341ef9e4"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/fx/cursed16/arrows/flight-wind-2.png",
+      "size": [
+        48,
+        24
+      ],
+      "sha256": "792dcae60e85c951581a50bc18d02477cc02b611eeac8fbd3701c5ca64831d48"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/fx/cursed16/arrows/flight-wind-3.png",
+      "size": [
+        48,
+        24
+      ],
+      "sha256": "283a0364efbe4e20641af7b7d1979e50993fcdeff2b3324a429d88015147a3f2"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/fx/cursed16/arrows/flight-water-0.png",
+      "size": [
+        48,
+        24
+      ],
+      "sha256": "a448b6b2bc7943f7abb5c9a1c80fc4de31882f5fed85b50ce7195df9d3a89878"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/fx/cursed16/arrows/flight-water-1.png",
+      "size": [
+        48,
+        24
+      ],
+      "sha256": "d9d7890c0a71677753b25d20466f7c23f4c1ce42a6fe72c6c4a90f39b3c204dc"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/fx/cursed16/arrows/flight-water-2.png",
+      "size": [
+        48,
+        24
+      ],
+      "sha256": "a5b0127e2b205bfb82091449d079dc62c1694d877eaef1215978b8761b88a43e"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/fx/cursed16/arrows/flight-water-3.png",
+      "size": [
+        48,
+        24
+      ],
+      "sha256": "2285185f119f3eff6c803ed3e790aac25308c229fa92ba44e5c50677a74d54ba"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/fx/cursed16/arrows/flight-earth-0.png",
+      "size": [
+        48,
+        24
+      ],
+      "sha256": "1763a38b5d4b716b26c442cc6243ebe405921861565769eff6a97305e3c185cb"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/fx/cursed16/arrows/flight-earth-1.png",
+      "size": [
+        48,
+        24
+      ],
+      "sha256": "bfd250919cf58b54551a977ea32394a284dda37a130755eef3b14411993f48cf"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/fx/cursed16/arrows/flight-earth-2.png",
+      "size": [
+        48,
+        24
+      ],
+      "sha256": "ad9d97aa8b082e10476afde79a8e3cd2ada1f971b799b117065479193d98af8a"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/fx/cursed16/arrows/flight-earth-3.png",
+      "size": [
+        48,
+        24
+      ],
+      "sha256": "14f49fcc3715d4c6cb6a1c210a6fce9ccedb0517b3d3868114bb514285b97364"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/fx/cursed16/arrows/flight-dark-0.png",
+      "size": [
+        48,
+        24
+      ],
+      "sha256": "803e5291ec7c63502932a4b7a9a7741508ff51c4d05c3a6061ddfd76dbcf6ede"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/fx/cursed16/arrows/flight-dark-1.png",
+      "size": [
+        48,
+        24
+      ],
+      "sha256": "d55ef3836a6ea3aa3b8809d810465a555bad7ab405e81a46b12f45ab3ccb18cd"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/fx/cursed16/arrows/flight-dark-2.png",
+      "size": [
+        48,
+        24
+      ],
+      "sha256": "db39124d43a5e0ff612d29e9725e6feaf5596e5bd42f376723ce5dd1f652291c"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/fx/cursed16/arrows/flight-dark-3.png",
+      "size": [
+        48,
+        24
+      ],
+      "sha256": "d7ebb2077f275359cffac393b9ee079214659f5c7bc27e2bec272adfe282f927"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/fx/cursed16/arrows/flight-light-0.png",
+      "size": [
+        48,
+        24
+      ],
+      "sha256": "82ce63a1f609b733b3acaa27bfd28e6b7eebe3191ba9e668319fa71a45fbbb1e"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/fx/cursed16/arrows/flight-light-1.png",
+      "size": [
+        48,
+        24
+      ],
+      "sha256": "65c75ae524755faccb777bc32eb3aaa18a7c5a22f9049283ebdc7b9222d7c2b4"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/fx/cursed16/arrows/flight-light-2.png",
+      "size": [
+        48,
+        24
+      ],
+      "sha256": "d2187cf2439d950a7474537c6c8a0681d13e279f0256395471a0786d0fd23ff7"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/fx/cursed16/arrows/flight-light-3.png",
+      "size": [
+        48,
+        24
+      ],
+      "sha256": "3359380e346b21e8864b8a336d40bc316b9d400a087cf21cc641dc7cfe1c3b2a"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/fx/cursed16/arrows/impact-fire-0.png",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "46ef31bbaa8b1ce23d572e313740417156c965e91961a9da74e3f5ccf4584032"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/fx/cursed16/arrows/impact-fire-1.png",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "770273acc3276e5e175f74297c6d2e42017ceb43853cad1ecd38b80da09bd490"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/fx/cursed16/arrows/impact-fire-2.png",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "58100534e44626b20fcfddfedfd75c94af5281a16690086cf1ff28b9806fc1b5"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/fx/cursed16/arrows/impact-fire-3.png",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "cda4b66f7e36dd6d7b7f46331d0b500c860594d8eee21f59f5473b9542e846f6"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/fx/cursed16/arrows/impact-wind-0.png",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "e1ae471017110bbd3fa1ce23c8763bd9181999accd722885d3bf9cfb99a2ca3a"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/fx/cursed16/arrows/impact-wind-1.png",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "ea5ef52f153c953ade598413a2903550b6cd939aec356510b325646ed1ce46ad"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/fx/cursed16/arrows/impact-wind-2.png",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "f904979cc2e2ae069b0281be1664356a87f99c62d5284e5a159d87eca6b35db6"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/fx/cursed16/arrows/impact-wind-3.png",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "20de8f5661a7201a15944fe2c3d65de1fada26dea985dfcbb5cebc13a71b980f"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/fx/cursed16/arrows/impact-water-0.png",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "c317e3370213fc73c808c5073d40c23864ebfb2ed673c912824781111fb93678"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/fx/cursed16/arrows/impact-water-1.png",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "2188e580f5efe4ff3db5c8eaa0f165def31e98c69d9d43aecdeb050e5904ed9f"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/fx/cursed16/arrows/impact-water-2.png",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "bdd918aa0862cacddf188d08e971928416cdc2916dbe9b8504bcd84b850747ae"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/fx/cursed16/arrows/impact-water-3.png",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "8fc106115a594e6e683c33cc2d9235ddb839c47c5975d5f0bf72f7030013c96c"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/fx/cursed16/arrows/impact-earth-0.png",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "83b36bc8eea57322b91715fa47f626bd0070d539ed5e3af1df123aaf58f20e25"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/fx/cursed16/arrows/impact-earth-1.png",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "688cb7784c30fe3ec7aaa9081161526205dead98150211e3d4225758b0cec24d"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/fx/cursed16/arrows/impact-earth-2.png",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "8b1a00eefd595f9c37175de0f2f44db4145a8b51a88e9d26ce114b5074a3abed"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/fx/cursed16/arrows/impact-earth-3.png",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "d26006644741ecc9b7a7383b9304aaa486c6dbbb91363f132e9494d8860e1179"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/fx/cursed16/arrows/impact-dark-0.png",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "5ee2a9237b8dfdb29a9ef73ace9903343894810875fdcbfd434f5a20e9325d4a"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/fx/cursed16/arrows/impact-dark-1.png",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "dc10b7dc6a5531b7af4ded5b85c267abb3ba3f24a8910fe8940fb19d952bb53e"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/fx/cursed16/arrows/impact-dark-2.png",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "9bb9b357f4e736309fc4271379a123a843689dd990eb401920682bd0b435d792"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/fx/cursed16/arrows/impact-dark-3.png",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "f635606bf5682eb4c1b66801c086f7c6ad6230fb6b1663e751857ca5e839d279"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/fx/cursed16/arrows/impact-light-0.png",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "43af957c1ec7473fd07776d3c5053e8533912b15a2e81801c75f8d9324cbb953"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/fx/cursed16/arrows/impact-light-1.png",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "faf597167b6d80ced3aaf13f50d0cbf7cc4cc33a67688b59a8a50b35fafb9f65"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/fx/cursed16/arrows/impact-light-2.png",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "e5d7907c422bb6516500aff44a948f73170177e7b6130be38300991d7ea8f374"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/fx/cursed16/arrows/impact-light-3.png",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "162bce7e6a5fe66189a213477e100e6334cab504c547261b92b2d6a1823b6aad"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/sprites/cursed16/directions/archer_0.png",
+      "size": [
+        96,
+        96
+      ],
+      "sha256": "5eae5d3c1281691f30592f0c2c30087aee41543e9e923fe4234133d10ce097ac"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/sprites/cursed16/directions/archer_1.png",
+      "size": [
+        96,
+        96
+      ],
+      "sha256": "ccb702a7f0cbed5e203f6f40f7ccd377e8ce2c0be0560aa6bf88814ccde5edff"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/sprites/cursed16/directions/archer_2.png",
+      "size": [
+        96,
+        96
+      ],
+      "sha256": "2fb4e39cc380cc94fd9d8c3e9bd1529361a2f1510b36ce9f63bc8aab9d195cd7"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/sprites/cursed16/directions/archer_3.png",
+      "size": [
+        96,
+        96
+      ],
+      "sha256": "c5ec6e6708aa96e32e7440295479ebabec6f22442a4e05ea771e7c03980031c1"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/sprites/cursed16/directions/archer_4.png",
+      "size": [
+        96,
+        96
+      ],
+      "sha256": "de6cfa0cdeff9ee977776eb84c4b533cb703cbea84ab8c2a3e38c28d21d6a45b"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/sprites/cursed16/directions/archer_5.png",
+      "size": [
+        96,
+        96
+      ],
+      "sha256": "3b62468633b4acc869196e722017c6dd482806f0ab4c3e0f4e5dd9bff9c9f4d9"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/sprites/cursed16/directions/archer_6.png",
+      "size": [
+        96,
+        96
+      ],
+      "sha256": "352510cdab749aceec65e2962cb9555da30f87ecfb9e3ff6a27a467918bda50c"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/sprites/cursed16/directions/archer_7.png",
+      "size": [
+        96,
+        96
+      ],
+      "sha256": "c2779a4b126168af44e691034b6d0c036a92f077b9f253c80b2e42a7cada1663"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/sprites/cursed16/directions/archer_8.png",
+      "size": [
+        96,
+        96
+      ],
+      "sha256": "0695d786baf5d99b9ab81b531d4176b72aa85102c5da8001950bf653bf5ce84c"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/sprites/cursed16/directions/archer_9.png",
+      "size": [
+        96,
+        96
+      ],
+      "sha256": "1d32f563fd1ebaf53a9f5135c0fc980c83308aa79a819a6bde2917d185120fec"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/sprites/cursed16/directions/archer_10.png",
+      "size": [
+        96,
+        96
+      ],
+      "sha256": "5113e056909686ecdc100a32baeaa32d8f4169b38635dc4b1d7a122472f33d93"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/sprites/cursed16/directions/archer_11.png",
+      "size": [
+        96,
+        96
+      ],
+      "sha256": "f752ca4fc1006e8f1ae1447ff117e753f05fbdfe159cedccaa4ffbfdbc39fd82"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/sprites/cursed16/directions/archer_12.png",
+      "size": [
+        96,
+        96
+      ],
+      "sha256": "183ae000db6a7dbd4815f45741524b6375ef0ed9ac14d46de4eadbd2047af9d4"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/sprites/cursed16/directions/archer_13.png",
+      "size": [
+        96,
+        96
+      ],
+      "sha256": "a414c7e44a7a672cc3b892231b3602b945d940eec84f3860835efddafa47dfa2"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/sprites/cursed16/directions/archer_14.png",
+      "size": [
+        96,
+        96
+      ],
+      "sha256": "0523d5d7a6ecafb55036a9a7de9111c9f50dfd9b6bfb4fb1462be4a41f25ecbb"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/sprites/cursed16/directions/archer_15.png",
+      "size": [
+        96,
+        96
+      ],
+      "sha256": "2cf5cd1970c0b104a6ad3672845df23ef3dc5d14a854e06db2189b96a957d233"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/sprites/cursed16/directions/archer_16.png",
+      "size": [
+        96,
+        96
+      ],
+      "sha256": "c35f024ac239afea46dcfae6f3669479832df446c3812d7926d0ca97cd4c858a"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/sprites/cursed16/directions/archer_17.png",
+      "size": [
+        96,
+        96
+      ],
+      "sha256": "395c363e60c03427a38d04bb208d352f6d59e84de66933c546b17e0e7ff643e8"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/sprites/cursed16/directions/archer_18.png",
+      "size": [
+        96,
+        96
+      ],
+      "sha256": "fe71c902bba2a0eb68b8c6f009b4c4a50e2070f5cc9ad13a396ac63838703b3c"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/sprites/cursed16/directions/archer_19.png",
+      "size": [
+        96,
+        96
+      ],
+      "sha256": "134911f1d55f1e8a51ff144e4da074fdadacb203e2e64c315f1b56b36f1a8fe8"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/sprites/cursed16/directions/archer_20.png",
+      "size": [
+        96,
+        96
+      ],
+      "sha256": "44fb052db4a671bc03f0985baa2c5a2f60e62c5eb1641092a34a6c90cef4a001"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/sprites/cursed16/directions/archer_21.png",
+      "size": [
+        96,
+        96
+      ],
+      "sha256": "7d44db27917df35cd9a1ee2002eb6d541bb3a1521909244349dfe039bf5ff8ce"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/sprites/cursed16/directions/archer_22.png",
+      "size": [
+        96,
+        96
+      ],
+      "sha256": "7b925bdef1def3077ecee5a2f14ef778c9eefa1298a98528da0d964da60f0f53"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/sprites/cursed16/directions/archer_23.png",
+      "size": [
+        96,
+        96
+      ],
+      "sha256": "54dbdfe2912bfbf1270b8051bdabb85b02f01d26c7e9cbf9df9e350654471811"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/sprites/cursed16/directions/mage_0.png",
+      "size": [
+        96,
+        96
+      ],
+      "sha256": "3f9882b22ac139885823454575d866d364eff4595784934cdaed9b9d1e5f6700"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/sprites/cursed16/directions/mage_1.png",
+      "size": [
+        96,
+        96
+      ],
+      "sha256": "05dd73fefccd83c9e217f85bb871fabf13b69671ce99c0e38fd8023f5a28afc7"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/sprites/cursed16/directions/mage_2.png",
+      "size": [
+        96,
+        96
+      ],
+      "sha256": "b2dd8ddb505c144536d0fee4139a87d9be69da72bed3826543f9266cc332caf4"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/sprites/cursed16/directions/mage_3.png",
+      "size": [
+        96,
+        96
+      ],
+      "sha256": "742330a72bf351361104d11cae96dbc3a1d654d9bfadd1908ac8482b7e48fd97"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/sprites/cursed16/directions/mage_4.png",
+      "size": [
+        96,
+        96
+      ],
+      "sha256": "4b5324d329d8ca27c9804b1af99cce7f08721ed0e9ed27b53f2099602f333dfb"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/sprites/cursed16/directions/mage_5.png",
+      "size": [
+        96,
+        96
+      ],
+      "sha256": "266502cde51089321ba8ef63d8ce7691f184aa77221e4299601e194009a722d8"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/sprites/cursed16/directions/mage_6.png",
+      "size": [
+        96,
+        96
+      ],
+      "sha256": "c5e5a4bd408b68e63baf7c164ecbb930b65bf9f65fd5ebdf81c969b0778932ce"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/sprites/cursed16/directions/mage_7.png",
+      "size": [
+        96,
+        96
+      ],
+      "sha256": "4a9728eaf4ee5d959cade4c71bca6d14d7370eddb7b58d3afd1fce696a698384"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/sprites/cursed16/directions/mage_8.png",
+      "size": [
+        96,
+        96
+      ],
+      "sha256": "b3f4e23168d16a725033ccffd4f5108601905dfdc5cb115db9d915d0b7486e82"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/sprites/cursed16/directions/mage_9.png",
+      "size": [
+        96,
+        96
+      ],
+      "sha256": "59f6e49a438dcbb1e5af52c82a148c8cb13cee0daf6b23cbe019701f22b6c8c4"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/sprites/cursed16/directions/mage_10.png",
+      "size": [
+        96,
+        96
+      ],
+      "sha256": "9a41f2e9fc237c9ce7b496a489efee95c52db368015ac95236a4cc5a897e50e5"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/sprites/cursed16/directions/mage_11.png",
+      "size": [
+        96,
+        96
+      ],
+      "sha256": "58ec6604ac605fb30e014f335cec9063ffced6c1df09c1d46d571ea8e925b32e"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/sprites/cursed16/directions/mage_12.png",
+      "size": [
+        96,
+        96
+      ],
+      "sha256": "6b7405170cb81f48cdb988b362bad09324604c58e7f9f7b64cd4c328ae8829ae"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/sprites/cursed16/directions/mage_13.png",
+      "size": [
+        96,
+        96
+      ],
+      "sha256": "6f7be8bbb1cd2f3d63bb4579af40b92531bdc488cfcc9792a1f9d00d0b634e93"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/sprites/cursed16/directions/mage_14.png",
+      "size": [
+        96,
+        96
+      ],
+      "sha256": "8a651d28d84130a72ffff6f20863a7f96a64d220ada0ac8790b28d9b5dae1d5b"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/sprites/cursed16/directions/mage_15.png",
+      "size": [
+        96,
+        96
+      ],
+      "sha256": "2387547722ed3255b594ca1a2e04489c01834df27329b2d45ba6ab0804072a4f"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/sprites/cursed16/directions/mage_16.png",
+      "size": [
+        96,
+        96
+      ],
+      "sha256": "43874cd73849547f31f7541aba3ec83df891ba1660e1b1715fb89825cf80a906"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/sprites/cursed16/directions/mage_17.png",
+      "size": [
+        96,
+        96
+      ],
+      "sha256": "7cf7679ce88c255fe0800f37f8bb444db3e316aa487fd6e0470309dbd2c1291c"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/sprites/cursed16/directions/mage_18.png",
+      "size": [
+        96,
+        96
+      ],
+      "sha256": "55c74f478d2c77a9b7cf03795bbb0f0cacef7e5030838de2ab54781334444f43"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/sprites/cursed16/directions/mage_19.png",
+      "size": [
+        96,
+        96
+      ],
+      "sha256": "772a4f28f000cde9c9cf83f4e11b7389335ab3d9ebaefb4f972176aa0e739bf9"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/sprites/cursed16/directions/mage_20.png",
+      "size": [
+        96,
+        96
+      ],
+      "sha256": "8da16b488ec3ead421e0cd513da1297c509c22b42d14e84fd4fcb6a764fb25e8"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/sprites/cursed16/directions/mage_21.png",
+      "size": [
+        96,
+        96
+      ],
+      "sha256": "0177bea07657c02c56b826a8ca87bf68cacf57e9c14309bf894e4d53db22a372"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/sprites/cursed16/directions/mage_22.png",
+      "size": [
+        96,
+        96
+      ],
+      "sha256": "978265eb57c08e1c4fed26c7f6f7e0c97720f92f88ac13a33ddbddf8a0b16cb1"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/sprites/cursed16/directions/mage_23.png",
+      "size": [
+        96,
+        96
+      ],
+      "sha256": "09ebeebeab6a6f44cb658cf127962b7210d94797bbb81953ae51868bed0177d8"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/sprites/cursed16/directions/samurai_0.png",
+      "size": [
+        96,
+        96
+      ],
+      "sha256": "e66a19c9d08c07ca8dc518bc514867b8b01baaaec79ee826706f71e9696313a4"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/sprites/cursed16/directions/samurai_1.png",
+      "size": [
+        96,
+        96
+      ],
+      "sha256": "a00cdb7b28b8f13e0a0dc4d4b0a93621e914f9a9cb03217c840955c2a0c15469"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/sprites/cursed16/directions/samurai_2.png",
+      "size": [
+        96,
+        96
+      ],
+      "sha256": "5c1020f3e458397bdd023e1f3fe188e33c9d5ea7f392ad11c511504d944f54be"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/sprites/cursed16/directions/samurai_3.png",
+      "size": [
+        96,
+        96
+      ],
+      "sha256": "86fb37017fb661aeeb884a14bb43eef318fc65a393d732a36ffd0b8075b94e66"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/sprites/cursed16/directions/samurai_4.png",
+      "size": [
+        96,
+        96
+      ],
+      "sha256": "fc01a0dbeb2895cca22123af9c1bd2f2555c7dabdd2a3f9f9730da68eac8bdbb"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/sprites/cursed16/directions/samurai_5.png",
+      "size": [
+        96,
+        96
+      ],
+      "sha256": "5bd4cf03a5564dfd34c3cb81dd1f42489c54bd2c5339d4faf4b05151a34ec793"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/sprites/cursed16/directions/samurai_6.png",
+      "size": [
+        96,
+        96
+      ],
+      "sha256": "3183d32865fdab1229b7a2d68f012703598992196a22288eb9ed4d3aed5f69b0"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/sprites/cursed16/directions/samurai_7.png",
+      "size": [
+        96,
+        96
+      ],
+      "sha256": "2967ce3e106ee101865f53d1e0decc0e9f4a4fdc8ed97ef552fbd6e82b1f1980"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/sprites/cursed16/directions/samurai_8.png",
+      "size": [
+        96,
+        96
+      ],
+      "sha256": "2d61a1d3455b6bfca0f4980b71b666fbabe9f44a14c9776a3807aea577748426"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/sprites/cursed16/directions/samurai_9.png",
+      "size": [
+        96,
+        96
+      ],
+      "sha256": "851e999fd6306faa1f02ec64b0f86e6de1c168aac09c573041e7c6d5ffc1c823"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/sprites/cursed16/directions/samurai_10.png",
+      "size": [
+        96,
+        96
+      ],
+      "sha256": "73207f96d76eb6350b254ffa37030fb635b88be594583f81c0847d69d4e5d98d"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/sprites/cursed16/directions/samurai_11.png",
+      "size": [
+        96,
+        96
+      ],
+      "sha256": "1fc20232ddf021dd9cd16b197de38b978dbbe09a26512b29a42ca6169386bf7c"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/sprites/cursed16/directions/samurai_12.png",
+      "size": [
+        96,
+        96
+      ],
+      "sha256": "55a081652e3f7ca475d1896f4e50f16e819392e24ace2134b06e16e82242b2c9"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/sprites/cursed16/directions/samurai_13.png",
+      "size": [
+        96,
+        96
+      ],
+      "sha256": "3320c9e8248addab0ac62f880358d5f2b366fc75fc9324e356389ad648d2c8d9"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/sprites/cursed16/directions/samurai_14.png",
+      "size": [
+        96,
+        96
+      ],
+      "sha256": "b0e89249d62aa0fbe05f46c252a4d271ae766bd03dda62f622b24412d80c826d"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/sprites/cursed16/directions/samurai_15.png",
+      "size": [
+        96,
+        96
+      ],
+      "sha256": "9bf2c99399fb2de348475e93930e833f512d746d4e658e98584846581e22a006"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/sprites/cursed16/directions/samurai_16.png",
+      "size": [
+        96,
+        96
+      ],
+      "sha256": "571b172b2ae51f202642acc29ea4cd0c438910f393d055df5711c925e28eb25b"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/sprites/cursed16/directions/samurai_17.png",
+      "size": [
+        96,
+        96
+      ],
+      "sha256": "aaa04bf12d6ae66700b2762ed63158a062ec37bf3d03a7754d4d23bea20d0edf"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/sprites/cursed16/directions/samurai_18.png",
+      "size": [
+        96,
+        96
+      ],
+      "sha256": "17db2aa58e31a8f3c24ccfb7f0c8cf229edafcace0bc9152f619635bb9342d15"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/sprites/cursed16/directions/samurai_19.png",
+      "size": [
+        96,
+        96
+      ],
+      "sha256": "f742c077b7fec08e354aa18aa3ffd8de686aadc994a5615c5bc70cc8c098082e"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/sprites/cursed16/directions/samurai_20.png",
+      "size": [
+        96,
+        96
+      ],
+      "sha256": "0bc60d53cde28eebb33f543eb80759b4cfbaa0e417bc33e8df54ccd67b1fd31b"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/sprites/cursed16/directions/samurai_21.png",
+      "size": [
+        96,
+        96
+      ],
+      "sha256": "d53ec4bf641e7f2a0723c4886d0663d423b92dac2c27d4a2544b421bcfe29c7f"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/sprites/cursed16/directions/samurai_22.png",
+      "size": [
+        96,
+        96
+      ],
+      "sha256": "366e2e5df3d50db123960e7d2a80f1eae07cd3e187d330358363349d146bd02f"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/sprites/cursed16/directions/samurai_23.png",
+      "size": [
+        96,
+        96
+      ],
+      "sha256": "16102a731dc98d9700090fa8d0fe406992e8f0af2d6d3575c7cb4d3c019da0a8"
+    }
+  ]
+}

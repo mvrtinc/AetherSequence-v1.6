@@ -15,6 +15,11 @@ internal static class LevelThemeTests
 {
     public static void Run()
     {
+        var profiles = Enumerable.Range(1, 15).Select(DepthVisualProfiles.ForDepth).ToArray();
+        Check.That("каждая глубина имеет свой профиль и отдельную композицию", profiles.Select(p => p.Id).Distinct().Count() == 15 && profiles.Select(p => p.Landmark).Distinct().Count() == 15);
+        Check.That("профили не выходят за пределы импортированного атласа", profiles.All(p => p.FloorVariant is >= 0 and < 4 && p.Landmark is >= 0 and < 15 && p.DetailStride >= 4 && p.DetailOpacity is > 0 and <= 1));
+        Check.That("за пределами забега профиль ограничивается краями", DepthVisualProfiles.ForDepth(int.MinValue).Depth == 1 && DepthVisualProfiles.ForDepth(int.MaxValue).Depth == 15);
+        Check.That("дизайн этажей имеет непустые имена", profiles.All(p => !string.IsNullOrWhiteSpace(p.Title)));
         Check.Group("темы: покрытие глубин");
 
         Check.That("1-5 - Залы Первой Печати, включая Стража",

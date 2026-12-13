@@ -15,7 +15,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Compile Include="..\..\src\**\*.cs" Exclude="..\..\src\Game\**\*.cs;..\..\src\Art\LevelTexture.cs;..\..\src\Art\LightTexture.cs" />
+    <Compile Include="..\..\src\**\*.cs" Exclude="..\..\src\Game\**\*.cs;..\..\src\Art\LevelTexture.cs;..\..\src\Art\RegionalTerrain.cs;..\..\src\Art\LightTexture.cs" />
     <!--
       MenuItem - единственный класс из Game, которым проверяется логика:
       у ползунков есть диапазоны и шаг, и ошибка в них молча искажала

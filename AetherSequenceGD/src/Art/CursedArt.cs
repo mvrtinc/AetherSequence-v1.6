@@ -8,6 +8,67 @@ namespace AetherSequence.Art;
 internal static class CursedArt
 {
     private static readonly Dictionary<string, ImageTexture?[]> Clips = new(StringComparer.Ordinal);
+    private static readonly Dictionary<string, ImageTexture?[]> Directions = new(StringComparer.Ordinal);
+    private static readonly Dictionary<string, ImageTexture?[]> FullDirections = new(StringComparer.Ordinal);
+
+    public static ImageTexture? FacingFrame(string key, int index, bool echo = false)
+    {
+        if (Assets.ProceduralOnly) return null;
+        string cacheKey = key + (echo ? "_echo" : "");
+        if (!FullDirections.TryGetValue(cacheKey, out var frames))
+        {
+            frames = Enumerable.Range(0, 48).Select(i => Assets.TryLoad($"cursed16/facing/{key}_{i}{(echo ? "_echo" : "")}.png")).ToArray();
+            if (frames.Any(f => f is null)) Array.Fill(frames, null);
+            FullDirections[cacheKey] = frames;
+        }
+        return frames[Math.Clamp(index, 0, 47)];
+    }
+
+    public static ImageTexture? EnemyFrame(EnemyLogic e, int depth, System.Numerics.Vector2 target, bool echo, out bool flip)
+    {
+        int pose = EnemyPose(e, depth);
+        float angle = e.IsBoss && e.State != 0 ? e.TelegraphAngle
+            : e.State != 0 && e.Kind is EnemyKind.Knight or EnemyKind.Shade ? e.TelegraphAngle
+            : e.Vel.LengthSquared() > 4 ? MathF.Atan2(e.Vel.Y, e.Vel.X)
+            : MathF.Atan2(target.Y - e.Pos.Y, target.X - e.Pos.X);
+        int direction = VisualTimeline.Direction(angle);
+        int index = e.IsBoss ? DirectionalFrames.Actor(direction, pose)
+            : DirectionalFrames.Mob((depth - 1) / 5, direction, pose % 4);
+        ImageTexture? frame = FacingFrame(EnemyKey(e), index, echo);
+        flip = frame is null && e.Flip;
+        return frame ?? Frame(EnemyKey(e), pose, echo);
+    }
+
+    public static ImageTexture? HeroFrame(PlayerLogic p, float shotElapsed, out bool flip)
+    {
+        int pose = HeroPose(p, shotElapsed);
+        flip = MathF.Cos(p.AimAngle) < 0;
+        bool action = pose >= 4;
+        bool samuraiDash = p.Class == PlayerClass.Samurai && p.Samurai.State == AetherSequence.Entities.Samurai.SamuraiState.Dashing;
+        float angle = samuraiDash ? MathF.Atan2(p.Samurai.DashFacing.Y, p.Samurai.DashFacing.X)
+            : p.Dashing && p.Vel.LengthSquared() > 1 ? MathF.Atan2(p.Vel.Y, p.Vel.X)
+            : !action && p.Vel.LengthSquared() > 1 ? MathF.Atan2(p.Vel.Y, p.Vel.X) : p.AimAngle;
+        flip = MathF.Cos(angle) < 0;
+        int direction = VisualTimeline.Direction(angle);
+        ImageTexture? complete = FacingFrame(HeroKey(p.Class), DirectionalFrames.Actor(direction, pose));
+        if (complete is not null) { flip = false; return complete; }
+        // Existing dash/ultimate poses retain their timed, readable silhouettes.
+        bool samuraiCut = p.Class == PlayerClass.Samurai && pose >= 8 && direction is 1 or 3;
+        bool directional = pose < 4 || (pose < 8 && direction is 1 or 3) || samuraiCut;
+        if (!Assets.ProceduralOnly && directional)
+        {
+            string key = HeroKey(p.Class);
+            if (!Directions.TryGetValue(key, out var frames))
+            {
+                frames = Enumerable.Range(0, 24).Select(i => Assets.TryLoad($"cursed16/directions/{key}_{i}.png")).ToArray();
+                if (frames.Any(f => f is null)) Array.Fill(frames, null);
+                Directions[key] = frames;
+            }
+            int index = pose < 4 ? direction * 4 + pose : (direction == 1 ? 16 : 20) + pose - (samuraiCut ? 8 : 4);
+            if (frames[index] is { } frame) { flip = false; return frame; }
+        }
+        return Frame(HeroKey(p.Class), pose);
+    }
 
     public static ImageTexture? Frame(string key, int pose, bool echo = false)
     {
@@ -33,7 +94,7 @@ internal static class CursedArt
     public static int HeroPose(PlayerLogic p, float shotElapsed)
     {
         if (p.Class == PlayerClass.Samurai && p.Samurai.State == AetherSequence.Entities.Samurai.SamuraiState.Ultimate)
-            return 4 + (int)(p.AnimTime * 24f) % 4;
+            return 4 + VisualTimeline.Loop(p.AnimTime, 4, 12);
         if (p.Class == PlayerClass.Samurai && p.Samurai.State == AetherSequence.Entities.Samurai.SamuraiState.Dashing)
             return 8 + Math.Clamp((int)(p.Samurai.DashProgress * 4f), 0, 3);
         if (p.Dashing) return 8 + Math.Clamp((int)((1f - p.DashTimer / MoveTuning.DashTime) * 4f), 0, 3);

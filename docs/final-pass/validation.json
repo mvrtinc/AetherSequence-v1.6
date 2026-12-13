@@ -1,0 +1,27 @@
+{
+  "date": "2026-12-13",
+  "build_errors": 0,
+  "build_warnings": 0,
+  "simulation_checks": 988,
+  "timeline_checks": 30,
+  "direction_checks": 26,
+  "godot_checks": {
+    "animations": 61,
+    "arrows": 28,
+    "regions": 68,
+    "ui": 43,
+    "audit": 17,
+    "gates": 17,
+    "interface": 15,
+    "mage_input": 8
+  },
+  "asset_files": 912,
+  "asset_groups": 228,
+  "negative_controls": 4,
+  "simulation_runs_v3": "9/9 Victory at depth15",
+  "native_runs_v1": "3/3 Victory at depth15",
+  "talent_cards": 51,
+  "talent_applications": 81,
+  "unchanged_applications": 0,
+  "export_and_unpacked_checks_each": 172
+}

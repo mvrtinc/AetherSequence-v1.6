@@ -21,6 +21,8 @@ internal sealed class DiagnosticPilot
     private string _mageCombo = string.Empty;
     private int _mageRune;
     private float _mageNextInput, _mageNextCast;
+    private Vector2 _progressPosition;
+    private int _progressFrame, _ignorePickupsUntil;
 
     public GameInput Read(GameLogic g)
     {
@@ -30,9 +32,18 @@ internal sealed class DiagnosticPilot
             _level = g.Level;
             _path.Clear();
             _mageCombo = string.Empty;
+            _progressPosition=g.Player.Pos;_progressFrame=_frame;_ignorePickupsUntil=0;
         }
         var p = g.Player;
-        var target = g.Enemies.Where(e => !e.Dead && e.CountsForClear)
+        if(Vector2.DistanceSquared(p.Pos,_progressPosition)>16f)
+        { _progressPosition=p.Pos;_progressFrame=_frame; }
+        else if(_frame-_progressFrame>240)
+        { _ignorePickupsUntil=_frame+600;_progressFrame=_frame; }
+        // Optional guards still threaten a pilot walking to the exit. Do not ignore
+        // nearby active guards merely because they do not count for floor clear.
+        var target = g.Enemies.Where(e => !e.Dead && (e.CountsForClear
+            || (Vector2.DistanceSquared(p.Pos,e.Pos)<22500f && g.Level.LineClear(p.Pos,e.Pos)
+                && (e.Awakened || e.State!=0 || p.Class==PlayerClass.Samurai))))
             .OrderBy(e => Vector2.DistanceSquared(p.Pos, e.Pos)).FirstOrDefault();
         Vector2 goal = target?.Pos ?? g.Level.ExitPos;
         float distance = Vector2.Distance(goal, p.Pos);
@@ -50,7 +61,7 @@ internal sealed class DiagnosticPilot
         else move = Navigate(g.Level, p.Pos, goal, p.Radius);
 
         // Подбираем опыт поблизости после драки, не телепортируя находки к игроку.
-        if (target is null)
+        if (target is null && _frame>=_ignorePickupsUntil)
         {
             var pickup = g.Pickups.Where(x => !x.Dead && Vector2.DistanceSquared(x.Pos, p.Pos) < 22500f
                     && !g.Level.OverlapsSolid(x.Pos.X, x.Pos.Y, p.Radius))
@@ -62,7 +73,7 @@ internal sealed class DiagnosticPilot
         if (p.Class == PlayerClass.Mage)
         {
             ReadMage(g, target, attack, distance, ref input);
-            if (target is not null && distance > 80f)
+            if (target is not null && distance > 80f && _frame>=_ignorePickupsUntil)
             {
                 var pickup = g.Pickups.Where(x => !x.Dead && Vector2.DistanceSquared(x.Pos, p.Pos) < 3600f
                     && !g.Level.OverlapsSolid(x.Pos.X, x.Pos.Y, p.Radius))

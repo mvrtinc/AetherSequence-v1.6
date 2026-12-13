@@ -1,0 +1,245 @@
+[
+  {
+    "cls": "Mage",
+    "seed": 42,
+    "pilot_version": 3,
+    "exit": 0,
+    "result": {
+      "cls": "Mage",
+      "seed": 42,
+      "frames": 31125,
+      "state": "Victory",
+      "Depth": 15,
+      "hp": 225,
+      "Kills": 236,
+      "Score": 10231,
+      "DamageDealt": 25897.791,
+      "UpgradesTaken": 30,
+      "Elapsed": 509.50937,
+      "remaining": 0,
+      "wallSeconds": 4.8078133,
+      "position": {
+        "X": 612.2077,
+        "Y": 69.09663
+      },
+      "enemies": [],
+      "caveat": "input-only pilot; omniscient navigation; headless enemies fully awake; not a human balance verdict"
+    }
+  },
+  {
+    "cls": "Archer",
+    "seed": 42,
+    "pilot_version": 3,
+    "exit": 0,
+    "result": {
+      "cls": "Archer",
+      "seed": 42,
+      "frames": 22222,
+      "state": "Victory",
+      "Depth": 15,
+      "hp": 238,
+      "Kills": 239,
+      "Score": 9049,
+      "DamageDealt": 26365.482,
+      "UpgradesTaken": 26,
+      "Elapsed": 360.91995,
+      "remaining": 0,
+      "wallSeconds": 3.8550733,
+      "position": {
+        "X": 601.4803,
+        "Y": 68.70489
+      },
+      "enemies": [],
+      "caveat": "input-only pilot; omniscient navigation; headless enemies fully awake; not a human balance verdict"
+    }
+  },
+  {
+    "cls": "Samurai",
+    "seed": 42,
+    "pilot_version": 3,
+    "exit": 0,
+    "result": {
+      "cls": "Samurai",
+      "seed": 42,
+      "frames": 18960,
+      "state": "Victory",
+      "Depth": 15,
+      "hp": 78.119965,
+      "Kills": 252,
+      "Score": 9405,
+      "DamageDealt": 27313.59,
+      "UpgradesTaken": 27,
+      "Elapsed": 306.2883,
+      "remaining": 0,
+      "wallSeconds": 3.1392067,
+      "position": {
+        "X": 613.2561,
+        "Y": 69.63266
+      },
+      "enemies": [],
+      "caveat": "input-only pilot; omniscient navigation; headless enemies fully awake; not a human balance verdict"
+    }
+  },
+  {
+    "cls": "Mage",
+    "seed": 1234,
+    "pilot_version": 3,
+    "exit": 0,
+    "result": {
+      "cls": "Mage",
+      "seed": 1234,
+      "frames": 33323,
+      "state": "Victory",
+      "Depth": 15,
+      "hp": 303.88177,
+      "Kills": 250,
+      "Score": 10995,
+      "DamageDealt": 27836.096,
+      "UpgradesTaken": 28,
+      "Elapsed": 545.15497,
+      "remaining": 0,
+      "wallSeconds": 5.2492503,
+      "position": {
+        "X": 600.5374,
+        "Y": 66.748695
+      },
+      "enemies": [],
+      "caveat": "input-only pilot; omniscient navigation; headless enemies fully awake; not a human balance verdict"
+    }
+  },
+  {
+    "cls": "Archer",
+    "seed": 1234,
+    "pilot_version": 3,
+    "exit": 0,
+    "result": {
+      "cls": "Archer",
+      "seed": 1234,
+      "frames": 24029,
+      "state": "Victory",
+      "Depth": 15,
+      "hp": 203,
+      "Kills": 244,
+      "Score": 8894,
+      "DamageDealt": 25846.812,
+      "UpgradesTaken": 22,
+      "Elapsed": 391.0964,
+      "remaining": 0,
+      "wallSeconds": 3.8839894,
+      "position": {
+        "X": 621.66754,
+        "Y": 52.485462
+      },
+      "enemies": [],
+      "caveat": "input-only pilot; omniscient navigation; headless enemies fully awake; not a human balance verdict"
+    }
+  },
+  {
+    "cls": "Samurai",
+    "seed": 1234,
+    "pilot_version": 3,
+    "exit": 0,
+    "result": {
+      "cls": "Samurai",
+      "seed": 1234,
+      "frames": 22042,
+      "state": "Victory",
+      "Depth": 15,
+      "hp": 229,
+      "Kills": 232,
+      "Score": 8537,
+      "DamageDealt": 25275.418,
+      "UpgradesTaken": 28,
+      "Elapsed": 358.43985,
+      "remaining": 0,
+      "wallSeconds": 3.9555752,
+      "position": {
+        "X": 607.8737,
+        "Y": 69.525894
+      },
+      "enemies": [],
+      "caveat": "input-only pilot; omniscient navigation; headless enemies fully awake; not a human balance verdict"
+    }
+  },
+  {
+    "cls": "Mage",
+    "seed": 2026,
+    "pilot_version": 3,
+    "exit": 0,
+    "result": {
+      "cls": "Mage",
+      "seed": 2026,
+      "frames": 32222,
+      "state": "Victory",
+      "Depth": 15,
+      "hp": 244.05,
+      "Kills": 258,
+      "Score": 10989,
+      "DamageDealt": 28522.56,
+      "UpgradesTaken": 27,
+      "Elapsed": 526.59644,
+      "remaining": 0,
+      "wallSeconds": 5.2896945,
+      "position": {
+        "X": 597.1109,
+        "Y": 63.31178
+      },
+      "enemies": [],
+      "caveat": "input-only pilot; omniscient navigation; headless enemies fully awake; not a human balance verdict"
+    }
+  },
+  {
+    "cls": "Archer",
+    "seed": 2026,
+    "pilot_version": 3,
+    "exit": 0,
+    "result": {
+      "cls": "Archer",
+      "seed": 2026,
+      "frames": 22861,
+      "state": "Victory",
+      "Depth": 15,
+      "hp": 182.5,
+      "Kills": 243,
+      "Score": 8741,
+      "DamageDealt": 25874.633,
+      "UpgradesTaken": 25,
+      "Elapsed": 372.04413,
+      "remaining": 0,
+      "wallSeconds": 3.4548235,
+      "position": {
+        "X": 605.0277,
+        "Y": 70.11249
+      },
+      "enemies": [],
+      "caveat": "input-only pilot; omniscient navigation; headless enemies fully awake; not a human balance verdict"
+    }
+  },
+  {
+    "cls": "Samurai",
+    "seed": 2026,
+    "pilot_version": 3,
+    "exit": 0,
+    "result": {
+      "cls": "Samurai",
+      "seed": 2026,
+      "frames": 22266,
+      "state": "Victory",
+      "Depth": 15,
+      "hp": 254,
+      "Kills": 249,
+      "Score": 9821,
+      "DamageDealt": 29099.664,
+      "UpgradesTaken": 26,
+      "Elapsed": 361.13257,
+      "remaining": 0,
+      "wallSeconds": 3.5386588,
+      "position": {
+        "X": 611.2633,
+        "Y": 69.54999
+      },
+      "enemies": [],
+      "caveat": "input-only pilot; omniscient navigation; headless enemies fully awake; not a human balance verdict"
+    }
+  }
+]

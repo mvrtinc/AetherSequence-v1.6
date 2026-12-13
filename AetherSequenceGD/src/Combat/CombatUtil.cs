@@ -987,6 +987,7 @@ Element.Wind => "fx_wind_slash",
     /// </summary>
 private static void OnArrowHit(GameLogic game, Projectile pr, bool crit)
     {
+        game.Effects.CastSpriteAt(pr.Pos, "arrow-" + Elements.FileTag(pr.Element), crit ? 34 : 24, .32f);
             PlayerLogic s = pr.Shooter!;
    s.StreakHit();
 

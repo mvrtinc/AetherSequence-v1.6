@@ -227,7 +227,7 @@ internal sealed class EffectSystem
             Pos = pos,
             Rotation = rotation,
             Sheet = sheet,
-            Size = size * (sheet.StartsWith("c16-", StringComparison.Ordinal) ? 1f : CastSprite.SizeScale),
+            Size = size * ((sheet.StartsWith("c16-", StringComparison.Ordinal) || sheet.StartsWith("arrow-", StringComparison.Ordinal)) ? 1f : CastSprite.SizeScale),
             Age = 0f,
             Life = life,
         });

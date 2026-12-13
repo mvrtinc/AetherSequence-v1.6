@@ -143,6 +143,8 @@ if (single is not null)
 /// <summary>Запечь весь уровень в одну текстуру.</summary>
     public static ImageTexture? Build(Level level, int scale)
     {
+        ImageTexture? regional = RegionalTerrain.Build(level, scale);
+        if (regional is not null) return regional;
         int ts = Level.TileSize;
         int pad = Level.BorderPixels;
         int w = level.W * ts + pad * 2;

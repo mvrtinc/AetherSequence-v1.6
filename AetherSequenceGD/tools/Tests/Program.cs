@@ -13,6 +13,7 @@ internal static class Program
     {
         Console.OutputEncoding = System.Text.Encoding.UTF8;
         if (args.Contains("--probe-run")) return RunProbe.Run(args);
+        if (args.Contains("--talent-probe")) return TalentImpactProbe.Run(args);
 
      // Печать планировок - инструмент разработчика, а не проверка.
         // Досчётчик из неё не выйдет: либо напечатали и вышли, либо

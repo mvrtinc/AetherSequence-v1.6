@@ -43,6 +43,8 @@ public partial class World : Node2D
         {
             _probeDepth = _sim.Depth;
             Console.WriteLine($"[run-probe] depth={_sim.Depth} hp={_sim.Player.Hp:F1} kills={_sim.Kills} elapsed={_sim.Elapsed:F1}");
+            if (_sim.Depth is 1 or 5 or 6 or 10 or 11 or 15)
+                _ = CaptureUi($"run-{_sim.Player.Class.ToString().ToLowerInvariant()}-{_sim.Depth:00}");
         }
         if (_probeFrame % 6000 == 0)
             Console.WriteLine($"[run-probe-progress] frame={_probeFrame} depth={_sim.Depth} hp={_sim.Player.Hp:F1} remaining={_sim.EnemiesLeft} pos={_sim.Player.Pos} exit={_sim.Level.ExitPos} pickups={_sim.Pickups.Count}");

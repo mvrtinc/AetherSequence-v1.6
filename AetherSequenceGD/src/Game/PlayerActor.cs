@@ -189,12 +189,12 @@ public void SyncVisual(float dt)
 private void SyncLook()
     {
         PlayerClass cls = _logic.Class;
-        ImageTexture? drawn = CursedArt.Frame(CursedArt.HeroKey(cls), CursedArt.HeroPose(_logic, _logic.AnimTime - _lastShotAt));
+        ImageTexture? drawn = CursedArt.HeroFrame(_logic, _logic.AnimTime - _lastShotAt, out bool drawnFlip);
         if (drawn is not null)
         {
             _body.Texture = drawn;
             _body.Offset = CursedArt.Anchor(drawn);
-            _body.FlipH = MathF.Cos(_logic.AimAngle) < 0f;
+            _body.FlipH = drawnFlip;
             _body.Modulate = GameMath.Mix(Colors.White, _logic.ElementTint, .08f);
             if (_logic.Invuln > 0f && MathF.Sin(_logic.AnimTime * 26f) < 0f)
                 _body.Modulate = new Color(_body.Modulate, .5f);

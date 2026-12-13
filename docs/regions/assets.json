@@ -1,0 +1,292 @@
+{
+  "files": [
+    {
+      "path": "AetherSequenceGD/res/assets/tiles/cursed16/regions/crypt/floor_0.png",
+      "size": [
+        32,
+        32
+      ],
+      "sha256": "5a6f85ace0658621a25e59b3e0f4a15d70d70f44814b38b9190e5ef638045889"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/tiles/cursed16/regions/crypt/floor_1.png",
+      "size": [
+        32,
+        32
+      ],
+      "sha256": "5b2d5337af60a47869590fde4f06e8f36c81d2ce3be19858a84482d291071496"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/tiles/cursed16/regions/crypt/floor_2.png",
+      "size": [
+        32,
+        32
+      ],
+      "sha256": "20cb53d0170e49dc1956d09cab55a992cad1fae09d74abfd11b09a937f9b45de"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/tiles/cursed16/regions/crypt/floor_3.png",
+      "size": [
+        32,
+        32
+      ],
+      "sha256": "206f4c324400ba933443657ce63b3a2afdd953c8c2175d413c1f699f49ee7e9f"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/tiles/cursed16/regions/crypt/pillar.png",
+      "size": [
+        16,
+        16
+      ],
+      "sha256": "32f97dd7949fcf51abbb78344010977f1141be287e31da10c3413131ad20e8fd"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/tiles/cursed16/regions/crypt/wall_face.png",
+      "size": [
+        32,
+        16
+      ],
+      "sha256": "556039d2395ea1235ed3c23a676c460d16c96cf8429ecd74336782abf330fecc"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/tiles/cursed16/regions/crypt/wall_top.png",
+      "size": [
+        32,
+        32
+      ],
+      "sha256": "da7916e556911f16c245b135147731a03f6e5d023136c718d8814ef38fe297cc"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/tiles/cursed16/regions/forge/floor_0.png",
+      "size": [
+        32,
+        32
+      ],
+      "sha256": "5aff58c8181b986f3214ce34d41f0f6e1ac5575ab17136f32997d0b1df33fc21"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/tiles/cursed16/regions/forge/floor_1.png",
+      "size": [
+        32,
+        32
+      ],
+      "sha256": "a87440fe146442058a470934b0f4ee9d651375e5a258373f3a03eb7865ba3f62"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/tiles/cursed16/regions/forge/floor_2.png",
+      "size": [
+        32,
+        32
+      ],
+      "sha256": "462b60da0793a29f5a867ba6bdf649cc5f83cedc164fea9bd81a21c0b562d41f"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/tiles/cursed16/regions/forge/floor_3.png",
+      "size": [
+        32,
+        32
+      ],
+      "sha256": "a85c919c9337e6bbc87525c08c34122200ca8f6dbb90166ef39fa309aac85b66"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/tiles/cursed16/regions/forge/pillar.png",
+      "size": [
+        16,
+        16
+      ],
+      "sha256": "b570c8ae27948bc2fa1f788f41aa83bd680124b063f52dfb92b96fbdec912f01"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/tiles/cursed16/regions/forge/wall_face.png",
+      "size": [
+        32,
+        16
+      ],
+      "sha256": "10292f5dbe2625af39eb852f702bfea381fa9668a147348c2fb9e261a7622fc7"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/tiles/cursed16/regions/forge/wall_top.png",
+      "size": [
+        32,
+        32
+      ],
+      "sha256": "468fae26447dd17c776d007a70448efa64e74575663c58c07a9485f2b92be114"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/tiles/cursed16/regions/landmarks/bell-cloister.png",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "183a022bc8bb4f402d73aef30c7f92237e07bc0170e6b406b24efb7da9cd792f"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/tiles/cursed16/regions/landmarks/burial-passages.png",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "c40790f9b8b71bdecc429a02fb920e393a88773a6cf548a4d1f65eef0f154a3f"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/tiles/cursed16/regions/landmarks/casting-channels.png",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "6b1cb7873773995f92be6b87858acdbd6474e828679ccaa265aa3f5e9fbf2415"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/tiles/cursed16/regions/landmarks/chain-halls.png",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "c57a30c08f720156e42ad453ef68ed88f0e322be6dec254492b9cfdacdb0ed94"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/tiles/cursed16/regions/landmarks/dead-furnaces.png",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "3b4977b8b7f4c0eb757c9760fa39c935fcfe9ce48a4c195e96e99afe7923f7d4"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/tiles/cursed16/regions/landmarks/decay-chamber.png",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "0a718be7528252426b7f94bec05b07d9f1bd934115ad7dd28bb1128bbc19bc2a"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/tiles/cursed16/regions/landmarks/forge-heart.png",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "907e180e009761ea1c52a4eb1f9bd0f207a47f3c94d60b5935e5d8315754716e"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/tiles/cursed16/regions/landmarks/fungal-crypt.png",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "685b81135b1b5e08895c15d28a3fc66c1feb69d9aa781d2d5d68480ff0243f6c"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/tiles/cursed16/regions/landmarks/golem-crucible.png",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "539f716b33a0358af4eee5057637c4474641a5edec068d871e1e4f23328b2c2e"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/tiles/cursed16/regions/landmarks/guard-gallery.png",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "e8945b8875ad2243bcf6169ac769f41717f1f416ccbc5b5a8b5a5fd1cf924aff"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/tiles/cursed16/regions/landmarks/ossuary.png",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "222df74dcaa738fefa43f9ecc05451dd23a828f4b0833b26ff2f5365281cf4b8"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/tiles/cursed16/regions/landmarks/rotten-throne.png",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "4cbe9d586ce5a8a1bec0f222b40dd7af33047567fdf96d91924dd91c47a35611"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/tiles/cursed16/regions/landmarks/seal-archive.png",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "81d7888d1a04ab7fba60ac602569c7355e6fd89c78c9dbee695ac0b9536e8341"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/tiles/cursed16/regions/landmarks/seal-threshold.png",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "ef68c15c77e38168f4f2a61146c4d10dabe0871ddec715bafa5a461b5a643c3d"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/tiles/cursed16/regions/landmarks/warden-sanctum.png",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "0dc09757bc5d2f78781a41f65b0c184cc8d9f01380e5f087ebb56d0ede2c7d6c"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/tiles/cursed16/regions/seal/floor_0.png",
+      "size": [
+        32,
+        32
+      ],
+      "sha256": "a36bcf873b9cae6c8485b972b332cd59af911a01cf52b3222ce3838ca55f1cb8"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/tiles/cursed16/regions/seal/floor_1.png",
+      "size": [
+        32,
+        32
+      ],
+      "sha256": "43dfe740017a913c46a4e3bfc6536a0d8ec8d69bd7304880786e2d1617a75113"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/tiles/cursed16/regions/seal/floor_2.png",
+      "size": [
+        32,
+        32
+      ],
+      "sha256": "b5d46c003b5bfb776eab0d54136b0dbef363354409f11ef66ce0d1e586e9a3d9"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/tiles/cursed16/regions/seal/floor_3.png",
+      "size": [
+        32,
+        32
+      ],
+      "sha256": "7b0677c58eb15547a1d54b5432a03436404db56d50d8338306a1162c49316e38"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/tiles/cursed16/regions/seal/pillar.png",
+      "size": [
+        16,
+        16
+      ],
+      "sha256": "03a9c58950033e6682ffa6b44017c11f55734c52aaccc50e5d0650281a28b427"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/tiles/cursed16/regions/seal/wall_face.png",
+      "size": [
+        32,
+        16
+      ],
+      "sha256": "1e9dede1b675c710720848d40c4f72825582328877898c0170850cc803c8e4ca"
+    },
+    {
+      "path": "AetherSequenceGD/res/assets/tiles/cursed16/regions/seal/wall_top.png",
+      "size": [
+        32,
+        32
+      ],
+      "sha256": "ae42be01c1382b3e24bb71df5a8dfac5eb21c2daa55169d9e10dd9e8c60dd757"
+    }
+  ]
+}

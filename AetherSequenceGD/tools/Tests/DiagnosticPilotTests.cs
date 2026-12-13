@@ -36,6 +36,17 @@ internal static class DiagnosticPilotTests
         Check.That("Read не усиливает игрока и не повреждает врагов",
             read.Player.Hp == hp && read.Player.Mana == mana && read.Player.DamageMul == damage
             && read.Player.MaxHp == maxHp && read.Enemies[0].Hp == enemyHp);
+        var optional = Arena();optional.Enemies[0].CountsForClear=false;optional.Enemies[0].Awakened=true;
+        var defense=new DiagnosticPilot().Read(optional);
+        Check.That("пилот защищается от активного необязательного врага",defense.MouseWorld==optional.Enemies[0].Pos);
+        optional.Enemies[0].Awakened=false;optional.Enemies[0].State=0;
+        var bypass=new DiagnosticPilot().Read(optional);
+        Check.That("пилот не тянет спящих необязательных врагов в маршрут",bypass.MouseWorld==optional.Level.ExitPos);
+        var pickup = Arena();pickup.Enemies.Clear();pickup.Pickups.Add(new Pickup{Pos=pickup.Player.Pos+new Vector2(0,-50)});
+        var collector=new DiagnosticPilot();var first=collector.Read(pickup);
+        Check.That("пилот сначала пробует подобрать близкий опыт",first.Move.Y<-.9f);
+        GameInput resumed=default;for(int i=0;i<300;i++)resumed=collector.Read(pickup);
+        Check.That("застрявший сборщик опыта возвращается к маршруту",Vector2.Dot(resumed.Move,Vector2.Normalize(pickup.Level.ExitPos-pickup.Player.Pos))>.99f);
     }
 
     private static GameLogic Arena()

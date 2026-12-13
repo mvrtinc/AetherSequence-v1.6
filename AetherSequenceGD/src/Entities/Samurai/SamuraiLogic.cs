@@ -58,6 +58,8 @@ internal sealed class SamuraiLogic
     /// и игрок летел бы вдвое быстрее задуманного.
     /// </summary>
     public bool DrivesMovement => State is SamuraiState.Dashing or SamuraiState.Ultimate;
+    /// <summary>Read-only facing for the active slash animation.</summary>
+    public Vector2 DashFacing => DashDir;
     /// <summary>Прогресс рассечения для рисования; не использует таймер обычного рывка.</summary>
     public float DashProgress => GameMath.Clamp01(DashElapsed / SamuraiTuning.DashTime);
 
