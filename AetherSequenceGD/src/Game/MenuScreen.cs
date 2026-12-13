@@ -716,18 +716,18 @@ PlayerClass cls = _screen?.ShownClass ?? PlayerClass.Archer;
   // с ЛКМ, колчаном и рунами, которых у него нет.
       if (cls == PlayerClass.Samurai)
         {
-        Centered("WASD - ХОДЬБА      ПКМ / ПРОБЕЛ - РЫВОК-РАССЕЧЕНИЕ", 146f, Palette.Paper, 12);
+        Centered("WASD - ХОДЬБА · ПКМ / ПРОБЕЛ - РАССЕЧЕНИЕ", 146f, Palette.Paper, 12);
      Centered("R - ЭХО ПУСТОТЫ      V - УЛЬТИМЕЙТ «ТЫСЯЧА РАССЕЧЕНИЙ»", 168f, Palette.Paper, 12);
-            Centered("Цельте врага и жмите атаку снова - это цепочка", 190f, Palette.Flow, 12);
-            Centered("Попадания копят Дыхание, промахи отнимают", 214f, Palette.Flow, 11);
+            Centered("Дыхание: 2–3 рывка, затем отход и восстановление", 190f, Palette.Flow, 11);
+            Centered("Попадания копят Решимость для ультимейта, промахи отнимают", 214f, Palette.Flow, 11);
         return;
     }
 
         if (cls == PlayerClass.Mage)
   {
-     Centered("WASD - ХОДЬБА        МЫШЬ - ПРИЦЕЛ        ПКМ - ЗАКЛИНАНИЕ", 146f, Palette.Paper, 12);
+     Centered("WASD - ХОДЬБА · МЫШЬ - ПРИЦЕЛ · ПРОБЕЛ / ПКМ - РЫВОК", 146f, Palette.Paper, 12);
        Centered("1-6 - РУНЫ СТИХИЙ        F (ДЕРЖАТЬ) - ЗАЖЕЧЬ КРИСТАЛЛ", 168f, Palette.Paper, 12);
-     Centered("Повтор руны подряд - до 4 уровня. Порядок задаёт заклинание", 200f, Palette.Flow, 11);
+     Centered("Порядок рун задаёт заклинание · N / BACKSPACE - ВЫПУСК · E - ПОВТОР", 200f, Palette.Flow, 10);
         }
     else
     {

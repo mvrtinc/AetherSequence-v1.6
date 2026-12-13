@@ -21,6 +21,11 @@ internal sealed class DiagnosticPilot
     private string _mageCombo = string.Empty;
     private int _mageRune;
     private float _mageNextInput, _mageNextCast;
+    private float _archerNextDraw;
+    private EnemyLogic? _progressTarget;
+    private float _progressTargetHp;
+    private int _targetProgressFrame;
+    private bool _unproductiveTarget;
     private Vector2 _progressPosition;
     private int _progressFrame, _ignorePickupsUntil;
 
@@ -45,16 +50,21 @@ internal sealed class DiagnosticPilot
             || (Vector2.DistanceSquared(p.Pos,e.Pos)<22500f && g.Level.LineClear(p.Pos,e.Pos)
                 && (e.Awakened || e.State!=0 || p.Class==PlayerClass.Samurai))))
             .OrderBy(e => Vector2.DistanceSquared(p.Pos, e.Pos)).FirstOrDefault();
+        if(!ReferenceEquals(target,_progressTarget) || target is not null && target.Hp<_progressTargetHp-.01f)
+        { _progressTarget=target;_progressTargetHp=target?.Hp??0;_targetProgressFrame=_frame; }
+        _unproductiveTarget=target is not null && !target.IsBoss && !target.Awakened && _frame-_targetProgressFrame>360;
         Vector2 goal = target?.Pos ?? g.Level.ExitPos;
         float distance = Vector2.Distance(goal, p.Pos);
         bool clear = g.Level.LineClear(p.Pos, goal);
         Vector2 move;
-        if (target is not null && clear && p.Class != PlayerClass.Samurai && distance < 125f)
+        float keepDistance=p.Class==PlayerClass.Samurai && p.Samurai.CanDash ? 90f : 125f;
+        if (target is not null && clear && distance < keepDistance)
         {
             // Держим дистанцию, но не прижимаемся вечно к стене.
             Vector2 away = GameMath.Normalized(p.Pos - goal);
             Vector2 side = new(-away.Y, away.X);
-            move = distance < 65f ? away : side * (_frame / 240 % 2 == 0 ? 1f : -1f);
+            float retreatAt=p.Class==PlayerClass.Samurai ? p.Samurai.CanDash ? 55f : 85f : 65f;
+            move = distance < retreatAt ? away : side * (_frame / 240 % 2 == 0 ? 1f : -1f);
             if (g.Level.OverlapsSolid(p.Pos.X + move.X * 18f, p.Pos.Y + move.Y * 18f, p.Radius))
                 move = -side;
         }
@@ -73,6 +83,10 @@ internal sealed class DiagnosticPilot
         if (p.Class == PlayerClass.Mage)
         {
             ReadMage(g, target, attack, distance, ref input);
+            // Луч до центра может быть свободен, хотя болты задевают угол стены.
+            // Меняем позицию обычной ходьбой вместо бесконечного обстрела оттуда же.
+            if(_unproductiveTarget && clear && distance>42f)
+                input.Move=Navigate(g.Level,p.Pos,goal,p.Radius);
             if (target is not null && distance > 80f && _frame>=_ignorePickupsUntil)
             {
                 var pickup = g.Pickups.Where(x => !x.Dead && Vector2.DistanceSquared(x.Pos, p.Pos) < 3600f
@@ -84,8 +98,11 @@ internal sealed class DiagnosticPilot
         if (p.Class == PlayerClass.Archer)
         {
             var bow = BowInput.Empty();
-            bow.FireDown = attack && _frame % 36 < 27;
-            bow.RunePressed[0] = attack && _frame % 36 == 0;
+            // Проверяем сильный/точный выпуск по фактическому времени натяжения,
+            // а не короткий полузарядный спам по номеру кадра.
+            if(p.BowHeld>=.8f)_archerNextDraw=g.Elapsed+.25f;
+            bow.FireDown = attack && p.BowHeld<.8f && g.Elapsed>=_archerNextDraw;
+            bow.RunePressed[0] = bow.FireDown && p.Bow==BowState.Idle;
             input.Bow = bow;
         }
         if (p.Class == PlayerClass.Samurai)
@@ -106,18 +123,27 @@ internal sealed class DiagnosticPilot
     private void ReadMage(GameLogic g, EnemyLogic? target, bool attack, float distance, ref GameInput input)
     {
         var p = g.Player;
+        if (p.Buffer is { PaymentBlocked: true, PendingSpell: { } pending })
+        {
+            if (p.CanPay(CombatUtil.CastCost(pending, false))) input.FlushPressed = true;
+            return;
+        }
         if (_mageCombo.Length == 0)
         {
             if (!attack || g.Elapsed < _mageNextCast) return;
             string combo = distance < 75f && p.Hp < p.MaxHp - 12f ? "DDDD" :
-                distance < 140f ? "FAD" : "DDD";
+                target?.Kind is EnemyKind.Sentinel or EnemyKind.Boss || distance < 140f ? "FAD" : "DDD";
+            // Дешёвое добивание — настоящая часть набора Мага. Не тратим
+            // тяжёлую комбинацию на остаток здоровья одного противника.
+            if(target is not null && target.Hp<=5f*p.DamageMultiplier)combo="F";
+            if(_unproductiveTarget && distance<64f)combo="WWW";
             var spell = SpellDB.Find(combo)!;
-            int cost = spell.Cost;
+            int cost = CombatUtil.CastCost(spell, false);
             // Слияние может заменить заклинание и увеличить цену: считаем его до набора.
             if (p.Buffer?.LastElement is { } last && p.Buffer.ResonanceLeft > 0f && last != spell.Element)
             {
                 var fusion = SpellDB.FindFusion(last, spell.Element);
-                if (fusion is not null) cost = Math.Max(cost, (int)(fusion.Cost * 1.2f));
+                if (fusion is not null) cost = Math.Max(cost, CombatUtil.CastCost(fusion, true));
             }
             if (!p.CanPay(cost + (int)MathF.Ceiling(p.DashCost))) return;
             _mageCombo = combo;

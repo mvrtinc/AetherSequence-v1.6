@@ -6,6 +6,14 @@ using Color = Godot.Color;
 
 namespace AetherSequence.Combat;
 
+/// <summary>Один бюджет возврата на весь залп, включая пробития и отскоки.</summary>
+internal sealed class ArrowResourceBudget
+{
+    public float TensionLeft = 4f;
+    public bool FocusGranted;
+    public bool TimedRelease;
+}
+
 // Точечное включение, см. PlayerLogic.
 //
 // CS0649 отключён для файла: поля, начиная с IsArrow, заполняет система
@@ -85,6 +93,7 @@ internal sealed class Projectile
 
     /// <summary>Это стрела, а не магический снаряд.</summary>
     public bool IsArrow;
+    public ArrowResourceBudget? ResourceBudget;
 
 /// <summary>Форма приёма: нужна для зон, ловушек и цепных переходов.</summary>
     public ArrowForm ArrowForm;

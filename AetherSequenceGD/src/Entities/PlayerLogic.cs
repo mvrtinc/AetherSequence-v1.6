@@ -287,6 +287,7 @@ public float BurnAura;
 
     /// <summary>Фокус стрелка, 0..100.</summary>
     public float Focus;
+    public float BowShotCooldown;
 
     /// <summary>Зарядка лука: сколько секунд ЛКМ удерживается.</summary>
     public float BowHeld;
@@ -449,7 +450,7 @@ CritChance = CharacterClasses.CritChance(Class);
    ManaRegen = CharacterClasses.ManaRegen(Class);
         Hp = MaxHp;
 
-     // Дыхание Самурая начинается с нуля при каждой смене класса:
+     // Решимость Самурая начинается с нуля при каждой смене класса:
         // иначе переключение туда-обратно в меню оставляло бы полное
       // ультимейта наготове.
      if (Class == PlayerClass.Samurai) Samurai.Reset();
@@ -459,6 +460,7 @@ CritChance = CharacterClasses.CritChance(Class);
       Bow = BowState.Idle;
      BowHeld = 0f;
         FullHold = 0f;
+        BowShotCooldown = 0f;
 
         // Следы и зоны живут между забегами, если их не почистить: иначе
         // возврат в меню и старт новой игры оставили бы на карте чужие пятна.
@@ -615,10 +617,11 @@ ElementTintTimer = MathF.Max(0f, ElementTintTimer - dt);
        if (SlowTimer <= 0f) SlowFactor = 1f;
         }
 
-     ManaRegenDelay = MathF.Max(0f, ManaRegenDelay - dt);
-        if (ManaRegenDelay <= 0f && Mana < MaxMana)
+        float manaRegenDt = MathF.Max(0f, dt - ManaRegenDelay);
+        ManaRegenDelay = MathF.Max(0f, ManaRegenDelay - dt);
+        if (manaRegenDt > 0f && Mana < MaxMana)
 {
-  Mana = MathF.Min(MaxMana, Mana + ManaRegen * dt);
+  Mana = MathF.Min(MaxMana, Mana + ManaRegen * manaRegenDt);
         }
 
      Flow = MathF.Max(0f, Flow - dt * 0.3f);
@@ -636,6 +639,7 @@ ElementTintTimer = MathF.Max(0f, ElementTintTimer - dt);
     /// </summary>
     public void UpdateBow(GameLogic game, BowInput input, float dt)
     {
+        BowShotCooldown = MathF.Max(0f, BowShotCooldown - dt);
         // --- Руны: повтор одной руны поднимает уровень. Другая руна
         // начинает новую цепочку.
         for (int slot = 0; slot < 6; slot++)
@@ -733,7 +737,9 @@ if (Bow == BowState.Idle) Bow = BowState.Drawing;
         }
 
         // Фокус медленно остывает, чтобы ресурс нельзя было копить вечно.
-        Focus = Math.Clamp(Focus + (ArcherCombat.FocusIdle + FocusRegen) * dt, 0f, ArcherCombat.FocusMax);
+        float focusRate = Vel.LengthSquared() > 25f ? -14f
+            : Bow is BowState.Drawing or BowState.Full ? 6f : ArcherCombat.FocusIdle;
+        Focus = Math.Clamp(Focus + (focusRate + FocusRegen) * dt, 0f, ArcherCombat.FocusMax);
 
         if (FusionLeft > 0f) FusionLeft = MathF.Max(0f, FusionLeft - dt);
     }
@@ -775,6 +781,7 @@ private void ReleaseBow(GameLogic game, float held)
     public void FireArrow(GameLogic game, float held, bool perfect, bool allowLevel,
         bool auto = false)
     {
+        if (BowShotCooldown > 0f) return;
         int level = allowLevel ? PendingRuneCount - 1 : 0;
         Element element = allowLevel ? PendingRune : QuiverMemory[QuiverSlot];
 
@@ -785,13 +792,12 @@ private void ReleaseBow(GameLogic game, float held)
         // находят приём, которым игрок стрелял чаще всего. Считается
         // здесь, а не в CombatUtil, потому что цена уже определена и
         // выстрел состоится в любом случае (пусть и ослабленный).
-        TechniqueShots[techIndex] = TechniqueShots.GetValueOrDefault(techIndex) + 1;
 
         bool perfectFocus = Focus >= ArcherCombat.FocusMax;
 
         // Perfect Focus тратится только на сильный выстрел: авто-стрельба
         // не должна съедать главный ресурс класса.
-        bool spendFocus = perfectFocus && held > 0.2f;
+        bool spendFocus = !auto && perfectFocus && held > 0.2f;
 
         ArrowShot shot = ArcherCombat.Resolve(tech, element, level, held, Focus, spendFocus);
 
@@ -813,13 +819,13 @@ private void ReleaseBow(GameLogic game, float held)
             * (TechniqueSet.Is(tech, TechniqueSet.VolleyIndex) ? VolleyCostMul : 1f);
         if (Tension < cost)
         {
-            // Не хватило натяжения: выстрел выходит слабым, как у мага
-            // с нехваткой маны, но без урона самому себе.
-            shot.Damage *= 0.4f;
-            cost = Tension;
+            return;
         }
 
         Tension -= cost;
+        shot.PaidTension = cost;
+        BowShotCooldown = held < ArcherCombat.TapSeconds ? .28f : .4f;
+        TechniqueShots[techIndex] = TechniqueShots.GetValueOrDefault(techIndex) + 1;
         TensionRegenWait = ArcherCombat.TensionRegenDelay;
 
         // PERFECT FOCUS можно сделать бесплатным картой, но нельзя сделать
@@ -835,7 +841,7 @@ private void ReleaseBow(GameLogic game, float held)
 
         // Идеальный выстрел сам по себе даёт фокус, даже если не попал:
         // награда за тайминг не должна зависеть от результата.
-        if (perfect) Focus = MathF.Min(ArcherCombat.FocusMax, Focus + ArcherCombat.FocusOnPerfectShot * FocusGainMul);
+        // Награда за точный выпуск приходит при попадании, не при стрельбе в пустоту.
 
         CombatUtil.ShootArrow(game, this, shot, element, perfect, spendFocus, auto);
 
@@ -896,28 +902,18 @@ Mana = MathF.Max(0f, Mana - DashCost);
     }
 
     public bool CanPay(int cost) => Mana >= cost * CostMul;
+    public bool CanCommitSpell(SpellDef def, bool fusion) => CanPay(CombatUtil.CastCost(def, fusion));
 
     /// <summary>
-    /// Потратить ману. Если не хватило - снимаем остаток и получаем
- /// голодный урон, но не чаще раза в 0.5 секунды.
+    /// Атомарно оплатить действие: при отказе ресурсы и здоровье не меняются.
     /// </summary>
-    public void Pay(int cost)
+    public bool Pay(int cost)
     {
         float c = cost * CostMul;
-        if (Mana >= c)
- {
-    Mana -= c;
-            ManaRegenDelay = 0.25f;
-  return;
-        }
-
-        float missing = c - Mana;
-    Mana = 0f;
-        if (StarvationCd <= 0f)
-        {
-    StarvationCd = 0.5f;
-    TakeDamage(missing * 0.35f, Pos, true);
-      }
+        if (Mana < c) return false;
+        Mana -= c;
+        ManaRegenDelay = 1.25f;
+        return true;
     }
 
     /// <summary>

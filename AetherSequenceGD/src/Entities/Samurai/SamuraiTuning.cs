@@ -10,6 +10,11 @@ namespace AetherSequence.Entities.Samurai;
 /// </summary>
 internal static class SamuraiTuning
 {
+    public const float BreathMax = 100f;
+    public const float DashBreathCost = 36f;
+    public const float BreathRegen = 22f;
+    public const float BreathRegenDelay = 1.15f;
+    public const float DashBreathRefundCap = 8f;
     // --- Рывок-рассечение.
 
     /// <summary>Дальность рывка в пикселях. Указана по прямой, без нормализации угла.</summary>
@@ -58,30 +63,30 @@ internal static class SamuraiTuning
     /// Максимум рывков в одной цепочке.
     ///
     /// Ограничивает цепочку, даже если игрок жмёт безупречно: бесконечный
-    /// ритм снял бы смысл Дыхания и убрал уклонение из боя.
+    /// ритм снял бы смысл Решимости и убрал уклонение из боя.
     /// </summary>
-    public const int MaxChain = 12;
+    public const int MaxChain = 3;
 
-    // --- Дыхание.
+    // --- Решимость.
 
-    public const float BreathMax = 100f;
+    public const float ResolveMax = 100f;
 
-    /// <summary>Дыхание за первое попадание рывка.</summary>
-    public const float BreathOnHit = 20f;
+    /// <summary>Решимость за первое попадание рывка.</summary>
+    public const float ResolveOnHit = 20f;
 
-    /// <summary>Дыхание за каждую следующую поражённую цель в том же рывке.</summary>
-    public const float BreathPerExtra = 8f;
+    /// <summary>Решимость за каждую следующую поражённую цель в том же рывке.</summary>
+    public const float ResolvePerExtra = 8f;
 
-    /// <summary>Дыхание за убийство.</summary>
-    public const float BreathOnKill = 5f;
+    /// <summary>Решимость за убийство.</summary>
+    public const float ResolveOnKill = 5f;
 
     /// <summary>Потолок награды за один рывок без учёта убийств.</summary>
-    public const float BreathPerDashCap = 36f;
+    public const float ResolvePerDashCap = 36f;
 
 /// <summary>
     /// Штраф за рывок без единого попадания.
     ///
-    /// Применяется. Промах обрывает цепочку и отнимает Дыхание: у
+    /// Применяется. Промах обрывает цепочку и отнимает Решимость: у
     /// слепого класса в кромешной тьме промахи неизбежны, и без
     /// цены за них цепочка превращалась в бесплатный размен
     /// времени на удары. Сначала штраф убрали как «наказание за
@@ -89,29 +94,29 @@ internal static class SamuraiTuning
     /// то, чего класс не должен давать: ультимейт, ради которого
     /// существует вся цепочка, копился рывками вхолостую.
  ///
-/// Число 25 - примерно полтора попадания: <see cref="BreathOnHit"/>
+/// Число 25 - примерно полтора попадания: <see cref="ResolveOnHit"/>
     /// равен 20. Один промах не обнуляет ресурс целиком, но съедает
     /// ощутимую часть цепочки.
     /// </summary>
-    public const float BreathOnMiss = 25f;
+    public const float ResolveOnMiss = 25f;
 
     /// <summary>
-    /// Порог, ниже которого промах обнуляет Дыхание.
+    /// Порог, ниже которого промах обнуляет Решимость.
     ///
     /// Отдельного правила нет: при списании 25 и нуле в остатке
     /// результат тот же. Константа оставлена как явная запись того
     /// же правила - если штраф когда-нибудь станет меньше 25, обнуление
     /// придётся включить здесь, иначе оно молча исчезнет.
     /// </summary>
-    public const float BreathWipeBelow = 25f;
+    public const float ResolveWipeBelow = 25f;
 
     /// <summary>
-    /// Естественное убывание Дыхания, ноль.
+    /// Естественное убывание Решимости, ноль.
     ///
     /// Ресурс не испаряется: он копится за цепочку и живёт, пока игрок
     /// его не потратит. Единственное, что его уменьшает, - ультимейт.
     /// </summary>
-    public const float BreathDecay = 0f;
+    public const float ResolveDecay = 0f;
 
     // --- Ультимейт «Тысяча рассечений».
 

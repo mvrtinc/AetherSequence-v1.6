@@ -89,6 +89,7 @@ internal sealed partial class GameLogic
 
         SpellBuffer? buffer = p.Buffer;
         if (buffer is null) return;
+        buffer.CanCommit ??= p.CanCommitSpell;
 
         // По флагу руны набираются сами. Без него маг в автобое молчит:
         // --auto-fight управляет только луком, а у мага лука нет, и
@@ -135,17 +136,9 @@ internal sealed partial class GameLogic
 
     private void CastSpell(PlayerLogic p, SpellDef def, bool fusion)
     {
-        if (!p.CanPay(fusion ? (int)(def.Cost * 1.2f) : def.Cost) && p.Mana < 1f) return;
+        if (!CombatUtil.Cast(this, p, def, fusion)) return;
 
-        CombatUtil.Cast(this, p, def, fusion);
-
-        // Запоминается всегда, и это правильно: Cast не отказывается
-        // при нехватке маны, а кастует ослабленным, с силой 0.55. То
-        // есть заклинание действительно выпущено, и повторять есть
-        // что. Раньше здесь стоял комментарий, что Cast «бросает выход
-        // сам», и по нему выглядело, будто запоминание надо guarded-ить
-        // проверкой результата - хотя Cast возвращает void и всегда
-        // доводит каст до конца.
+        // Запоминаем только действительно оплаченный и выпущенный каст.
         p.RememberCast(def, fusion);
     }
 
@@ -164,8 +157,8 @@ internal sealed partial class GameLogic
 
         // repeated: true снижает цену на пятнадцать процентов -
         // повтор должен быть выгоднее набора рун заново.
-        int cost = p.LastCastWasFusion ? (int)(last.Cost * 1.2f) : last.Cost;
-        if (!p.CanPay((int)(cost * 0.85f))) return;
+        int cost = CombatUtil.CastCost(last, p.LastCastWasFusion, repeated: true);
+        if (!p.CanPay(cost)) return;
 
         CombatUtil.Cast(this, p, last, p.LastCastWasFusion, repeated: true);
     }

@@ -14,7 +14,7 @@ using Color = Godot.Color;
 namespace AetherSequence.Entities.Samurai;
 
 /// <summary>
-/// Боевой класс «Самурай»: рывок-рассечение, цепочка, Дыхание,
+/// Боевой класс «Самурай»: рывок-рассечение, цепочка, Решимость,
 /// ультимейт и эхолокация.
 ///
 /// Живёт в игровой логике без узлов Godot - ровно как <c>ArcherCombat</c>
@@ -63,22 +63,29 @@ internal sealed class SamuraiLogic
     /// <summary>Прогресс рассечения для рисования; не использует таймер обычного рывка.</summary>
     public float DashProgress => GameMath.Clamp01(DashElapsed / SamuraiTuning.DashTime);
 
-    // --- Дыхание.
+    // --- Решимость.
 
-    public float Breath { get; private set; }
+    public float Resolve { get; private set; }
+    public float Breath { get; private set; } = SamuraiTuning.BreathMax;
+    public SamuraiSenses Senses { get; } = new();
+    private float _breathWait;
+
+    public bool CanDash => Breath >= SamuraiTuning.DashBreathCost;
+    /// <summary>Передышка после печати восполняет запас рывков, не заряд ультимейта.</summary>
+    public void RestAtSeal() { Breath=SamuraiTuning.BreathMax;_breathWait=0; }
 
     /// <summary>
-    /// Дыхание зафиксировано на максимуме, пока открыто окно ультимейта.
+    /// Решимость зафиксировано на максимуме, пока открыто окно ультимейта.
     ///
-    /// Отдельно от значения: проверка «Дыхание равно 100» не должна была бы
+    /// Отдельно от значения: проверка «Решимость равно 100» не должна была бы
     /// запускать окно заново каждый кадр.
     /// </summary>
-    private bool BreathPinned;
+    private bool ResolvePinned;
 
     /// <summary>Сколько осталось времени нажать ультимейт, секунды.</summary>
     public float UltReadyLeft;
 
-    /// <summary>Дыхание сейчас можно применить как ультимейт.</summary>
+    /// <summary>Решимость сейчас можно применить как ультимейт.</summary>
     public bool UltReady => State == SamuraiState.UltimateReady;
 
     /// <summary>Только что кончилось окно ультимейта - короткая вспышка в интерфейсе.</summary>
@@ -116,6 +123,9 @@ internal sealed class SamuraiLogic
 
     /// <summary>С какой позиции рывок начался.</summary>
     private Vector2 DashStart;
+    public Vector2 SlashFrom => DashStart;
+    public Vector2 SlashTo { get; private set; }
+    public float SlashLeft { get; private set; }
 
     /// <summary>
     /// Идентификаторы врагов, которых этот рывок уже задел.
@@ -182,10 +192,10 @@ internal sealed class SamuraiLogic
     /// <summary>Найдено за волну всего - суммируется, пока эхо на перезарядке.</summary>
     public int EchoTotalFound;
 
-    /// <summary>Конструктор берёт стартовое Дыхание.</summary>
+    /// <summary>Конструктор берёт стартовое Решимость.</summary>
     public SamuraiLogic()
     {
-        Breath = 0f;
+        Resolve = 0f;
     }
 
     /// <summary>
@@ -196,17 +206,21 @@ internal sealed class SamuraiLogic
     /// </summary>
     public void Reset()
     {
+        Breath = SamuraiTuning.BreathMax;
+        _breathWait = 0f;
+        Senses.Reset();
         State = SamuraiState.Ready;
         StateTimer = 0f;
         ChainCount = 0;
-        Breath = 0f;
-        BreathPinned = false;
+        Resolve = 0f;
+        ResolvePinned = false;
         UltReadyLeft = 0f;
         UltLostFlash = 0f;
 
         DashElapsed = 0f;
         DashDir = Vector2.Zero;
         DashStart = Vector2.Zero;
+        SlashTo=Vector2.Zero;SlashLeft=0;
         DashHits.Clear();
         LastDashTargets = 0;
 
@@ -230,7 +244,7 @@ internal sealed class SamuraiLogic
     }
 
     /// <summary>
-    /// Смена комнаты. Дыхание переживает спуск, всё остальное - нет.
+    /// Смена комнаты. Решимость переживает спуск, всё остальное - нет.
     ///
     /// Рывок через границу этажа и волна эха, начатая в прошлой комнате,
     /// физически относятся к старому уровню и должны умереть вместе с ним.
@@ -271,6 +285,12 @@ internal sealed class SamuraiLogic
     public void Update(GameLogic game, SamuraiInput input, float dt)
     {
         PlayerLogic p = game.Player;
+        Senses.Tick(game.Level,p.Pos,dt);
+        SlashLeft=MathF.Max(0,SlashLeft-dt);
+        float waiting = MathF.Min(dt, _breathWait);
+        _breathWait = MathF.Max(0f, _breathWait - dt);
+        if (State is not (SamuraiState.Dashing or SamuraiState.Ultimate))
+            Breath = MathF.Min(SamuraiTuning.BreathMax, Breath + SamuraiTuning.BreathRegen * (dt - waiting));
 
         // Все таймеры идут по игровой дельте. Ни одного «минус единица за
         // кадр»: при 30 и при 144 кадрах в секунду класс вёл бы себя
@@ -312,7 +332,7 @@ internal sealed class SamuraiLogic
         }
 
         UpdateEcho(game, input, dt);
-        UpdateBreath(dt);
+        UpdateResolve(dt);
     }
 
     /// <summary>Состояние с просто таймером: отсчитал и перешёл дальше.</summary>
@@ -330,7 +350,7 @@ internal sealed class SamuraiLogic
     /// <summary>Обычное управление: доступен запуск рывка и ультимейта.</summary>
     private void StepReady(GameLogic game, SamuraiInput input, float dt)
     {
-        if (input.AttackPressed && game.Player.DashCooldownTimer <= 0f)
+        if (input.AttackPressed && CanDash && game.Player.DashCooldownTimer <= 0f)
         {
             StartDash(game, DashDirection(game.Player, input.Move),
                 SamuraiTuning.DashTime, SamuraiTuning.DashDistance);
@@ -343,7 +363,7 @@ internal sealed class SamuraiLogic
     /// <summary>
     /// Окно готовности ультимейта.
     ///
-    /// Дыхание зафиксировано на 100, поэтому промах не отбирает
+    /// Решимость зафиксировано на 100, поэтому промах не отбирает
     /// возможность, за которую игрок ударил. Рывки при этом доступны -
     /// окно не должно отнимать бой на три с половиной секунды.
     /// </summary>
@@ -353,13 +373,13 @@ UltReadyLeft -= dt;
         if (UltReadyLeft <= 0f)
         {
      UltReadyLeft = 0f;
-   BreathPinned = false;
+   ResolvePinned = false;
 
     // Ресурс сразу уходит со ста: пока он стоит ровно на сотне, порог
-       // «Дыхание полное» срабатывает снова в следующем же кадре и окно
+       // «Решимость полное» срабатывает снова в следующем же кадре и окно
        // открывается бесконечно. Теперь после неудачного окна надо
-            // снова набить Дыхание, чтобы ультимейт снова стал готов.
-       Breath = SamuraiTuning.BreathMax - 1f;
+            // снова набить Решимость, чтобы ультимейт снова стал готов.
+       Resolve = SamuraiTuning.ResolveMax - 1f;
 
 State = SamuraiState.Ready;
             UltLostFlash = 0.8f;
@@ -368,7 +388,7 @@ State = SamuraiState.Ready;
 
         if (input.UltPressed && TryStartUltimate(game)) return;
 
-        if (input.AttackPressed && game.Player.DashCooldownTimer <= 0f)
+        if (input.AttackPressed && CanDash && game.Player.DashCooldownTimer <= 0f)
         {
             StartDash(game, DashDirection(game.Player, input.Move),
                 SamuraiTuning.DashTime, SamuraiTuning.DashDistance);
@@ -384,7 +404,7 @@ State = SamuraiState.Ready;
     /// </summary>
     private void StepChainWindow(GameLogic game, SamuraiInput input, float dt)
     {
-        if (input.AttackPressed && ChainCount < SamuraiTuning.MaxChain)
+        if (input.AttackPressed && CanDash && ChainCount < SamuraiTuning.MaxChain)
         {
             StartDash(game, DashDirection(game.Player, input.Move),
                 SamuraiTuning.DashTime, SamuraiTuning.DashDistance);
@@ -400,6 +420,9 @@ State = SamuraiState.Ready;
     private void StartDash(GameLogic game, Vector2 dir, float dashTime, float distance)
     {
         PlayerLogic p = game.Player;
+        if (!CanDash) return;
+        Breath -= SamuraiTuning.DashBreathCost;
+        _breathWait = SamuraiTuning.BreathRegenDelay;
 
         State = SamuraiState.Dashing;
    DashDir = GameMath.Normalized(dir);
@@ -421,7 +444,7 @@ State = SamuraiState.Ready;
         p.DashCooldownTimer = p.DashCooldown * p.SpellCooldownMul;
 
         // Счётчик убийств запоминается до рывка: награда за убийство
-        // начисляется по разнице, иначе Самурай получал бы Дыхание за
+        // начисляется по разнице, иначе Самурай получал бы Решимость за
         // чужие смерти, случившиеся в те же секунды.
         RememberKills(game);
 
@@ -458,6 +481,7 @@ PlayerLogic p = game.Player;
         p.Vel = Vector2.Zero;
 
         DashTotalHits += ResolveSlash(game, from, p.Pos);
+        SlashTo=p.Pos;SlashLeft=.18f;
 
         // След по пути рывка.
         game.Effects.Burst(p.Pos, SamuraiColor, 3, 55f, 1.4f, 0.18f);
@@ -477,7 +501,7 @@ PlayerLogic p = game.Player;
 
    if (hits > 0)
         {
-    RewardBreathForDash(game, hits);
+    RewardResolveForDash(game, hits);
 
 ChainCount++;
             State = SamuraiState.ChainWindow;
@@ -486,7 +510,7 @@ ChainCount++;
     return;
      }
 
-        // Промах: цепочка обрывается и Дыхание теряется.
+        // Промах: цепочка обрывается и Решимость теряется.
         State = SamuraiState.Recovery;
         StateTimer = SamuraiTuning.DashRecovery;
         ChainCount = 0;
@@ -497,9 +521,9 @@ ChainCount++;
 /// <summary>
     /// Штраф за промах.
 ///
-    /// Промах обрывает цепочку и отнимает Дыхание. Штраф стоял 25,
+    /// Промах обрывает цепочку и отнимает Решимость. Штраф стоял 25,
     /// потом его убрали, посчитав наказанием за промах; в темноте
-    /// промахи не rarer, а чаще, и без цены цепочка копила Дыхание
+    /// промахи не rarer, а чаще, и без цены цепочка копила Решимость
     /// рывками вхолостую. Обнуление ниже порога отдельно не
     /// проверяется: при списании 25 и нуле в остатке выходит то же
     /// самое.
@@ -511,12 +535,12 @@ ChainCount++;
     private void ApplyMissPenalty()
     {
         // Пока окно ультимейта открыто, ресурс закреплён на сотне, и
-    // UpdateBreath вернёт его туда в том же кадре. Списывать в этот
-        // момент нечего: промах обрывает цепочку, а Дыхание и так
+    // UpdateResolve вернёт его туда в том же кадре. Списывать в этот
+        // момент нечего: промах обрывает цепочку, а Решимость и так
         // полное и достанется следующему попаданию.
-      if (BreathPinned) return;
+      if (ResolvePinned) return;
 
-        Breath = MathF.Max(0f, Breath - SamuraiTuning.BreathOnMiss);
+        Resolve = MathF.Max(0f, Resolve - SamuraiTuning.ResolveOnMiss);
     }
 
     /// <summary>
@@ -566,25 +590,26 @@ ApplySlashDamage(game, e, SamuraiTuning.BaseDamage, from);
     }
 
 /// <summary>
-    /// Дыхание за попадания всего рывка.
+    /// Решимость за попадания всего рывка.
     ///
  /// Считается один раз, в момент его окончания. Раньше награда
     /// выдавалась в каждом кадре, где кто-то попал под клинок, и пять
   /// целей вдоль одного рывка давали пять отдельных наград вместо
     /// одной за все пять - потолок не помогал.
     /// </summary>
-    private void RewardBreathForDash(GameLogic game, int targets)
+    private void RewardResolveForDash(GameLogic game, int targets)
     {
-        float gain = SamuraiTuning.BreathOnHit
-    + SamuraiTuning.BreathPerExtra * (targets - 1);
- Breath = MathF.Min(SamuraiTuning.BreathMax, Breath + MathF.Min(gain, SamuraiTuning.BreathPerDashCap) * game.Player.SamuraiBreathMul);
+        Breath = MathF.Min(SamuraiTuning.BreathMax, Breath + MathF.Min(SamuraiTuning.DashBreathRefundCap, 5f * game.Player.SamuraiBreathMul));
+        float gain = SamuraiTuning.ResolveOnHit
+    + SamuraiTuning.ResolvePerExtra * (targets - 1);
+ Resolve = MathF.Min(SamuraiTuning.ResolveMax, Resolve + MathF.Min(gain, SamuraiTuning.ResolvePerDashCap) * game.Player.SamuraiBreathMul);
 
   // За убийство - отдельно и тоже не больше одного раза за смерть:
         // враг мог умереть только от этого удара.
         if (game.Kills > _killsBeforeDash)
    {
-   Breath = MathF.Min(SamuraiTuning.BreathMax,
-      Breath + SamuraiTuning.BreathOnKill * (game.Kills - _killsBeforeDash));
+   Resolve = MathF.Min(SamuraiTuning.ResolveMax,
+      Resolve + SamuraiTuning.ResolveOnKill * (game.Kills - _killsBeforeDash));
         }
     }
 
@@ -593,38 +618,38 @@ ApplySlashDamage(game, e, SamuraiTuning.BaseDamage, from);
     /// <summary>Запомнить счётчик убийств перед рывком.</summary>
     private void RememberKills(GameLogic game) => _killsBeforeDash = game.Kills;
 
-    // --- Дыхание.
+    // --- Решимость.
 
     /// <summary>
     /// Убывание и вход в окно готовности.
     ///
-    /// Проверка «Дыхание полное и окно ещё не открыто» - обязательное
+    /// Проверка «Решимость полное и окно ещё не открыто» - обязательное
     /// условие: без него окно перезапускалось бы каждый кадр, пока
     /// значение стоит на сотне, и игрок никогда его не терял бы.
     /// </summary>
 /// <summary>
-    /// Порог готовности ультимейта и фиксация Дыхания.
+    /// Порог готовности ультимейта и фиксация Решимости.
     ///
-    /// Убывания здесь нет: Дыхание не испаряется и держится, пока
+    /// Убывания здесь нет: Решимость не испаряется и держится, пока
     /// игрок его не потратит. Раньше ресурс таял на 2 в секунду, и
     /// цепочка из трёх рывков подряд почти никогда не приводила к
     /// ультимейту - а именно цепочка ради него и сделана.
     /// </summary>
-    private void UpdateBreath(float dt)
+    private void UpdateResolve(float dt)
     {
-        if (BreathPinned)
+        if (ResolvePinned)
         {
-            Breath = SamuraiTuning.BreathMax;
+            Resolve = SamuraiTuning.ResolveMax;
       return;
         }
 
         // Порог проверяется ДО всего остального, иначе окно не
         // открылось бы никогда: ресурс, дошедший ровно до сотни, падал
         // бы вниз и условие «не меньше ста» переставало выполняться.
-        if (Breath < SamuraiTuning.BreathMax) return;
+        if (Resolve < SamuraiTuning.ResolveMax) return;
 
-        Breath = SamuraiTuning.BreathMax;
-        BreathPinned = true;
+        Resolve = SamuraiTuning.ResolveMax;
+        ResolvePinned = true;
         UltReadyLeft = SamuraiTuning.UltReadyWindow;
         State = SamuraiState.UltimateReady;
         AudioHooks.LevelUp?.Invoke();
@@ -636,17 +661,17 @@ ApplySlashDamage(game, e, SamuraiTuning.BaseDamage, from);
     /// Попытка применить ультимейт.
     ///
     /// Без доступной цели ресурс не тратится: игрок не должен терять
-    /// полное Дыхание, нажав кнопку в пустой комнате.
+    /// полное Решимость, нажав кнопку в пустой комнате.
     /// </summary>
     private bool TryStartUltimate(GameLogic game)
     {
-        if (!BreathPinned || Breath < SamuraiTuning.BreathMax) return false;
+        if (!ResolvePinned || Resolve < SamuraiTuning.ResolveMax) return false;
 
         EnemyLogic? first = PickUltimateTarget(game);
         if (first is null) return false;
 
-        Breath = 0f;
-        BreathPinned = false;
+        Resolve = 0f;
+        ResolvePinned = false;
         UltReadyLeft = 0f;
 
         State = SamuraiState.Ultimate;
@@ -669,7 +694,7 @@ ApplySlashDamage(game, e, SamuraiTuning.BaseDamage, from);
     ///
     /// Сначала ищутся ещё не посещённые цели, и только если таких не
     /// осталось - любые: иначе при трёх врагах в комнате серия из шести
-    /// ударов обрывалась бы на третьем, и половина набранного Дыхания
+    /// ударов обрывалась бы на третьем, и половина набранного Решимости
     /// пропадала бы впустую.
     /// </summary>
     private EnemyLogic? PickUltimateTarget(GameLogic game)
@@ -802,6 +827,7 @@ ApplySlashDamage(game, e, SamuraiTuning.BaseDamage, from);
     {
         if (input.EchoPressed && EchoCooldownLeft <= 0f && !EchoActive)
         {
+            Senses.Pulse();
             EchoActive = true;
             EchoTimer = SamuraiTuning.EchoExpand;
             EchoPrevRadius = 0f;
@@ -829,6 +855,7 @@ ApplySlashDamage(game, e, SamuraiTuning.BaseDamage, from);
         float progress = 1f - EchoTimer / SamuraiTuning.EchoExpand;
         EchoPrevRadius = EchoRadius;
         EchoRadius = SamuraiTuning.EchoRadius * progress;
+        Senses.Expand(game.Level,EchoOrigin,EchoPrevRadius,EchoRadius);
 
 // Только те враги, через которых фронт прошёл именно сейчас.
         // Проверка всех каждый кадр была бы в разы дороже и дала бы
@@ -900,9 +927,9 @@ foundThisFrame++;
     // рывок надо сначала начать и дождаться конца, а проверять надо
     // именно состояние «рывок идёт».
 
-    /// <summary>Добавить Дыхание напрямую, с тем же зажимом, что у обычных наград.</summary>
-    public void AddBreath(float amount)
-        => Breath = GameMath.Clamp(Breath + amount, 0f, SamuraiTuning.BreathMax);
+    /// <summary>Добавить Решимость напрямую, с тем же зажимом, что у обычных наград.</summary>
+    public void AddResolve(float amount)
+        => Resolve = GameMath.Clamp(Resolve + amount, 0f, SamuraiTuning.ResolveMax);
 
     /// <summary>
     /// Поставить машину в состояние активного рывка.

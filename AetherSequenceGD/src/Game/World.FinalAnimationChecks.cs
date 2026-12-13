@@ -75,6 +75,12 @@ public partial class World
                     CheckUi($"{cls} рывок {d}: направление движения важнее прицела",!flip&&dodge==CursedArt.FacingFrame(CursedArt.HeroKey(cls),d*12+10));
                 }
             }
+            var sentry=EnemyLogic.Create(EnemyKind.Sentinel,new N(200,200),6,new Rng(1));
+            sentry.State=1;sentry.Angle=0;sentry.Vel=N.Zero;
+            var locked=CursedArt.EnemyFrame(sentry,6,sentry.Pos+new N(0,100),false,out bool lockedFlip);
+            CheckUi("Дозорный целится телом по зафиксированной линии",!lockedFlip && locked==CursedArt.FacingFrame("sentinel",18));
+            var lockedEcho=CursedArt.EnemyFrame(sentry,6,sentry.Pos+new N(0,-100),true,out lockedFlip);
+            CheckUi("эхо Дозорного сохраняет то же направление прицела",!lockedFlip && lockedEcho==CursedArt.FacingFrame("sentinel",18,true));
             Assets.ProceduralOnly=true;
             CheckUi("новые полные клипы сохраняют fallback",CursedArt.FacingFrame("mage",0) is null);
             Assets.ProceduralOnly=false;

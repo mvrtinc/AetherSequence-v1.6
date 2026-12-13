@@ -48,6 +48,10 @@ internal sealed class SpellBuffer
 
     public SpellDef? PendingSpell => _pending;
 
+    /// <summary>Проверка оплаты до расхода рун и изменения резонанса.</summary>
+    public Func<SpellDef, bool, bool>? CanCommit { get; set; }
+    public bool PaymentBlocked { get; private set; }
+
     public float ResonanceRatio => Window <= 0f ? 0f : GameMath.Clamp(ResonanceLeft / Window, 0f, 1f);
 
     public float CommitRatio => CommitMax <= 0f ? 0f : GameMath.Clamp(CommitLeft / CommitMax, 0f, 1f);
@@ -86,6 +90,7 @@ internal sealed class SpellBuffer
 
     public bool Push(Element element, out SpellDef? spell, out bool fusion)
     {
+        PaymentBlocked = false;
         CommitLeft = 0f;
         _pending = null;
         _runes.Add(element);
@@ -123,8 +128,8 @@ internal sealed class SpellBuffer
 
     private bool FirePending(out SpellDef? spell, out bool fusion)
     {
-        fusion = false;
         SpellDef pending = _pending!;
+        if (!TryResolve(pending, out spell, out fusion)) return false;
         if (_pendingLen > 0 && _pendingLen <= _runes.Count)
         {
             _runes.RemoveRange(_runes.Count - _pendingLen, _pendingLen);
@@ -132,12 +137,12 @@ internal sealed class SpellBuffer
 
         _runes.Clear();
         _pending = null;
-        Resolve(pending, out spell, out fusion);
         return true;
     }
 
     public void Clear()
     {
+        PaymentBlocked = false;
         _runes.Clear();
         _pending = null;
         CommitLeft = 0f;
@@ -168,10 +173,16 @@ internal sealed class SpellBuffer
                 matched = true;
                 if (!ExtendablePrefixes.Contains(combo) || count >= Capacity)
                 {
+                    if (!TryResolve(def, out spell, out fusion))
+                    {
+                        _pending = def;
+                        _pendingLen = len;
+                        CommitLeft = 0f;
+                        return;
+                    }
                     _runes.RemoveRange(count - len, len);
                     _pending = null;
                     CommitLeft = 0f;
-                    Resolve(def, out spell, out fusion);
                     return;
                 }
 
@@ -201,7 +212,16 @@ internal sealed class SpellBuffer
     /// Проверка на слияние: если предыдущая стихия ещё «звенит» и отличается
     /// от текущей, заклинания объединяются.
     /// </summary>
-    private void Resolve(SpellDef def, out SpellDef? spell, out bool fusion)
+    private bool TryResolve(SpellDef def, out SpellDef? spell, out bool fusion)
+    {
+        Resolve(def, out spell, out fusion, false);
+        PaymentBlocked = CanCommit?.Invoke(spell!, fusion) == false;
+        if (PaymentBlocked) { spell = null; fusion = false; return false; }
+        Resolve(def, out spell, out fusion, true);
+        return true;
+    }
+
+    private void Resolve(SpellDef def, out SpellDef? spell, out bool fusion, bool commit)
     {
         fusion = false;
         SpellDef? fusionSpell = null;
@@ -214,14 +234,12 @@ internal sealed class SpellBuffer
         {
             spell = fusionSpell;
             fusion = true;
-            LastElement = fusionSpell.Element;
-            ResonanceLeft = Window * 0.55f;
+            if (commit) { LastElement = fusionSpell.Element; ResonanceLeft = Window * 0.55f; }
         }
         else
         {
             spell = def;
-            LastElement = def.Element;
-            ResonanceLeft = Window;
+            if (commit) { LastElement = def.Element; ResonanceLeft = Window; }
         }
     }
 }

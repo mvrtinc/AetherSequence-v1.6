@@ -324,12 +324,19 @@ int tx0 = GameMath.ClampI((int)MathF.Floor((pos.X - radius) / TileSize), 0, W - 
     /// за туманом смысла нет. Повторные вызовы безопасны - набор
     /// просто подтверждает уже известный факт.
     /// </summary>
-    public void VisitRoom(int roomIndex)
+    public void VisitRoom(int roomIndex, bool reveal = true)
     {
         if (roomIndex < 0 || roomIndex >= Rooms.Count) return;
 
         VisitedRooms.Add(roomIndex);
-        RevealRoom(roomIndex);
+        if (reveal) RevealRoom(roomIndex);
+    }
+
+    public void DiscoverTile(int x,int y)
+    {
+        if(x<0 || y<0 || x>=W || y>=H)return;
+        if(Explored.Length==0)Explored=new byte[W*H];
+        Explored[y*W+x]=1;
     }
 
     /// <summary>Открывает комнату целиком: все её тайлы становятся исследованными.</summary>

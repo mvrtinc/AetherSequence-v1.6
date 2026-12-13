@@ -159,7 +159,7 @@ public override void _Ready()
         }
 
         string? profile = OS.GetCmdlineUserArgs().FirstOrDefault(arg => arg.StartsWith("--settings-path="));
-        bool diagnosticProfile = OS.GetCmdlineUserArgs().Any(arg => arg is "--test-final-animation" or "--test-arrows" or "--test-regions" or "--test-interface" or "--test-ui" or "--test-audit" or "--test-cursed" or "--test-gates" or "--record-gate-menu" or "--test-mage-input" or "--probe-run" or "--stress-effects");
+        bool diagnosticProfile = OS.GetCmdlineUserArgs().Any(arg => arg is "--test-resource-input" or "--test-final-animation" or "--test-arrows" or "--test-regions" or "--test-interface" or "--test-ui" or "--test-audit" or "--test-cursed" or "--test-gates" or "--record-gate-menu" or "--test-mage-input" or "--probe-run" or "--stress-effects");
         _settings = SettingsStore.Load(profile is null ? (diagnosticProfile ? UiCheckProfile : SettingsStore.DefaultPath) : profile[16..]);
         // Диагностический --class имеет приоритет, обычный запуск берёт профиль.
         if (!OS.GetCmdlineUserArgs().Any(arg => arg.StartsWith("--class=")))
@@ -252,6 +252,7 @@ if (_shotEnd)
 
       if (_shotWin) _sim.Depth = GameLogic.FinalDepth;
         }
+        if (OS.GetCmdlineUserArgs().Contains("--test-resource-input")) RunResourceInputChecks();
         if (OS.GetCmdlineUserArgs().Contains("--test-final-animation")) RunFinalAnimationChecks();
         if (OS.GetCmdlineUserArgs().Contains("--test-arrows")) RunArrowChecks();
         if (OS.GetCmdlineUserArgs().Contains("--test-regions")) RunRegionChecks();

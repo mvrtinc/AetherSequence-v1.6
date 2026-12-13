@@ -685,7 +685,7 @@ private void ActivateCrystal(Crystal c)
             return;
         }
 
-int budget = Math.Min(24, 5 + Depth * 2);
+int budget = LevelThemes.EnemyBudget(Depth);
 
         // Враги раскладываются по комнатам, а не сэмплятся по всему
     // полу. Раньше точка выпадала где угодно, и враг появлялся прямо
@@ -770,7 +770,8 @@ int weight = RoomEnemyWeight(room);
     private EnemyKind PickKind()
     {
         List<EnemyKind> pool = LevelThemes.EnemyPool(Depth);
-        if (Depth >= 7 && pool.Contains(EnemyKind.Sentinel)) pool.Add(EnemyKind.Sentinel);
+        // Вес стрелков задан пулом региона; повторное добавление превращало
+        // каждую вторую цель катакомб в Дозорного уже с седьмой глубины.
         return Rng.Pick(pool);
     }
 
@@ -1124,7 +1125,7 @@ while (Player.Xp >= Player.XpToNextLevel && PendingLevelUps < 4)
         // источник «я тут был», и никакой свет его не заменяет. Проверка
         // дешёвая - линейный поиск по числу комнат (до 16) плюс набор.
         int here = Level.RoomAt(Player.Pos);
-        if (here >= 0) Level.VisitRoom(here);
+        if (here >= 0) Level.VisitRoom(here,Player.Class!=PlayerClass.Samurai);
 
         // Эффекты тоже наносят урон. Детонации и аура должны завершиться до
         // наград и портала: иначе смертельный удар мог прийти уже после Victory.
@@ -1346,6 +1347,7 @@ private void Collect(Pickup pk)
 public void Descend()
     {
         if (State != GameState.Playing || !Player.Alive) return;
+        bool sealRest=Depth is 5 or 10 && Level.IsBoss && EnemiesLeft==0;
 
         // Звук перехода: спуск на новую глубину должен быть слышен,
         // иначе смена уровня выглядит как обычный кадр боя.
@@ -1362,8 +1364,15 @@ public void Descend()
         Depth++;
         BuildLevel();
         Player.Mana = Player.MaxMana;
+        if(sealRest)
+        {
+            Player.Heal(MathF.Max(0,Player.MaxHp*.7f-Player.Hp));
+            Player.Tension=Player.TensionMax;
+            Player.Samurai.RestAtSeal();
+        }
         Player.Invuln = 1f;
         Banner = Level.IsBoss ? $"ГЛУБИНА {Depth} — СТРАЖ" : $"ГЛУБИНА {Depth}";
+        if(sealRest)Banner=$"ГЛУБИНА {Depth} — ПЕЧАТЬ СНЯТА";
         BannerTimer = 2.4f;
         Flash(Palette.ExitOpen, 0.4f);
     }

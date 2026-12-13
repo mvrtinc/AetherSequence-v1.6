@@ -1,0 +1,20 @@
+{
+  "version": "3.0.0",
+  "build_errors": 0,
+  "build_warnings": 0,
+  "logic_checks": 1081,
+  "graphical_checks": 275,
+  "simulations": {
+    "victories": 8,
+    "runs": 18,
+    "Mage": "1/6",
+    "Archer": "4/6",
+    "Samurai": "3/6"
+  },
+  "native_victories_at_depth15": [
+    "Mage seed42 (prior unchanged-class reference)",
+    "Archer seed1234",
+    "Samurai seed42 (dash-only)"
+  ],
+  "caveat": "Omniscient diagnostic input, no stat overrides; not human playtesting or a GPU benchmark."
+}

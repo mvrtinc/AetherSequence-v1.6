@@ -240,10 +240,10 @@ internal static class PlayerTests
         PlayerLogic broke = NewPlayer(level);
         broke.Mana = 5f;
         float hp5 = broke.Hp;
-        broke.Pay(30);
-        Check.That("нехватка маны даёт голодный урон", broke.Hp < hp5,
+        bool paid = broke.Pay(30);
+        Check.That("нехватка маны отклоняет оплату без урона", !paid && broke.Hp == hp5,
             $"hp {hp5:F0} -> {broke.Hp:F0}");
-        Check.That("голодание не повторяется каждый кадр", broke.StarvationCd > 0f,
+        Check.That("отказ сохраняет ману и не даёт голодания", broke.Mana == 5 && broke.StarvationCd == 0f,
             $"откат={broke.StarvationCd:F2}");
     }
 

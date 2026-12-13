@@ -561,7 +561,7 @@ Rarity = "Rare",
             => Add(new CardDef { Name = name, Desc = desc, Apply = apply, Rarity = rarity,
                 Only = PlayerClass.Samurai, Color = rarity == "Rare" ? Palette.Gold : GameMath.Rgb(120, 232, 214) });
         Samurai("Острый клинок", "+30% урона рассечений и ультимейта", p => p.DamageMul += 0.3f, "Common");
-        Samurai("Глубокое дыхание", "+35% Дыхания за попадания рывком", p => p.SamuraiBreathMul += 0.35f);
+        Samurai("Глубокое дыхание", "+35% Решимости и возврата Дыхания за попадание рывком", p => p.SamuraiBreathMul += 0.35f);
         Samurai("Широкая дуга", "+25% ширины рассечения", p => p.SamuraiWidthMul += 0.25f);
         Samurai("Тихий отзвук", "-35% к перезарядке эха", p => p.SamuraiEchoMul *= 0.65f);
         Samurai("Непрерывный танец", "+50% времени на продолжение цепочки", p => p.SamuraiChainMul += 0.5f);

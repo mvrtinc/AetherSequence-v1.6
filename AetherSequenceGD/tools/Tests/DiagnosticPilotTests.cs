@@ -47,6 +47,13 @@ internal static class DiagnosticPilotTests
         Check.That("пилот сначала пробует подобрать близкий опыт",first.Move.Y<-.9f);
         GameInput resumed=default;for(int i=0;i<300;i++)resumed=collector.Read(pickup);
         Check.That("застрявший сборщик опыта возвращается к маршруту",Vector2.Dot(resumed.Move,Vector2.Normalize(pickup.Level.ExitPos-pickup.Player.Pos))>.99f);
+        var blockedShots=Arena();blockedShots.Enemies[0].Pos=blockedShots.Player.Pos+new Vector2(55,0);
+        var reposition=new DiagnosticPilot();var initial=reposition.Read(blockedShots);
+        GameInput changed=default;for(int i=0;i<400;i++)changed=reposition.Read(blockedShots);
+        Check.That("пилот меняет позицию после длительного безрезультатного обстрела",initial.Move.X<0 && changed.Move.X>.9f);
+        blockedShots.Enemies[0].Awakened=true;reposition=new DiagnosticPilot();
+        for(int i=0;i<400;i++)changed=reposition.Read(blockedShots);
+        Check.That("против активного врага ожидание маны не отменяет дистанцию",changed.Move.X<0);
     }
 
     private static GameLogic Arena()

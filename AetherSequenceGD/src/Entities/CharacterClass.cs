@@ -249,6 +249,6 @@ internal static class CharacterClasses
     {
         PlayerClass.Archer => 16f,
         PlayerClass.Samurai => 0f,
-        _ => 18f,
+        _ => 8f,
     };
 }

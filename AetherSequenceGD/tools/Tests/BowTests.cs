@@ -356,15 +356,13 @@ internal static class BowTests
             memory.Player.QuiverMemory[1] == Element.Earth,
             $"запомнили={memory.Player.QuiverMemory[1]}");
 
-        // Нехватка натяжения даёт слабый выстрел, а не отказ.
+        // Истощение останавливает стрельбу и сохраняет остаток ресурса.
         GameLogic poor = FlatGame(out _);
         poor.Player.Tension = 1f;
         poor.Player.AimAngle = 0f;
         poor.Player.FireArrow(poor, 0.4f, perfect: false, allowLevel: true);
-        Check.That("при нехватке натяжения стрела всё равно летит",
-            poor.Projectiles.Count > 0 && poor.Projectiles[0].Damage > 0f);
-        Check.That("при нехватке натяжения урон режется",
-            poor.Projectiles[0].Damage < 10f, $"урон={poor.Projectiles[0].Damage:F1}");
+        Check.That("при нехватке натяжения стрела не выпускается", poor.Projectiles.Count == 0);
+        Check.That("отказ не расходует остаток натяжения", Check.Near(poor.Player.Tension, 1f));
 
         // Три одинаковые руны подряд дают третий уровень.
         GameLogic runes = FlatGame(out _);

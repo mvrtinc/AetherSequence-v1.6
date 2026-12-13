@@ -273,6 +273,7 @@ public int PatternIndex;
                 break;
             }
         }
+        EnemyPressure.Apply(e);
         return e;
     }
 
@@ -285,7 +286,7 @@ Age += dt;
         if (SlowTimer <= 0f) SlowFactor = 1f;
         ContactCd = MathF.Max(0f, ContactCd - dt);
   SpawnTimer = MathF.Max(0f, SpawnTimer - dt);
-   AttackCd -= dt;
+   AttackCd -= dt * EnemyPressure.AttackRate(this);
     EchoReveal = MathF.Max(0f, EchoReveal - dt);
 
         if (Dead)
@@ -324,6 +325,15 @@ Age += dt;
         bool dormant = !Awakened && LightLevel < 0.3f && !blindPlayer;
         if (dormant && !IsBoss)
         {
+            // Сон отменяет замах Тени: таймер здесь не идёт, поэтому
+            // оставленная неуязвимость иначе никогда не закончится.
+            if (Kind == EnemyKind.Shade)
+            {
+                State = 0;
+                StateTimer = 0f;
+                Intangible = false;
+                AttackCd = MathF.Max(AttackCd, .4f);
+            }
             Vel *= MathF.Max(0f, 1f - 6f * dt);
             Integrate(game, dt);
             return;
@@ -339,6 +349,7 @@ Age += dt;
                 Vel += away * 190f * dt;
                 Vel = GameMath.ClampLength(Vel, Speed * 0.9f);
                 State = 0;
+                Intangible = false;
                 StateTimer = 0.2f;
                 AttackCd = MathF.Max(AttackCd, 0.4f);
                 Integrate(game, dt);
@@ -594,14 +605,17 @@ Age += dt;
                 if (StateTimer <= 0f)
                 {
                     State = 0;
-                    Shoot(game, 3, 0.36f, 132f, 10f, Palette.Rgb(102, 255, 224));
+                    Shoot(game, 3, 0.36f, 132f, 10f, Palette.Rgb(102, 255, 224), Angle);
                     AttackCd = 1.9f;
                     game.Effects.Burst(Pos + GameMath.FromAngle(Angle) * 7f, Palette.Rgb(102, 255, 224), 6, 70f, 2f, 0.25f);
                 }
                 break;
             default:
-                if (AttackCd <= 0f && dist < 230f && game.Level.LineClear(Pos, game.Player.Pos))
+                if (AttackCd <= 0f && dist < 230f && game.Level.LineClear(Pos, game.Player.Pos)
+                    && game.Enemies.Count(e=>!e.Dead && e.Kind==EnemyKind.Sentinel && e.State==1
+                        && Vector2.DistanceSquared(e.Pos,game.Player.Pos)<230f*230f)<2)
                 {
+                    Angle=GameMath.AngleOf(toPlayer);
                     State = 1;
                     StateTimer = SentinelAimSeconds;
                 }
@@ -609,9 +623,10 @@ Age += dt;
         }
     }
 
-    private void Shoot(GameLogic game, int count, float spread, float speed, float damage, Color color)
+    private void Shoot(GameLogic game, int count, float spread, float speed, float damage, Color color, float? lockedAngle=null)
     {
-        Vector2 dir = GameMath.Normalized(game.Player.Pos - Pos);
+        Vector2 dir = lockedAngle.HasValue ? GameMath.FromAngle(lockedAngle.Value)
+            : GameMath.Normalized(game.Player.Pos - Pos);
         for (int i = 0; i < count; i++)
         {
             float a = count == 1 ? 0f : (i / (float)(count - 1) - 0.5f) * spread;
@@ -624,8 +639,8 @@ Age += dt;
         Projectile p = new()
         {
             Pos = Pos + GameMath.Normalized(vel) * (Radius + 3f),
-            Vel = vel,
-            Damage = damage,
+            Vel = vel * 1.4f,
+            Damage = damage * 1.55f,
             Color = color,
             Element = Element.Light,
             Hostile = true,

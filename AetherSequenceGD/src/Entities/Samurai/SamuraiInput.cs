@@ -53,7 +53,7 @@ internal enum SamuraiState
     /// <summary>Завершение атаки и восстановление.</summary>
     Recovery,
 
-    /// <summary>Дыхание на максимуме, ультимейт можно применить.</summary>
+    /// <summary>Решимость на максимуме, ультимейт можно применить.</summary>
     UltimateReady,
 
     /// <summary>Автоматическая серия ударов.</summary>

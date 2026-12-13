@@ -132,15 +132,8 @@ Texture = LevelTexture.Build(_level, 1),
     }
 
     /// <summary>
-    /// Слой, где в темноте проступают одни стены.
-    ///
-    /// Для класса Самурая. Темнота сделана CanvasModulate и гасит весь
-    /// холст целиком, поэтому поднять яркость одних стен нельзя - она
-  /// поднимется вместе с полом и врагами. Здесь отдельный слой выше
-  /// темноты с текстурой без пола: в кромешной тьме видно, где проход
-    /// и где глухая стена, а всё живое остаётся невидимым.
-    ///
-    /// Для остальных классов слой выключен: у них есть свой свет.
+    /// Слой восприятия Самурая: герой и временные контуры поверх темноты.
+    /// Полная текстура стен в этот слой не попадает.
     /// </summary>
     private void BuildWallVeil()
     {
@@ -158,16 +151,6 @@ Texture = LevelTexture.Build(_level, 1),
         };
         AddChild(_wallVeilLayer);
 
-        _wallVeil = new Sprite2D
-  {
-Name = "WallVeilMap",
-    Texture = LevelTexture.BuildWallsOnly(_level, 1),
- Position = new GVector2(0f, 0f),
-        Centered = false,
-      TextureFilter = CanvasItem.TextureFilterEnum.Nearest,
-        };
-        _wallVeilLayer.AddChild(_wallVeil);
-
 _playerVeil = new PlayerVeil { Name = "PlayerVeil" };
         _wallVeilLayer.AddChild(_playerVeil);
 
@@ -183,7 +166,7 @@ _playerVeil = new PlayerVeil { Name = "PlayerVeil" };
     /// Нужен потому, что темнота гасит и самого игрока тоже: без него
     /// слепой Самурай не видел бы, где находится, и играть было бы
     /// невозможно. Рисуется только герой - без света вокруг, без
-    /// подсветки пола. Ровно «вижу себя и стены», как задумано классом.
+    /// подсветки пола. Геометрию независимо проявляет EchoVeil.
  /// </summary>
     private partial class PlayerVeil : Node2D
     {
@@ -243,6 +226,23 @@ if (!Active || Texture is null) return;
             if (s is null) return;
 
             float t = (float)Sim.Time;
+            if(s.SlashLeft>0 && s.SlashFrom!=s.SlashTo)
+            {
+                float a=s.SlashLeft/.18f;
+                GVector2 from=GameMath.ToGodot(s.SlashFrom-Camera),to=GameMath.ToGodot(s.SlashTo-Camera);
+                DrawLine(from,to,new Color(.3f,.6f,.68f,.12f*a),7f);
+                DrawLine(from,to,new Color(.6f,.84f,.88f,.5f*a),2f);
+                DrawLine(from.Lerp(to,.4f),to,new Color(.86f,.94f,.94f,.85f*a),1f);
+            }
+            foreach(var edge in s.Senses.Edges)
+            {
+                float a=s.Senses.EdgeAlpha(edge,Sim.Player.Pos);
+                if(a<.005f)continue;
+                GVector2 from=GameMath.ToGodot(edge.A-Camera),to=GameMath.ToGodot(edge.B-Camera);
+                Color ink=Entities.Samurai.SamuraiLogic.EchoColor;
+                DrawLine(from,to,GameMath.Fade(ink,a*.12f),3f);
+                DrawLine(from,to,GameMath.Fade(ink,a*.72f),1f);
+            }
 
             // Фронт волны: дуги, а не сплошной круг. Круг читался бы как
             // подсветка комнаты, а нужно ощущение импульса.
@@ -251,14 +251,18 @@ if (!Active || Texture is null) return;
                 GVector2 origin = new(s.EchoOrigin.X - Camera.X, s.EchoOrigin.Y - Camera.Y);
                 float fade = s.EchoProgress;
 
-                for (int i = 0; i < 3; i++)
+                const int rays=96;
+                for(int i=0;i<rays;i++)
                 {
-                    float arc = s.EchoRadius - i * 2.5f;
-                    if (arc <= 1f) continue;
-
-                    DrawArc(origin, arc, 0f, Mathf.Tau, 40,
-                        GameMath.Fade(Entities.Samurai.SamuraiLogic.EchoColor,
-                            0.75f * fade * (1f - i * 0.3f)), 2f);
+                    float a=MathF.Tau*i/rays,b=MathF.Tau*(i+1)/rays;
+                    float ra=Sim.Level.RayLength(s.EchoOrigin,GameMath.FromAngle(a),s.EchoRadius);
+                    float rb=Sim.Level.RayLength(s.EchoOrigin,GameMath.FromAngle(b),s.EchoRadius);
+                    // Не соединяем разные дальности у дверных проёмов:
+                    // такой мост превращал импульс в диагональную сетку.
+                    if(ra<s.EchoRadius-2f || rb<s.EchoRadius-2f)continue;
+                    DrawLine(origin+new GVector2(MathF.Cos(a),MathF.Sin(a))*ra,
+                        origin+new GVector2(MathF.Cos(b),MathF.Sin(b))*rb,
+                        GameMath.Fade(Entities.Samurai.SamuraiLogic.EchoColor,.25f*fade),1f);
                 }
             }
 
@@ -303,32 +307,19 @@ if (!Active || Texture is null) return;
     private EchoVeil? _echoVeil;
 
     /// <summary>Осветление силуэта героя в темноте.</summary>
-    private static readonly Color SamLight = new(1.9f, 1.9f, 1.95f, 1f);
+    private static readonly Color SamLight = new(1.2f, 1.28f, 1.36f, 1f);
 
     private CanvasLayer? _wallVeilLayer;
 
-    private Sprite2D? _wallVeil;
 
-    /// <summary>Видны ли стены в темноте. Только у Самурая.</summary>
+
+    /// <summary>Геометрия эха Самурая вместо текстурного уровня.</summary>
     private void ApplyWallVeil()
     {
-        if (_wallVeil is null) return;
-
-_wallVeil.Visible = _playerClass == PlayerClass.Samurai;
-        _wallVeil.Modulate = new Color(1f, 1f, 1f,
-      Entities.Samurai.SamuraiTuning.WallVisibility);
-
-if (_playerVeil is not null)
-        {
-  _playerVeil.Active = _wallVeil.Visible;
-     _playerVeil.Texture = CharacterClasses
- .Body(_playerClass).Texture(CharacterClasses.BodyName(_playerClass));
-        }
-
-        // Эхо рисуется только Самураю. У остальных классов темноту
-        // возвращают их собственные источники света, и контуры врагов
-        // и так видны без всякой подсветки.
-  if (_echoVeil is not null) _echoVeil.Active = _wallVeil.Visible;
+        bool blind=_playerClass==PlayerClass.Samurai;
+        if(_map is not null)_map.Visible=!blind;
+        if(_playerVeil is not null)_playerVeil.Active=blind;
+        if(_echoVeil is not null)_echoVeil.Active=blind;
     }
 
 /// <summary>
@@ -342,15 +333,7 @@ if (_playerVeil is not null)
     /// </summary>
     private void SyncWallVeil()
     {
-        if (_wallVeil is null) return;
-
         Vector2 cam = _sim.Camera.Position;
-
-        // Минус ширина полосы затухания - по той же причине, что и у
-        // карты: текстура шире уровня и в мировых координатах начинается
-        // со сдвигом на неё.
-        float pad = Level.BorderPixels;
-        _wallVeil.Position = new GVector2(-cam.X - pad, -cam.Y - pad);
 
         // Эхо обновляется даже когда силуэт выключен: у Самурая он
         // включается тем же флагом, но обновление не должно зависеть от
@@ -402,7 +385,6 @@ if (ReferenceEquals(_drawnLevel, _sim.Level)) return;
             _wallVeilLayer.QueueFree();
         }
 _wallVeilLayer = null;
-        _wallVeil = null;
         _playerVeil = null;
         _echoVeil = null;
 

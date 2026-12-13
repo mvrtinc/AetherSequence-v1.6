@@ -1,0 +1,133 @@
+{
+  "version": "3.0.0",
+  "checks": [
+    {
+      "phase": "export",
+      "check": "resource-input",
+      "result": "[resource-input-check] PASSED 16",
+      "exit": 0
+    },
+    {
+      "phase": "export",
+      "check": "mage-input",
+      "result": "[mage-input-check] PASSED 8",
+      "exit": 0
+    },
+    {
+      "phase": "export",
+      "check": "ui",
+      "result": "[ui-check] PASSED 43",
+      "exit": 0
+    },
+    {
+      "phase": "export",
+      "check": "interface",
+      "result": "[interface-check] PASSED 15",
+      "exit": 0
+    },
+    {
+      "phase": "export",
+      "check": "final-animation",
+      "result": "[final-animation-check] PASSED 63",
+      "exit": 0
+    },
+    {
+      "phase": "export",
+      "check": "arrows",
+      "result": "[arrow-check] PASSED 28",
+      "exit": 0
+    },
+    {
+      "phase": "export",
+      "check": "audit",
+      "result": "[audit-check] PASSED 17",
+      "exit": 0
+    },
+    {
+      "phase": "export",
+      "check": "gates",
+      "result": "[gate-check] PASSED 17",
+      "exit": 0
+    },
+    {
+      "phase": "export",
+      "check": "regions",
+      "result": "[region-check] PASSED 68",
+      "exit": 0
+    },
+    {
+      "phase": "zip",
+      "check": "resource-input",
+      "result": "[resource-input-check] PASSED 16",
+      "exit": 0
+    },
+    {
+      "phase": "zip",
+      "check": "mage-input",
+      "result": "[mage-input-check] PASSED 8",
+      "exit": 0
+    },
+    {
+      "phase": "zip",
+      "check": "ui",
+      "result": "[ui-check] PASSED 43",
+      "exit": 0
+    },
+    {
+      "phase": "zip",
+      "check": "interface",
+      "result": "[interface-check] PASSED 15",
+      "exit": 0
+    },
+    {
+      "phase": "zip",
+      "check": "final-animation",
+      "result": "[final-animation-check] PASSED 63",
+      "exit": 0
+    },
+    {
+      "phase": "zip",
+      "check": "arrows",
+      "result": "[arrow-check] PASSED 28",
+      "exit": 0
+    },
+    {
+      "phase": "zip",
+      "check": "audit",
+      "result": "[audit-check] PASSED 17",
+      "exit": 0
+    },
+    {
+      "phase": "zip",
+      "check": "gates",
+      "result": "[gate-check] PASSED 17",
+      "exit": 0
+    },
+    {
+      "phase": "zip",
+      "check": "regions",
+      "result": "[region-check] PASSED 68",
+      "exit": 0
+    }
+  ],
+  "windows_files": 189,
+  "assets": [
+    {
+      "name": "AetherSequence-v3.0-Screenshots.zip",
+      "size": 2094210,
+      "sha256": "ae7d7bd86d9c2d513456640fd4d3ec4c021bbd7b1f6b441ca1a779184ba6f5a9"
+    },
+    {
+      "name": "AetherSequence-v3.0-Windows-x64.zip",
+      "size": 83140952,
+      "sha256": "a7c7061d62dac2554ad252dad3639c898eb93b954d287c8d2577a3b0bb17d59d"
+    },
+    {
+      "name": "SHA256SUMS.txt",
+      "size": 206,
+      "sha256": "bbe240241aa19831510d84ef8a1934d53fd4cf8c11017ecebeb6d4e7e3086f2d"
+    }
+  ],
+  "readme_controls_corrected": true,
+  "repack_non_readme_files_unchanged": true
+}

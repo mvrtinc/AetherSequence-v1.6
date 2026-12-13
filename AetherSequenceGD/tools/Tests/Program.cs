@@ -12,6 +12,8 @@ internal static class Program
     private static int Main(string[] args)
     {
         Console.OutputEncoding = System.Text.Encoding.UTF8;
+        if(args.Contains("--test-archer-economy")){ArcherEconomyTests.Run();return Check.Summary();}
+        if(args.Contains("--test-resource-rhythm")){ResourceRhythmTests.Run();return Check.Summary();}
         if (args.Contains("--probe-run")) return RunProbe.Run(args);
         if (args.Contains("--talent-probe")) return TalentImpactProbe.Run(args);
 
@@ -29,6 +31,7 @@ internal static class Program
         SimulationStepTests.Run();
         RunLifecycleTests.Run();
         DiagnosticPilotTests.Run();
+        SamuraiSensesTests.Run();
         MageSpellSafetyTests.Run();
         AuditRegressionTests.Run();
         CoreTests.Run();
@@ -48,6 +51,10 @@ internal static class Program
           CardTests.Run();
         MenuTests.Run();
         SamuraiTests.Run();
+        ResourceRhythmTests.Run();
+        ArcherEconomyTests.Run();
+        EnemyPressureTests.Run();
+        LateBalanceTests.Run();
 
         return Check.Summary();
     }

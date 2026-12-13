@@ -106,11 +106,11 @@ internal static class RunLifecycleTests
         transition.Player.UpdateSamurai(transition, new SamuraiInput { AttackPressed = true, Move = Vector2.UnitX }, 1f / 60f);
         transition.Player.Pos = transition.Level.ExitPos;
         transition.Player.Samurai.EchoActive = true;
-        transition.Player.Samurai.AddBreath(50f);
+        transition.Player.Samurai.AddResolve(50f);
         transition.Step(1f / 60f, default);
-        Check.That("переход сбрасывает рывок и эхо внутри симуляции, сохраняя Дыхание",
+        Check.That("переход сбрасывает рывок и эхо внутри симуляции, сохраняя Решимость",
             transition.Depth == 2 && !transition.Player.Samurai.DrivesMovement
-            && !transition.Player.Samurai.EchoActive && transition.Player.Samurai.Breath == 50f);
+            && !transition.Player.Samurai.EchoActive && transition.Player.Samurai.Resolve == 50f);
 
         var restart = Arena();
         restart.PendingLevelUps = 1;

@@ -27,7 +27,8 @@ internal static class CursedArt
     public static ImageTexture? EnemyFrame(EnemyLogic e, int depth, System.Numerics.Vector2 target, bool echo, out bool flip)
     {
         int pose = EnemyPose(e, depth);
-        float angle = e.IsBoss && e.State != 0 ? e.TelegraphAngle
+        float angle = e.Kind==EnemyKind.Sentinel && e.State==1 ? e.Angle
+            : e.IsBoss && e.State != 0 ? e.TelegraphAngle
             : e.State != 0 && e.Kind is EnemyKind.Knight or EnemyKind.Shade ? e.TelegraphAngle
             : e.Vel.LengthSquared() > 4 ? MathF.Atan2(e.Vel.Y, e.Vel.X)
             : MathF.Atan2(target.Y - e.Pos.Y, target.X - e.Pos.X);

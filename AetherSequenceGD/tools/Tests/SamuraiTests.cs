@@ -11,7 +11,7 @@ namespace AetherSequence.Tests;
 /// Проверки класса «Самурай».
 ///
 /// Всё проверяется на настоящей логике без движка: рывок, цепочка,
-/// Дыхание, ультимейт и эхо живут в игровом слое, а не в узлах.
+/// Решимость, ультимейт и эхо живут в игровом слое, а не в узлах.
 /// Урон идёт через общий CombatUtil, перемещение - через общий
 /// Level.Move, поэтому тесты заодно проверяют, что класс не завёл
 /// себе ни своей системы урона, ни своей геометрии.
@@ -30,10 +30,10 @@ internal static class SamuraiTests
         ChainNeedsSecondPress();
         ChainDoesNotContinueAfterWindow();
 
-        BreathRules();
-        BreathMissPenaltyOnce();
-        BreathDecayIsFrameRateIndependent();
-        BreathReadyWindowOpensOnce();
+        ResolveRules();
+        ResolveMissPenaltyOnce();
+        ResolveDecayIsFrameRateIndependent();
+        ResolveReadyWindowOpensOnce();
 
         UltimateRules();
         UltimatePicksNearestFromNewPosition();
@@ -443,12 +443,12 @@ GameLogic game = NewArena();
      $"цепочка {p.Samurai.ChainCount}, до окна было {was}");
     }
 
-    // --- Дыхание.
+    // --- Решимость.
 
     /// <summary>Границы ресурса, награды и потолок за один рывок.</summary>
-    private static void BreathRules()
+    private static void ResolveRules()
     {
-        Check.Group("самурай: дыхание");
+        Check.Group("самурай: решимость");
 
         GameLogic game = NewArena();
         PlayerLogic p = game.Player;
@@ -465,78 +465,78 @@ GameLogic game = NewArena();
       game.Enemies.Add(e);
   }
 
-        float gained = BreathAfterDash(game);
+        float gained = ResolveAfterDash(game);
         Check.That("потолок за один рывок не превышен",
-        gained <= SamuraiTuning.BreathPerDashCap + 0.01f,
-            $"набрано {gained:F1}, потолок {SamuraiTuning.BreathPerDashCap}");
+        gained <= SamuraiTuning.ResolvePerDashCap + 0.01f,
+            $"набрано {gained:F1}, потолок {SamuraiTuning.ResolvePerDashCap}");
 
-        // Дыхание убывает прямо во время шага, поэтому набрано может
+        // Решимость убывает прямо во время шага, поэтому набрано может
         // оказаться чуть меньше потолка, но не больше.
         Check.That("потолок реально достигается",
-MathF.Abs(gained - SamuraiTuning.BreathPerDashCap) < 1f,
-            $"набрано {gained:F1}, потолок {SamuraiTuning.BreathPerDashCap}");
+MathF.Abs(gained - SamuraiTuning.ResolvePerDashCap) < 1f,
+            $"набрано {gained:F1}, потолок {SamuraiTuning.ResolvePerDashCap}");
 
         // Убывание не должно уводить в минус.
         Step(game, None(), 120f);
-        Check.That("дыхание не уходит в минус", p.Samurai.Breath >= 0f,
- $"дыхание {p.Samurai.Breath:F2}");
+        Check.That("решимость не уходит в минус", p.Samurai.Resolve >= 0f,
+ $"решимость {p.Samurai.Resolve:F2}");
 
         // И не выше потолка.
-        p.Samurai.AddBreath(1000f);
-        Check.That("дыхание не выше ста", p.Samurai.Breath <= SamuraiTuning.BreathMax + 0.01f,
- $"дыхание {p.Samurai.Breath}");
+        p.Samurai.AddResolve(1000f);
+        Check.That("решимость не выше ста", p.Samurai.Resolve <= SamuraiTuning.ResolveMax + 0.01f,
+ $"решимость {p.Samurai.Resolve}");
     }
 
-    private static float BreathAfterDash(GameLogic game)
+    private static float ResolveAfterDash(GameLogic game)
     {
-        float before = game.Player.Samurai.Breath;
+        float before = game.Player.Samurai.Resolve;
         Tap(game, new Vector2(1f, 0f), 0.6f);
-        return game.Player.Samurai.Breath - before;
+        return game.Player.Samurai.Resolve - before;
     }
 
 /// <summary>
-    /// Промах обрывает цепочку, но Дыхания не отнимает.
+    /// Промах обрывает цепочку, но Решимости не отнимает.
     ///
     /// Раньше за промах снималось 25, а при остатке меньше 25 ресурс
     /// обнулялся целиком. Это делало эхо дороже атаки: чтобы
     /// пользоваться способностью, пришлось бы сначала рискнуть
 /// рывком, а класс слепой - и промах там почти неизбежен.
     /// </summary>
-    private static void BreathMissPenaltyOnce()
+    private static void ResolveMissPenaltyOnce()
     {
         Check.Group("самурай: промах");
 
         GameLogic game = NewArena();
         PlayerLogic p = game.Player;
 
-   p.Samurai.AddBreath(60f);
+   p.Samurai.AddResolve(60f);
    Only(game).Pos = p.Pos + new Vector2(0f, 400f);
 
         Tap(game, new Vector2(0f, 1f), 0.25f);
 
 // Цепочка при этом обязана оборваться: промах не даёт права
-  // продолжать серию, и он же стоит Дыхания.
+  // продолжать серию, и он же стоит Решимости.
         Check.That("промах оборвал цепочку", p.Samurai.ChainCount == 0,
           $"цепочка {p.Samurai.ChainCount}");
 
-        // Промах отнимает BreathOnMiss. Проверка жила с обратным
+        // Промах отнимает ResolveOnMiss. Проверка жила с обратным
         // утверждением - «промах не отнял» - и проходила, пока штраф
  // был выключен. Смысл проверки не в том, какое число стоит
         // в константе, а в том, что промах вообще что-то отнимает:
  // иначе в темноте цепочка копила ультимейт рывками вхолостую.
-        Check.That("промах отнял Дыхание",
-      MathF.Abs(p.Samurai.Breath - (60f - SamuraiTuning.BreathOnMiss)) < 0.01f,
-       $"осталось {p.Samurai.Breath:F1}, ждали {60f - SamuraiTuning.BreathOnMiss:F1}");
+        Check.That("промах отнял Решимость",
+      MathF.Abs(p.Samurai.Resolve - (60f - SamuraiTuning.ResolveOnMiss)) < 0.01f,
+       $"осталось {p.Samurai.Resolve:F1}, ждали {60f - SamuraiTuning.ResolveOnMiss:F1}");
 
         Check.That("штраф за промах не пустой",
-     SamuraiTuning.BreathOnMiss > 0f, $"{SamuraiTuning.BreathOnMiss}");
+     SamuraiTuning.ResolveOnMiss > 0f, $"{SamuraiTuning.ResolveOnMiss}");
 
-    // При остатке меньше штрафа Дыхание обнуляется само - отдельного
+    // При остатке меньше штрафа Решимость обнуляется само - отдельного
         // правила для этого не требуется.
-        p.Samurai.AddBreath(-1000f);
-        p.Samurai.AddBreath(10f);
-        Check.That("дыхание заведено на десять", MathF.Abs(p.Samurai.Breath - 10f) < 0.01f,
-        $"дыхание {p.Samurai.Breath:F1}");
+        p.Samurai.AddResolve(-1000f);
+        p.Samurai.AddResolve(10f);
+        Check.That("решимость заведено на десять", MathF.Abs(p.Samurai.Resolve - 10f) < 0.01f,
+        $"решимость {p.Samurai.Resolve:F1}");
 
         Only(game).Pos = p.Pos + new Vector2(0f, 400f);
 
@@ -546,86 +546,86 @@ MathF.Abs(gained - SamuraiTuning.BreathPerDashCap) < 1f,
 Only(game).Pos = p.Pos + new Vector2(0f, 400f);
       Tap(game, new Vector2(0f, 1f), 0.25f);
 
-        Check.That("малое Дыхание промахом обнуляется, а не уходит в минус",
-            MathF.Abs(p.Samurai.Breath) < 0.01f,
-    $"осталось {p.Samurai.Breath:F2}, ждали 0");
+        Check.That("малое Решимость промахом обнуляется, а не уходит в минус",
+            MathF.Abs(p.Samurai.Resolve) < 0.01f,
+    $"осталось {p.Samurai.Resolve:F2}, ждали 0");
 
         // У обнуления есть цена: после промаха подряд ресурс придётся
         // набивать заново. Это и есть смысл штрафа.
         Check.That("промах стоит ресурса",
-      p.Samurai.Breath < 10f, $"осталось {p.Samurai.Breath:F2}");
+      p.Samurai.Resolve < 10f, $"осталось {p.Samurai.Resolve:F2}");
 
-   // Промах в открытом окне ультимейта Дыхания не отнимает: ресурс
-        // закреплён на сотне и UpdateBreath вернул бы его в том же
+   // Промах в открытом окне ультимейта Решимости не отнимает: ресурс
+        // закреплён на сотне и UpdateResolve вернул бы его в том же
         // кадре. Штраф был бы вычтен из воздуха.
    }
 
 /// <summary>
-    /// Дыхание не испаряется.
+    /// Решимость не испаряется.
     ///
     /// Раньше ресурс таял на 2 в секунду, и цепочка из трёх рывков подряд
     /// почти никогда не приводила к ультимейту - а цепочка ради него и
-  /// сделана. Теперь единственное, что уменьшает Дыхание, - сам
+  /// сделана. Теперь единственное, что уменьшает Решимость, - сам
     /// ультимейт.
     ///
     /// Проверка на двух частотах кадров: если бы ресурс уменьшался на
     /// константу за кадр, на мелком шаге он таял бы в разы быстрее.
     /// </summary>
-    private static void BreathDecayIsFrameRateIndependent()
+    private static void ResolveDecayIsFrameRateIndependent()
     {
-        Check.Group("самурай: Дыхание не испаряется");
+        Check.Group("самурай: Решимость не испаряется");
 
         GameLogic coarse = NewArena();
-        coarse.Player.Samurai.AddBreath(80f);
+        coarse.Player.Samurai.AddResolve(80f);
     Step(coarse, None(), 5f, dt: 1f / 30f);
 
         GameLogic fine = NewArena();
-        fine.Player.Samurai.AddBreath(80f);
+        fine.Player.Samurai.AddResolve(80f);
         Step(fine, None(), 5f, dt: 1f / 120f);
 
-        Check.That("30 fps: Дыхание держится",
-            MathF.Abs(coarse.Player.Samurai.Breath - 80f) < 0.01f,
-  $"стало {coarse.Player.Samurai.Breath:F2}, ждали 80");
+        Check.That("30 fps: Решимость держится",
+            MathF.Abs(coarse.Player.Samurai.Resolve - 80f) < 0.01f,
+  $"стало {coarse.Player.Samurai.Resolve:F2}, ждали 80");
 
         Check.That("120 fps: то же самое",
-        MathF.Abs(fine.Player.Samurai.Breath - 80f) < 0.01f,
-   $"стало {fine.Player.Samurai.Breath:F2}, ждали 80");
+        MathF.Abs(fine.Player.Samurai.Resolve - 80f) < 0.01f,
+   $"стало {fine.Player.Samurai.Resolve:F2}, ждали 80");
 
         Check.That("чем больше кадров, тем меньше тает",
-            coarse.Player.Samurai.Breath >= fine.Player.Samurai.Breath,
-         $"{coarse.Player.Samurai.Breath:F2} / {fine.Player.Samurai.Breath:F2}");
+            coarse.Player.Samurai.Resolve >= fine.Player.Samurai.Resolve,
+         $"{coarse.Player.Samurai.Resolve:F2} / {fine.Player.Samurai.Resolve:F2}");
     }
 
     /// <summary>
-    /// Полное Дыхание открывает окно ультимейта ровно один раз.
+    /// Полное Решимость открывает окно ультимейта ровно один раз.
     ///
     /// Если бы проверка стояла без условия «окно ещё не открыто», таймер
     /// перезапускался бы каждый кадр, и окно не заканчивалось бы никогда.
  /// </summary>
-    private static void BreathReadyWindowOpensOnce()
+    private static void ResolveReadyWindowOpensOnce()
     {
         Check.Group("самурай: окно ультимейта");
 
         GameLogic game = NewArena();
         PlayerLogic p = game.Player;
 
-        p.Samurai.AddBreath(SamuraiTuning.BreathMax);
+        p.Samurai.AddResolve(SamuraiTuning.ResolveMax);
         Step(game, None(), 1f);
 
         Check.That("окно открылось", p.Samurai.UltReady, $"состояние {p.Samurai.State}");
 
         float left = p.Samurai.UltReadyLeft;
 
-      // Держим Дыхание на сотне и ждём: окно обязано тикать вниз.
+      // Держим Решимость на сотне и ждём: окно обязано тикать вниз.
         Step(game, None(), 1f);
 
         Check.That("окно не перезапускается",
             p.Samurai.UltReadyLeft < left,
       $"было {left:F2}, стало {p.Samurai.UltReadyLeft:F2}");
 
-        Check.That("дыхание зафиксировано на сотне",
-MathF.Abs(p.Samurai.Breath - SamuraiTuning.BreathMax) < 0.01f,
- $"дыхание {p.Samurai.Breath:F1}");
+        Check.That("решимость зафиксировано на сотне",
+MathF.Abs(p.Samurai.Resolve - SamuraiTuning.ResolveMax) < 0.01f,
+ $"решимость {p.Samurai.Resolve:F1}");
 
 // Дожидаемся конца окна. Ресурс при этом не возвращается на
         // сотню и не испаряется: окно просто сгорает, и ультимейт
@@ -639,8 +639,8 @@ MathF.Abs(p.Samurai.Breath - SamuraiTuning.BreathMax) < 0.01f,
             $"состояние {p.Samurai.State}");
 
         Check.That("ресурс не вернулся на сотню",
-  p.Samurai.Breath < SamuraiTuning.BreathMax,
- $"дыхание {p.Samurai.Breath:F2}");
+  p.Samurai.Resolve < SamuraiTuning.ResolveMax,
+ $"решимость {p.Samurai.Resolve:F2}");
     }
 
     // --- Ультимейт.
@@ -653,14 +653,14 @@ MathF.Abs(p.Samurai.Breath - SamuraiTuning.BreathMax) < 0.01f,
         // Пустая комната: активация не должна стоить ресурса.
         GameLogic empty = NewArena();
         empty.Enemies.Clear();
-        empty.Player.Samurai.AddBreath(SamuraiTuning.BreathMax);
+        empty.Player.Samurai.AddResolve(SamuraiTuning.ResolveMax);
         Step(empty, None(), 1f);
         Check.That("окно открылось без целей", empty.Player.Samurai.UltReady);
 
         TapUlt(empty);
         Check.That("без целей ресурс не потрачен",
-   empty.Player.Samurai.Breath >= SamuraiTuning.BreathMax - 0.01f,
-     $"дыхание {empty.Player.Samurai.Breath:F1}");
+   empty.Player.Samurai.Resolve >= SamuraiTuning.ResolveMax - 0.01f,
+     $"решимость {empty.Player.Samurai.Resolve:F1}");
         Check.That("ультимейт не начался", empty.Player.Samurai.State != SamuraiState.Ultimate,
 $"состояние {empty.Player.Samurai.State}");
 
@@ -670,14 +670,14 @@ $"состояние {empty.Player.Samurai.State}");
         Only(game).Hp = 100000f;
         Only(game).MaxHp = 100000f;
 
-        p.Samurai.AddBreath(SamuraiTuning.BreathMax);
+        p.Samurai.AddResolve(SamuraiTuning.ResolveMax);
         Step(game, None(), 1f);
         Check.That("окно открылось при наличии цели", p.Samurai.UltReady);
 
         TapUlt(game);
 
         Check.That("ресурс сброшен на активации",
-p.Samurai.Breath < 1f, $"дыхание {p.Samurai.Breath:F1}");
+p.Samurai.Resolve < 1f, $"решимость {p.Samurai.Resolve:F1}");
 
     // Прогоняем всю серию.
         Step(game, None(), 3f);
@@ -718,7 +718,7 @@ p.Samurai.Breath < 1f, $"дыхание {p.Samurai.Breath:F1}");
             game.Enemies.Add(e);
         }
 
-p.Samurai.AddBreath(SamuraiTuning.BreathMax);
+p.Samurai.AddResolve(SamuraiTuning.ResolveMax);
         Step(game, None(), 1f);
         TapUlt(game);
 
@@ -755,7 +755,7 @@ $"было {before:F1}, стало {Vector2.Distance(p.Pos, near.Pos):F1}");
         boss.MaxHp = 100000f;
         game.Enemies.Add(boss);
 
-        p.Samurai.AddBreath(SamuraiTuning.BreathMax);
+        p.Samurai.AddResolve(SamuraiTuning.ResolveMax);
         Step(game, None(), 1f);
         TapUlt(game);
         Step(game, None(), 3f);
@@ -936,33 +936,33 @@ GameLogic bright = NewArena();
 
         Check.That("у стрелка нет активной механики самурая",
             game.Player.Samurai.State == SamuraiState.Ready
-      && game.Player.Samurai.Breath <= 0.01f,
- $"состояние {game.Player.Samurai.State}, дыхание {game.Player.Samurai.Breath:F2}");
+      && game.Player.Samurai.Resolve <= 0.01f,
+ $"состояние {game.Player.Samurai.State}, решимость {game.Player.Samurai.Resolve:F2}");
 
         // Смерть обнуляет машину, чтобы на финальном экране не висело
  // «готовый ультимейт» от предыдущего забега.
         GameLogic dead = NewArena();
-        dead.Player.Samurai.AddBreath(SamuraiTuning.BreathMax);
+        dead.Player.Samurai.AddResolve(SamuraiTuning.ResolveMax);
         Step(dead, None(), 1f);
         dead.Player.Samurai.Reset();
 
         Check.That("после смерти всё чисто",
             dead.Player.Samurai.State == SamuraiState.Ready
-  && dead.Player.Samurai.Breath <= 0.01f
+  && dead.Player.Samurai.Resolve <= 0.01f
      && dead.Player.Samurai.EchoCooldownLeft <= 0f,
             $"состояние {dead.Player.Samurai.State}");
 
   // Смена комнаты гасит незавершённый рывок, но не ресурс.
         GameLogic room = NewArena();
-        room.Player.Samurai.AddBreath(40f);
+        room.Player.Samurai.AddResolve(40f);
         room.Player.Samurai.ForceDashingForTest();
       room.Player.OnLevelChanged();
 
         Check.That("рывок погас на новой комнате",
             room.Player.Samurai.State != SamuraiState.Dashing,
          $"состояние {room.Player.Samurai.State}");
-        Check.That("дыхание пережило смену комнаты",
-MathF.Abs(room.Player.Samurai.Breath - 40f) < 0.01f,
- $"дыхание {room.Player.Samurai.Breath:F1}");
+        Check.That("решимость пережило смену комнаты",
+MathF.Abs(room.Player.Samurai.Resolve - 40f) < 0.01f,
+ $"решимость {room.Player.Samurai.Resolve:F1}");
     }
 }

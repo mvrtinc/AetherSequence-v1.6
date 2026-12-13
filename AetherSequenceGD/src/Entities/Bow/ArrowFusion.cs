@@ -99,8 +99,7 @@ internal static class ArrowFusions
             // фьюзия обрывала бы комбо из обычных стрел, за которое её
             // и готовили.
             shooter.StreakHit();
-            shooter.Tension = MathF.Min(shooter.TensionMax,
-                shooter.Tension + ArcherCombat.TensionOnHit);
+            // Слияние не возвращает ресурс за каждую цель площади.
         }
 
         // Затухающий след на месте вспышки: фьюзия оставляет след того, чем её

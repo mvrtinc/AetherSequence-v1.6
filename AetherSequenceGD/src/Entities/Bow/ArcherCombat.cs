@@ -44,6 +44,7 @@ internal sealed class ArrowShot
     public float Speed;
     public float Life;
     public float TensionCost;
+    public float PaidTension;
     public float RangeBonus;
 
     /// <summary>
@@ -75,8 +76,8 @@ internal static class ArcherCombat
     /// <summary>Сколько стоит самый простой выстрел и сколько даёт попадание.</summary>
     public const float CostQuick = 5f;
 
-    public const float TensionOnHit = 3f;
-    public const float TensionOnCrit = 7f;
+    public const float TensionOnHit = 2f;
+    public const float TensionOnCrit = 2f;
 
     /// <summary>Бонус за серию попаданий подряд - растёт с 5-го попадания.</summary>
     public const float TensionStreakStep = 4f;
@@ -84,7 +85,7 @@ internal static class ArcherCombat
     public const int StreakBonusFrom = 5;
 
     /// <summary>Пассивный возврат натяжения, когда стрелок не стреляет.</summary>
-    public const float TensionRegen = 4f;
+    public const float TensionRegen = 8f;
 
     public const float TensionRegenDelay = 1.2f;
 
@@ -193,8 +194,8 @@ internal static class ArcherCombat
         };
 
         // Зарядка даёт и урон, и цену: сильный выстрел дороже.
-        float chargeDamage = 1f + charge * 0.6f;
-        float chargeCost = 1f + charge * 0.6f;
+        float chargeDamage = .45f + charge * 1.35f;
+        float chargeCost = 1f + charge * .4f;
 
         float damage = tech.Damage * rune.DamageMul * chargeDamage * FocusDamageMul(focus);
 
@@ -211,7 +212,8 @@ internal static class ArcherCombat
         }
 
         shot.Damage = damage;
-        shot.TensionCost = tech.TensionCost * rune.CostMul * chargeCost;
+        shot.TensionCost = MathF.Max(10f, tech.TensionCost) * rune.CostMul * chargeCost;
+        shot.Spread += OverdrawJitter(drawn) * 2f;
         shot.Speed = (tech.Speed + rune.SpeedAdd) * FocusSpeedMul(focus);
         shot.Life = tech.Life;
         shot.RangeBonus = tech.RangeBonus;

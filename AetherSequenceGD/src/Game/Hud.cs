@@ -388,7 +388,7 @@ Text(new GVector2(x + 8f, y + 12f), "УЛЬТИМЕЙТ УПУЩЕН", Palette.D
    }
         else
         {
-    Text(new GVector2(x + 8f, y + 12f), "УЛЬТИМЕЙТ  V", Palette.Muted);
+    Text(new GVector2(x + 8f, y + 12f), $"РЕШИМОСТЬ {s.Resolve:F0}/100 · V", Palette.Muted);
   y += 18f;
         }
 
@@ -429,7 +429,7 @@ else if (s.MissFlash > 0.05f)
         // что игрок в темноте промахивается часто и должен видеть цену
       // сразу, а не догадываться по следующему кадру.
         Text(new GVector2(x + 8f, y + 12f),
-      $"ПРОМАХ - ЦЕПОЧКА ОБОРВАНА, ДЫХАНИЕ -{Entities.Samurai.SamuraiTuning.BreathOnMiss:F0}",
+      $"ПРОМАХ · РЕШИМОСТЬ -{Entities.Samurai.SamuraiTuning.ResolveOnMiss:F0}",
       Palette.Danger);
      }
   else if (s.State == Entities.Samurai.SamuraiState.Dashing)
@@ -747,6 +747,7 @@ Text(new GVector2(cell.Position.X + 3f, cell.Position.Y + size + 13f),
     /// </summary>
     private void DrawMinimap()
     {
+        if(_sim.Player.Class==PlayerClass.Samurai) { DrawEchoMemory();return; }
         Level level = _sim.Level;
         const float w = 172f;
         const float h = 124f;

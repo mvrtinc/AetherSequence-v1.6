@@ -246,7 +246,9 @@ internal static class MapStatsTests
         t.FireArrow(tech, 0.4f, perfect: false, allowLevel: true);
 
         t.Quiver[t.QuiverSlot] = 0;
+        t.UpdateBow(tech, AetherSequence.Bow.BowInput.Empty(), .5f);
         t.FireArrow(tech, 0.4f, perfect: false, allowLevel: true);
+        t.UpdateBow(tech, AetherSequence.Bow.BowInput.Empty(), .5f);
         t.FireArrow(tech, 0.4f, perfect: false, allowLevel: true);
 
         int volley = t.TechniqueShots.GetValueOrDefault(3);

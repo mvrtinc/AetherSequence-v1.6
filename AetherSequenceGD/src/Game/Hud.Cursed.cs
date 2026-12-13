@@ -19,7 +19,7 @@ internal sealed partial class Hud
         {
             CursedUi.Image(this, new Rect2(56, 104, 48, 48), "cursed/talent-arcane");
             Text(new Vector2(114, 119), "СОБЕРИ КОМБИНАЦИЮ", CursedUi.Paper, 10);
-            Text(new Vector2(114, 140), "1–6: РУНЫ · ПКМ: КАСТ", CursedUi.Muted, 9);
+            Text(new Vector2(114, 140), "1–6: РУНЫ · N: ВЫПУСК", CursedUi.Muted, 9);
             return;
         }
         var frame = SpellSheets.Frame(spell.SheetKey, .5f);
@@ -29,7 +29,8 @@ internal sealed partial class Hud
         Text(new Vector2(114, 117), spell.Name, CursedUi.Paper, size);
         string keys = spell.Fusion ? "СЛИЯНИЕ" : string.Join(" → ", spell.Combo.Select(c => ("FWAEDL".IndexOf(c) + 1).ToString()));
         Text(new Vector2(114, 135), keys, CursedUi.Gold, 10);
-        Text(new Vector2(114, 151), player.Buffer?.HasPending == true ? "ГОТОВО К ВЫПУСКУ" : "ПОСЛЕДНЕЕ ЗАКЛИНАНИЕ", CursedUi.Muted, 8);
+        bool blocked = player.Buffer?.PaymentBlocked == true;
+        Text(new Vector2(114, 151), blocked ? "НЕ ХВАТАЕТ МАНЫ · РУНЫ СОХРАНЕНЫ" : player.Buffer?.HasPending == true ? "ГОТОВО К ВЫПУСКУ" : "ПОСЛЕДНЕЕ ЗАКЛИНАНИЕ", blocked ? Palette.Danger : CursedUi.Muted, 8);
     }
 
     private void DrawSamuraiIcons(PlayerLogic player)
@@ -40,7 +41,7 @@ internal sealed partial class Hud
         for (int i = 0; i < 3; i++)
         {
             Rect2 box = new(48 + i * 56, 223, 42, 42);
-            bool ready = i == 0 || (i == 1 ? player.Samurai.EchoCooldownLeft <= 0 : player.Samurai.UltReady);
+            bool ready = i == 0 ? player.Samurai.CanDash : (i == 1 ? player.Samurai.EchoCooldownLeft <= 0 : player.Samurai.UltReady);
             CursedUi.Frame(this, box, ready ? "slot-active" : "slot", 6);
             CursedUi.Image(this, box.Grow(-5), "cursed/icon-" + names[i], new Color(1, 1, 1, ready ? 1 : .35f));
             CenteredText(new Vector2(box.GetCenter().X, 278), keys[i], CursedUi.Muted, 8);

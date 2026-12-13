@@ -25,7 +25,15 @@ namespace AetherSequence.Combat;
 /// </summary>
 internal static class CombatUtil
 {
-    public static void Cast(GameLogic game, PlayerLogic p, SpellDef def, bool fusion, bool repeated = false)
+    public static int CastCost(SpellDef def, bool fusion, bool repeated = false)
+    {
+        int cost = Math.Max(def.Cost, fusion ? 30 : def.Combo.Length >= 4 ? 32 : def.Combo.Length == 3 ? 24 : 0);
+        if (fusion) cost = (int)(cost * 1.2f);
+        if (repeated) cost = (int)(cost * .85f);
+        return cost;
+    }
+
+    public static bool Cast(GameLogic game, PlayerLogic p, SpellDef def, bool fusion, bool repeated = false)
     {
         // TODO(порт): game.Caster больше не существует. В старой версии здесь
         // записывался кастовавший игрок, и по нему Hit считал крит и лечение.
@@ -35,14 +43,9 @@ internal static class CombatUtil
         // всегда -1. Значение возвращается вместе с дуэлью.
         int owner = -1;
 
-        int cost = fusion ? (int)(def.Cost * 1.2f) : def.Cost;
-        if (repeated) cost = (int)(cost * 0.85f);
+        int cost = CastCost(def, fusion, repeated);
+        if (!p.Pay(cost)) return false;
         float power = 1f;
-        if (!p.CanPay(cost))
-        {
-            power = 0.55f;
-        }
-        p.Pay(cost);
         // Собственный дождь безопасен; явная цена редких заклинаний задаётся отдельно.
         if (def.SelfDamage > 0f) p.TakeDamage(def.SelfDamage, p.Pos, selfInflicted: true);
 
@@ -51,7 +54,7 @@ internal static class CombatUtil
 
         p.Flow = MathF.Min(1f, p.Flow + def.FlowGain);
         p.CastFlash = 1f;
-        p.ManaRegenDelay = 0.3f;
+        p.ManaRegenDelay = 1.25f;
         p.LastElement = def.Element;
         p.ElementTint = def.Color;
         p.ElementTintTimer = 0.5f;
@@ -210,6 +213,7 @@ internal static class CombatUtil
         {
             game.Effects.Burst(origin, def.Color, fusion ? 26 : 12, fusion ? 190f : 120f, 2.5f, 0.35f, true, 1.1f, p.AimAngle - 0.55f);
         }
+        return true;
     }
 
     public static void Hit(GameLogic game, EnemyLogic enemy, float amount, Vector2 from, float knockback, float stun, float slow, Element element, bool criticalResolved = false)
@@ -281,6 +285,11 @@ float dmg = amount;
         // один раз и дальше везде по циклу - иначе четыре стрелы
         // раскладывались бы по трем углам дуги, и веер сбивался бы.
         int arrowCount = tech.Count;
+        var resourceBudget = new ArrowResourceBudget
+        {
+            TimedRelease = perfect,
+            TensionLeft = MathF.Min(4f, shot.PaidTension * .4f),
+        };
         if (p.VolleyCountAdd > 0 && TechniqueSet.Is(tech, TechniqueSet.VolleyIndex))
         {
             arrowCount += p.VolleyCountAdd;
@@ -289,7 +298,7 @@ float dmg = amount;
         for (int i = 0; i < Math.Max(1, arrowCount); i++)
         {
    float t = arrowCount == 1 ? 0f : i / (float)(arrowCount - 1) - 0.5f;
-            float a = p.AimAngle + t * tech.Spread + game.Rng.Range(-0.03f, 0.03f);
+            float a = p.AimAngle + t * tech.Spread + game.Rng.Range(-.03f - shot.Spread + tech.Spread, .03f + shot.Spread - tech.Spread);
             Vector2 dir = GameMath.FromAngle(a);
 
        // Дождь падает сверху по площади перед стрелком, а не летит по
@@ -313,6 +322,7 @@ float dmg = amount;
 
         Projectile pr = new()
   {
+            ResourceBudget = resourceBudget,
          Pos = pos,
        Vel = vel,
       Radius = radius,
@@ -997,22 +1007,21 @@ private static void OnArrowHit(GameLogic game, Projectile pr, bool crit)
 
         // Серия попаданий возвращает натяжение сильнее: с пятого попадания
         // подряд стрелок заметно устойчивее к расходу рун.
-        s.Tension = MathF.Min(s.TensionMax,
-            s.Tension + ArcherCombat.TensionOnHit + (crit ? ArcherCombat.TensionOnCrit : 0f));
-        s.TensionRegenWait = 0f;
-
-        if (s.HitStreak >= ArcherCombat.StreakBonusFrom)
-  {
-      int steps = (s.HitStreak - ArcherCombat.StreakBonusFrom) / 5 + 1;
-            s.Tension = MathF.Min(s.TensionMax,
-    s.Tension + ArcherCombat.TensionStreakStep * steps);
-    }
+        var budget = pr.ResourceBudget ??= new ArrowResourceBudget();
+        float refund = MathF.Min(budget.TensionLeft, ArcherCombat.TensionOnHit + (crit ? ArcherCombat.TensionOnCrit : 0f));
+        budget.TensionLeft -= refund;
+        s.Tension = MathF.Min(s.TensionMax, s.Tension + refund);
 
    // Фокус копится от попаданий, крит даёт втрое больше. Промах и урон
     // по стрелку его отнимают - иначе ресурс был бы только вверх.
-        float gain = ArcherCombat.FocusOnHit * s.FocusGainMul;
-  if (crit) gain *= ArcherCombat.FocusGainCrit;
-    s.Focus = MathF.Min(ArcherCombat.FocusMax, s.Focus + gain);
+        if (!budget.FocusGranted)
+        {
+            float gain = ArcherCombat.FocusOnHit + (budget.TimedRelease ? ArcherCombat.FocusOnPerfectShot : 0);
+            if (crit) gain *= ArcherCombat.FocusGainCrit;
+            if (s.Vel.LengthSquared() > 25f) gain *= .25f;
+            s.Focus = MathF.Min(ArcherCombat.FocusMax, s.Focus + gain * s.FocusGainMul);
+            budget.FocusGranted = true;
+        }
 
         // Память ячейки: ячейка запоминает руну, которой по ней стреляли.
         if (pr.ArrowSlot >= 0 && pr.ArrowSlot < s.QuiverMemory.Length)

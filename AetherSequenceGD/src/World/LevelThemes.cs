@@ -178,7 +178,22 @@ floor: (43, 40, 36), floorAlt: (52, 49, 44), floorLine: (30, 28, 25),
     public static string NameOf(int depth) => Of(depth).Name;
 
     /// <summary>Пул врагов темы: каждый элемент добавляется с весом 1.</summary>
-    public static List<EnemyKind> EnemyPool(int depth) => ForDepth(depth) switch
+    public static int EnemyBudget(int depth) => depth switch
+    {
+        6=>13,7=>16,8=>19,9=>22,
+        11=>18,12=>20,13=>22,14=>24,
+        _=>Math.Min(24,5+Math.Max(1,depth)*2),
+    };
+
+    public static List<EnemyKind> EnemyPool(int depth) => depth switch
+    {
+        6 or 7=>[EnemyKind.Slime,EnemyKind.Knight,EnemyKind.Shade,EnemyKind.Sentinel],
+        8 or 9 or 10=>[EnemyKind.Knight,EnemyKind.Shade,EnemyKind.Sentinel],
+        11 or 12=>[EnemyKind.Knight,EnemyKind.Sentinel,EnemyKind.Shade,EnemyKind.Slime],
+        _=>ThemeEnemyPool(depth),
+    };
+
+    private static List<EnemyKind> ThemeEnemyPool(int depth) => ForDepth(depth) switch
     {
         LevelTheme.Crystal => [EnemyKind.Slime, EnemyKind.Slime, EnemyKind.MiniSlime, EnemyKind.Knight],
         LevelTheme.Toxic => [EnemyKind.Slime, EnemyKind.Slime, EnemyKind.MiniSlime, EnemyKind.Shade],
